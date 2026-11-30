@@ -4,3 +4,9 @@
 fastapi>=0.110
 uvicorn>=0.30
 python-multipart>=0.0.9   # subida de archivos desde el navegador
+# Modelos 3D del usuario en las peliculas (videostudio/lienzo/recursos.py)
+trimesh>=4.5
+fast-simplification>=0.1.9
+networkx>=3.2
+lxml>=5.0
+scipy>=1.13

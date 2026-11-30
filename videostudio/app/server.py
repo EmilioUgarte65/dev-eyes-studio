@@ -258,7 +258,10 @@ def miniatura(pid: str):
 @app.post("/api/proyectos/{pid}/medios")
 def agregar_medio(pid: str, d: NuevoMedio):
     p = _proy(pid)
+    from videostudio.lienzo import recursos
     try:
+        if not rol_por_extension(d.ruta.strip().strip('"')) and recursos.tipo_de(d.ruta.strip().strip('"')):
+            return recursos.agregar(p, d.ruta.strip().strip('"'), d.nota or "")
         return p.agregar_medio(d.ruta.strip().strip('"'), d.rol or None, nota=d.nota)
     except (FileNotFoundError, ValueError) as e:
         raise HTTPException(400, str(e))
@@ -279,9 +282,10 @@ def _destino_subida(p: Proyecto, nombre: str, tam: int | None) -> str:
 async def subir(pid: str, archivo: UploadFile = File(...), rol: str = Form(""), nota: str = Form("")):
     p = _proy(pid)
     nombre = os.path.basename(archivo.filename or "archivo")
-    if not (rol or rol_por_extension(nombre)):
-        raise HTTPException(400, f"No reconozco el tipo de «{nombre}». Usa video (mp4, mov, mkv…), "
-                                 "audio (wav, mp3, m4a…) o una imagen (png, jpg, webp).")
+    from videostudio.lienzo import recursos
+    if not (rol or rol_por_extension(nombre) or recursos.tipo_de(nombre)):
+        raise HTTPException(400, f"No reconozco el tipo de «{nombre}». Usa video, audio, imagen, SVG, un modelo 3D "
+                                 "(glb, obj, stl, fbx…) o una letra (ttf, otf).")
     os.makedirs(p.ruta("media"), exist_ok=True)
     tam = getattr(archivo, "size", None)
     dest = _destino_subida(p, nombre, tam)
@@ -290,6 +294,8 @@ async def subir(pid: str, archivo: UploadFile = File(...), rol: str = Form(""), 
         shutil.copyfileobj(archivo.file, fh, length=4 * 1024 * 1024)
     os.replace(tmp, dest)
     try:
+        if not rol_por_extension(nombre):
+            return recursos.agregar(p, dest, nota)
         return p.agregar_medio(dest, rol or None, nota=nota or None)
     except ValueError as e:
         raise HTTPException(400, str(e))
@@ -730,12 +736,27 @@ def chat(pid: str):
             "proveedor_nombre": _chat_api.nombre_proveedor(prov)}
 
 
+def _recursos_del_mensaje(p, c, texto: str) -> None:
+    """Archivos o carpetas que el usuario nombró por su ruta en el mensaje: quedan listos para usarse en el video."""
+    from videostudio.lienzo import recursos
+    try:
+        r = recursos.agregar_del_texto(p, texto)
+    except Exception as e:  # noqa: BLE001  (el mensaje sigue aunque un archivo no se pueda leer)
+        r = {"nuevos": [], "errores": [str(e)[:160]]}
+    if r["nuevos"]:
+        c.agregar_evento("Archivos que nombró el usuario, ya agregados: " + "; ".join(f"{x['nombre']} ({x['tipo']})" for x in r["nuevos"][:20])
+                         + ". Los usan el mock-up y la película; menciónalos en el «pedido» con lo que el usuario quiere de cada uno.", icono="+")
+    if r["errores"]:
+        c.agregar_evento("No se pudieron usar: " + "; ".join(r["errores"][:5]), icono="!")
+
+
 @app.post("/api/proyectos/{pid}/chat")
 def chat_mensaje(pid: str, d: MensajeChat):
     """Un mensaje del usuario a la conversación del proyecto (una sola sesión de Claude Code: entrevista, plan,
     ajustes y dudas). Si Claude editó ia/plan.json en el turno, se lanza «ajustar» (validar + vista previa)."""
     from videostudio.brain.sesion_claude import SesionOcupada
     p, c = _chat(pid)
+    _recursos_del_mensaje(p, c, d.texto)
     try:
         # liga de un programa en el mensaje: la captura arranca ANTES de llamar a la IA (tarea «programa», con
         # barra de progreso y Cancelar); la IA recibe un [App] con lo que pasó (chat/conversacion.py)
@@ -765,7 +786,7 @@ def chat_mensaje(pid: str, d: MensajeChat):
             lanzada = r["accion"]
     elif r["brief"] and r["brief"] != (p.cuestionario() or {}):
         p.guardar_cuestionario({**(p.cuestionario() or {}), **r["brief"]})   # el brief queda en el proyecto
-    if r["accion"] in ("regla", "version_formato", "crear", "crear_efecto", "voz", "programa", "movimiento", "hyperframes",
+    if r["accion"] in ("regla", "version_formato", "crear", "crear_efecto", "voz", "programa", "guion", "elemento", "movimiento", "hyperframes",
                        "remotion"):
         lanzada = _chat_api.acciones_extra(p, c, r) or lanzada
     if r.get("analizar") and lanzada is None and not _ocupado(pid):

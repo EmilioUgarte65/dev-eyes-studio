@@ -29,6 +29,13 @@ MODOS = {"rapido": dict(corto=720, ss=1, subs=8, q=25, cq=23, crf=20, preset="ve
          "4k": dict(corto=2160, ss=1, subs=10, q=23, cq=20, crf=17, preset="veryfast")}
 
 
+def _avisa(progreso, f, t):
+    try:
+        progreso(f, t)
+    except TypeError:
+        progreso(f)
+
+
 def _medidas(aspecto: str, corto: int) -> tuple[int, int]:
     W, H = ASPECTOS[aspecto]
     k = corto / 1080
@@ -158,7 +165,7 @@ class _Tibio:
                                     p.cerrar()
                                 p = _Pagina(bytes_cuadro=_Libre(1))
                                 pg, firma = p.pagina(), f
-                            caja["r"] = arg(p, pg) if callable(arg) else pg.evaluate("a => MOV.hoja(a)", arg)
+                            caja["r"] = arg(p, pg) if callable(arg) else pg.evaluate("a => MOV[a._f || 'hoja'](a)", arg)
                             break
                         except (EscenaError, procesos.Cancelado, _SinWebCodecs):
                             raise
@@ -363,7 +370,7 @@ def _dibujar(pag, pgs, *, datos, son, cods, W, H, fps, M, tramos, wc, al_avanzar
 
 def renderizar(pieza: dict, salida: str, modo: str = "alta", progreso=None, *, base_dir: str | None = None, trabajadores: int | None = None,
                desde: float = 0.0, hasta: float | None = None, codec: str = "auto", sonido: bool = True, gpu: str = "auto",
-               navegador: bool | None = None) -> dict:
+               navegador: bool | None = None, voz: str = "final") -> dict:
     """Pieza → MP4 H.264 High yuv420p bt709 limitado + AAC 48 kHz, faststart. `progreso(fraccion)` o `progreso(fraccion, texto)`.
 
     Por defecto la GPU codifica el H.264 dentro del navegador (WebCodecs) y no pasa video crudo por la red local; si esta
@@ -371,6 +378,11 @@ def renderizar(pieza: dict, salida: str, modo: str = "alta", progreso=None, *, b
     modo: rapido (720) | alta (1080, por defecto) | maxima | 4k. Cancelable con `engine.procesos.cancelar(tarea)`."""
     if modo not in MODOS:
         raise ValueError(f"modo «{modo}» no válido (hay: {', '.join(MODOS)})")
+    aviso_voz = None
+    if sonido and voz:
+        from . import voz as V
+        rv = V.preparar(pieza, calidad="final" if voz == "final" else "rapida", progreso=(lambda f, t: progreso and _avisa(progreso, 0.1 * f, t)))
+        aviso_voz = rv["aviso"]
     p = normalizar(pieza, base_dir)
     M = MODOS[modo]
     W, H = _medidas(p["aspecto"], M["corto"])
@@ -397,7 +409,7 @@ def renderizar(pieza: dict, salida: str, modo: str = "alta", progreso=None, *, b
     wc = os.environ.get("DEVEYES_MOVIMIENTO_WEBCODECS", "1") != "0" if navegador is None else bool(navegador)
     try:
         avisa(0.01, "Preparando la escena")
-        if sonido and (p["musica"] or p["sfx"]):      # el sonido se hace a la vez, en otro proceso
+        if sonido and (p["musica"] or p["sfx"] or any(s.get("voz") for s in p["escenas"])):      # el sonido se hace a la vez, en otro proceso
             son = Sonido(p, tmp)
         cdc = "h264_webcodecs" if wc else _codec(codec)
         ext = "h264" if wc else "mp4"
@@ -435,7 +447,7 @@ def renderizar(pieza: dict, salida: str, modo: str = "alta", progreso=None, *, b
         seg = time.perf_counter() - t0
         avisa(1.0, "Listo")
         del cods_hechos
-        return {"ruta": salida, "W": W, "H": H, "fps": fps, "n": n, "dur": round(n / fps, 3), "modo": modo, "codec": cdc, "eventos": eventos,
+        return {"ruta": salida, "W": W, "H": H, "fps": fps, "n": n, "dur": round(n / fps, 3), "modo": modo, "codec": cdc, "eventos": eventos, "aviso_voz": aviso_voz, "voz": any(s.get("voz") and not s["voz"]["estimada"] for s in p["escenas"]),
                 "medidas": {"segundos": round(seg, 2), "video_s": round(t_vid, 2), "cuadros_s": round(n / seg, 1),
                             "cuadros_s_dibujo": round(n / max(1e-6, max(r["total"] - r["carga"] for r in res) / 1000), 1),
                             "carga_s": round(max(r["carga"] for r in res) / 1000, 2), "subcuadros": round(sum(r["subcuadros"] for r in res) / k, 2),

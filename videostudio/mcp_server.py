@@ -89,6 +89,11 @@ def _esquema(props: dict | None = None, requeridos: list | None = None) -> dict:
 
 _MODO = {"type": "string", "enum": ["ligero", "final"], "description": "ligero = vista previa 540p rápida; final = 1080p"}
 
+_LIENZO = {"guion": {"type": "object", "description": "el guion aprobado (con «direccion»), junto con `codigo`"},
+           "codigo": {"type": "string", "description": "JavaScript `function cuadro(x,T,U)` como dice guia_de_lienzo"},
+           "marca": {"type": "object"}, "archivos": {"type": "object", "description": "{alias: ruta en esta PC} de lo que dio el usuario: fotos, SVG, modelos 3D "
+           "(glb gltf obj stl ply 3mf fbx blend usd…), videos, letras, o una carpeta con varios"}}
+
 HERRAMIENTAS = {
     "estado_estudio": ("Estado de Dev-eyes Studio: si la app está abierta, motores disponibles (HyperFrames, Remotion), "
                        "recursos de la PC y licencias.", _esquema()),
@@ -110,15 +115,43 @@ HERRAMIENTAS = {
     "video_final": ("Lanza el render final del proyecto (calidad completa, con revisión automática). Consulta el avance con "
                     "`avance_proyecto`.", _esquema({"proyecto_id": {"type": "string"}}, ["proyecto_id"])),
     "cancelar": ("Cancela la tarea en curso del proyecto.", _esquema({"proyecto_id": {"type": "string"}}, ["proyecto_id"])),
+    "guia_de_guion": ("PRIMER PASO de todo video animado: cómo pensar la idea y escribir el guion. Escríbelo, pásalo por "
+                      "`revisar_guion`, enséñaselo al usuario en una tabla (lo que se oye / lo que se ve / lo que se dibuja) y espera su "
+                      "visto bueno ANTES de dibujar.", _esquema()),
+    "revisar_guion": ("Revisa un guion: errores, puntos flojos que debes mejorar y la lista de elementos, diciendo cuáles ya existen.",
+                      _esquema({"guion": {"type": "object"}}, ["guion"])),
+    "guia_de_lienzo": ("CÓMO SE DIRIGE la película (lo recomendado): código de dibujo de pantalla completa, sincronizado con la voz. Con `guion` "
+                       "te da además los tiempos reales de cada palabra. Después usa `ver_pelicula` con `guion` y `codigo`, MIRA los cuadros y "
+                       "corrige hasta que cada uno parezca un cartel de agencia.", _esquema({"guion": {"type": "object"}, "mockup": {"type": "boolean"}, "archivos": _LIENZO["archivos"]})),
+    "componer_musica": ("La pista indicada para ESTE video. Sin `partitura` te enseña a componer con los segundos reales de la película. Con "
+                        "`partitura` y `golpes` la toca con la voz encima, la mide y te dice qué corregir; cuando quede, pon "
+                        "{partitura, golpes} en guion.musica.", _esquema({"guion": {"type": "object"}, "partitura": {"type": "object"},
+                                                                          "golpes": {"type": "array", "items": {"type": "object"}}}, ["guion"])),
+    "guia_de_elementos": ("Cómo se DIBUJA un elemento nuevo (objeto, personaje, adorno, escenario). Léelo una vez antes de `dibujar_elemento`.",
+                          _esquema({"estilo": {"type": "string"}})),
+    "buscar_elementos": ("Busca en los elementos ya dibujados (los de fábrica y los del usuario).",
+                         _esquema({"texto": {"type": "string"}}, ["texto"])),
+    "dibujar_elemento": ("Dibuja un elemento NUEVO que tú escribes en `dibujo` (ver `guia_de_elementos`) y te devuelve la IMAGEN de cómo se "
+                         "ve y se mueve, con medidas. Mírala con ojo exigente: si no es digna de un comercial, corrige el dibujo y vuelve a "
+                         "llamar (2 o 3 vueltas es normal). Con `guardar`: true queda en la biblioteca y te da su `ref`. Cualquier cosa que "
+                         "el cuento necesite se puede dibujar.",
+                         _esquema({"dibujo": {"type": "object"}, "estilo": {"type": "string"}, "marca": {"type": "object"},
+                                   "guardar": {"type": "boolean"}}, ["dibujo"])),
     "guia_de_video": ("Antes de hacer un video con animación, lee esto una vez: cómo se escribe la pieza, los 14 estilos y sus "
                       "reglas.", _esquema()),
     "vista_previa": ("Vista previa INMEDIATA y en movimiento de un video animado (2 a 4 s, sin renderizar). Muéstrala SIEMPRE "
                      "antes de `crear_video` y pregunta si así o qué cambia. `pieza` se escribe como dice `guia_de_video`.",
                      _esquema({"pieza": {"type": "object"}}, ["pieza"])),
+    "ver_mockup": ("MOCK-UP para autorizar el diseño ANTES de animar: escribe `codigo` con `function toma(x, i, U)` (el cartel fijo de la escena i, como "
+                   "dice guia_de_lienzo con `mockup`: true) y te devuelve la imagen con todas las escenas. MÍRALA, corrígela y enséñasela al "
+                   "usuario; espera su autorización antes de escribir `cuadro`.", _esquema(_LIENZO, ["guion", "codigo"])),
+    "ver_pelicula": ("Corre el `codigo` de la película (guia_de_lienzo) y te devuelve sus cuadros en orden para que los MIRES y corrijas. Con "
+                     "`abrir`: true la abre además en el navegador del usuario, en movimiento, con voz y música: hazlo cuando ya te convenza y "
+                     "pide visto bueno.", _esquema({**_LIENZO, "abrir": {"type": "boolean"}}, ["guion", "codigo"])),
     "crear_video": ("Renderiza en MP4 la pieza ya aprobada en la vista previa, con música y efectos. Devuelve la ruta del video.",
-                    _esquema({"pieza": {"type": "object"}, "nombre": {"type": "string", "description": "nombre del archivo"},
+                    _esquema({"pieza": {"type": "object"}, **_LIENZO, "nombre": {"type": "string", "description": "nombre del archivo"},
                               "calidad": {"type": "string", "enum": ["rapido", "alta", "maxima", "4k"]},
-                              "proyecto_id": {"type": "string", "description": "opcional: lo agrega a ese proyecto"}}, ["pieza"])),
+                              "proyecto_id": {"type": "string", "description": "opcional: lo agrega a ese proyecto"}})),
     "resultado_trabajo": ("Espera el resultado de una herramienta que contestó «en_curso» (hasta 45 s por llamada).",
                           _esquema({"trabajo_id": {"type": "string"}}, ["trabajo_id"])),
     "renderizar_hyperframes": ("Renderiza una composición HTML/CSS/JS (GSAP, canvas) a MP4 con HyperFrames. Sin html usa una plantilla de título.",
@@ -143,8 +176,10 @@ HERRAMIENTAS = {
 
 
 RECURSO_PREVIA = "ui://dev-eyes-studio/previa.html"
-INSTRUCCIONES = ("Dev-eyes Studio hace y edita videos en esta PC. Para un video animado nuevo: guia_de_video → vista_previa (enséñala y "
-                 "pide visto bueno) → crear_video. Para editar un video del usuario: iniciar_estudio si hace falta → crear_proyecto → "
+INSTRUCCIONES = ("Dev-eyes Studio hace y edita videos en esta PC. Para un video animado nuevo: guia_de_guion → revisar_guion → enseña el guion "
+                 "y espera el visto bueno → guia_de_lienzo con mockup: true → ver_mockup (enséñalo y espera la autorización) → componer_musica (una pista original para ese video) → guia_de_lienzo (con el guion) → escribe `codigo` → ver_pelicula (mira los cuadros y "
+                 "corrige 2 o 3 veces; pasa siempre en `archivos` las fotos, modelos 3D, videos o carpetas que el usuario nombre; luego con abrir: true y pide visto bueno) → crear_video. Si piden personajes o cuento: guia_de_elementos, "
+                 "dibujar_elemento y guia_de_video. Nunca entregues solo texto que se mueve: siempre voz, historia y elementos que actúan. Para editar un video del usuario: iniciar_estudio si hace falta → crear_proyecto → "
                  "agregar_archivo → pedir_al_agente → avance_proyecto hasta que termine → video_final. Habla en español sencillo, sin "
                  "tecnicismos, y da siempre la ruta del archivo.")
 
@@ -160,6 +195,7 @@ def _carpeta_videos() -> str:
 def _nombre_archivo(pieza: dict, nombre: str | None, ext: str) -> str:
     import re
     base = nombre or (pieza.get("marca") or {}).get("nombre") or (pieza.get("escenas") or [{}])[0].get("titulo") or "video"
+    base = re.sub(re.escape(ext) + "$", "", str(base).strip(), flags=re.I)
     base = re.sub(r"[^\w áéíóúñÁÉÍÓÚÑ-]+", "", str(base)).strip()[:50] or "video"
     ruta, n = os.path.join(_carpeta_videos(), base + ext), 2
     while os.path.exists(ruta):
@@ -169,13 +205,21 @@ def _nombre_archivo(pieza: dict, nombre: str | None, ext: str) -> str:
 
 def _pieza(a: dict) -> dict:
     from videostudio import movimiento as mv
-    p = a.get("pieza")
+    if a.get("codigo") and a.get("guion"):           # lienzo: la película completa que dirige el modelo
+        from videostudio import lienzo
+        g = json.loads(a["guion"]) if isinstance(a["guion"], str) else a["guion"]
+        errs = lienzo.validar(a["codigo"])
+        if errs:
+            raise ValueError("Corrige el código: " + "; ".join(errs))
+        p = lienzo.pieza_de(g, a["codigo"], marca=a.get("marca"), recursos=_recursos(a))
+    else:
+        p = a.get("pieza")
     if isinstance(p, str):
         p = json.loads(p)
     errs = mv.validar(p)
     if errs:
         raise ValueError("Corrige la pieza: " + "; ".join(errs[:6]))
-    return mv.normalizar(p)
+    return p                             # tal como se escribió: normalizar le fija tiempos y voces
 
 
 def _vista_previa(a: dict) -> dict:
@@ -183,17 +227,144 @@ def _vista_previa(a: dict) -> dict:
     import base64
     import tempfile
     from videostudio import movimiento as mv
-    p = _pieza(a)
+    crudo = _pieza(a)
+    avisos = [str(x) for x in mv.avisos(crudo)][:6]
+    try:
+        voz = mv.preparar_voz(crudo, calidad="rapida") or {}
+        if voz.get("aviso"):
+            avisos.append(str(voz["aviso"]))
+    except Exception as e:  # sin voz (sin internet o sin clave) la previa sigue
+        avisos.append(f"La previa va sin voz: {str(e)[:160]}")
+    p = mv.normalizar(crudo)             # con la voz ya grabada cambian los tiempos
+    faltan = [x.get("que") for x in mv.faltantes(crudo)]
+    if faltan:
+        avisos.append("Elementos que no existen (dibújalos con dibujar_elemento): " + ", ".join(map(str, faltan[:8])))
     html = os.path.join(tempfile.gettempdir(), "dev-eyes-previa.html")
     with open(html, "w", encoding="utf-8") as f:
-        f.write(mv.previa_html(p))
-    jpg = base64.b64encode(mv.previa_imagen(p)).decode("ascii")
+        f.write(mv.previa_html(crudo))
+    lz = bool(a.get("codigo"))
+    jpg = base64.b64encode(mv.previa_imagen(crudo, 20 if lz else 8, max_kb=700 if lz else 200)).decode("ascii")
     dur = p.get("duracion") or sum(float(e.get("dur") or 0) for e in p.get("escenas") or [])
+    if lz and a.get("abrir"):
+        import webbrowser
+        webbrowser.open("file:///" + html.replace("\\", "/"))
     return {"_resultado_mcp": {
         "content": [{"type": "text", "text": f"Vista previa lista ({float(dur):.0f} s, {p.get('aspecto')}). En movimiento, en el "
-                     f"navegador: {html}\nSi le gusta al usuario, usa crear_video con la misma pieza."},
+                     f"navegador: {html}\nSi le gusta al usuario, usa crear_video con la misma pieza."
+                     + ("\nAvisos: " + "; ".join(avisos) if avisos else "")},
                     {"type": "image", "data": jpg, "mimeType": "image/jpeg"}],
-        "structuredContent": {"pieza": p}, "isError": False}}
+        **({} if lz else {"structuredContent": {"pieza": p}, "_meta": {"pieza": {**p, "audio": mv.audio_previa(p)}}}), "isError": False}}
+
+
+def _revisar_guion(a: dict) -> dict:
+    from videostudio.creador import guion as G
+    from videostudio.creador.autor import PARECIDO
+    from videostudio.movimiento import elementos as E
+    g = json.loads(a["guion"]) if isinstance(a.get("guion"), str) else a.get("guion")
+    r = G.revisar(g)
+    els = []
+    for x in (G.elementos(g) if not r["errores"] else []):
+        h = [y for y in E.buscar(x["que"], n=2) or [] if float(y.get("parecido") or 0) >= PARECIDO * 0.75]
+        els.append({**x, "parecidos": [{"ref": y["ref"], "descripcion": y.get("descripcion"), "parecido": y.get("parecido")} for y in h]})
+    return {**r, "elementos": els, "nota": "Enséñale el guion al usuario y espera su visto bueno antes de dibujar." if not r["errores"] else None}
+
+
+def _componer_musica(a: dict):
+    import tempfile
+    from videostudio import compositor_musica as cm, lienzo
+    from videostudio.creador import musica as Mu
+    g = json.loads(a["guion"]) if isinstance(a["guion"], str) else a["guion"]
+    ts = lienzo.tiempos(g)
+    if not a.get("partitura"):
+        return cm.prompt_para_ia() + "\n\nCOMPÓN SOLO PARA ESTA PELÍCULA:\n" + Mu._pelicula(g, ts)
+    m = {"partitura": a["partitura"], "golpes": Mu.limpiar_golpes(a.get("golpes"), ts[-1]["t1"])}
+    with tempfile.TemporaryDirectory() as d:
+        v = Mu.tocar(m, ts, os.path.join(d, "pista.wav"))
+    return {**v, "golpes": m["golpes"], "lista": v["puntaje"] >= Mu.BUENA}
+
+
+def _recursos(a: dict) -> dict:
+    from videostudio.lienzo import recursos
+    arch = a.get("archivos") or a.get("imagenes") or {}
+    arch = json.loads(arch) if isinstance(arch, str) else arch
+    todos: dict = {}
+    for alias, r in arch.items():
+        if os.path.isdir(str(r)):
+            for k, f in enumerate(recursos.rutas_en(f'"{os.path.abspath(str(r))}"'), 1):
+                todos[f"{alias}{k}"] = f
+        else:
+            todos[alias] = str(r)
+    rec = recursos.preparar(todos)
+    if rec["errores"]:
+        raise ValueError("; ".join(rec["errores"][:5]))
+    return rec
+
+
+def _ver_mockup(a: dict) -> dict:
+    import base64
+    import tempfile
+    from videostudio.lienzo import maqueta
+    g = json.loads(a["guion"]) if isinstance(a["guion"], str) else a["guion"]
+    errs = maqueta.validar(a.get("codigo"))
+    if errs:
+        raise ValueError("Corrige el código: " + "; ".join(errs))
+    jpg = maqueta.imagen(g, a["codigo"], marca=a.get("marca"), recursos=_recursos(a))
+    ruta = os.path.join(tempfile.gettempdir(), "dev-eyes-mockup.jpg")
+    with open(ruta, "wb") as f:
+        f.write(jpg)
+    return {"_resultado_mcp": {"content": [{"type": "text", "text": f"Mock-up: {ruta}\nMíralo, corrígelo si hace falta y enséñaselo al usuario. No animes hasta que lo autorice."},
+                                           {"type": "image", "data": base64.b64encode(jpg).decode("ascii"), "mimeType": "image/jpeg"}], "isError": False}}
+
+
+def _con_vista(texto: str, rec: dict):
+    """El texto y, si el usuario dio fotos o modelos, la imagen que los enseña."""
+    from videostudio.lienzo import recursos
+    b = recursos.hoja(rec) if rec.get("fichas") else None
+    if not b:
+        return texto
+    import base64
+    return {"_resultado_mcp": {"content": [{"type": "text", "text": texto}, {"type": "image", "data": base64.b64encode(b).decode("ascii"), "mimeType": "image/jpeg"}],
+                               "isError": False}}
+
+
+def _guia_lienzo(a: dict):
+    from videostudio import lienzo
+    from videostudio.lienzo import objetos
+    g = json.loads(a["guion"]) if isinstance(a.get("guion"), str) else a.get("guion")
+    rec = _recursos(a)
+    extra = lienzo.con_archivos(rec)
+    if a.get("mockup"):
+        from videostudio.lienzo import maqueta
+        return _con_vista(maqueta.prompt() + extra + (objetos.referencia(g) if g else ""), rec)
+    if not g:
+        return _con_vista(lienzo.prompt() + extra, rec)
+    return _con_vista(lienzo.prompt() + extra + "\n\nTIEMPOS REALES de la voz: " + json.dumps(lienzo.tiempos(g), ensure_ascii=False) + objetos.referencia(g), rec)
+
+
+def _dibujar_elemento(a: dict) -> dict:
+    import base64
+    from videostudio.movimiento import elementos as E
+    d = json.loads(a["dibujo"]) if isinstance(a.get("dibujo"), str) else a.get("dibujo")
+    errs = E.validar(d)
+    if errs:
+        raise ValueError("Corrige el dibujo: " + "; ".join(errs[:10]))
+    import tempfile
+    crudo = E.previa_imagen(d, marca=a.get("marca"), estilo=a.get("estilo"))
+    jpg = base64.b64encode(crudo).decode("ascii")
+    ruta = os.path.join(tempfile.gettempdir(), "dev-eyes-elemento.jpg")      # para clientes que no enseñan imágenes
+    with open(ruta, "wb") as f:
+        f.write(crudo)
+    m = E.medir(d, marca=a.get("marca")) or {}
+    out = {"medidas": m, "imagen": ruta}
+    if a.get("guardar"):
+        if m.get("ok") is False:
+            out["nota"] = "No se guardó: " + "; ".join(m.get("problemas") or ["no pasa las medidas"])[:300]
+        else:
+            out["ref"] = E.guardar(d, biblioteca=True)
+    else:
+        out["nota"] = "Míralo: ¿se reconoce al instante, está rico en detalle y se mueve con vida? Corrige o vuelve a llamar con guardar: true."
+    return {"_resultado_mcp": {"content": [{"type": "text", "text": json.dumps(out, ensure_ascii=False, default=str)},
+                                           {"type": "image", "data": jpg, "mimeType": "image/jpeg"}], "isError": False}}
 
 
 def _crear_video(a: dict) -> dict:
@@ -203,7 +374,11 @@ def _crear_video(a: dict) -> dict:
     salida = _nombre_archivo(p, a.get("nombre"), ".mp4")
     with procesos.tarea("mcp-" + uuid.uuid4().hex[:6]):
         r = mv.renderizar(p, salida, modo=a.get("calidad") or "alta")
-    out = {"video": salida, "segundos": (r or {}).get("segundos"), "duracion_s": (r or {}).get("duracion") or p.get("duracion")}
+    out = {"video": salida, "segundos": (r or {}).get("segundos"), "duracion_s": (r or {}).get("duracion") or mv.duracion(mv.normalizar(p))}
+    if a.get("codigo"):
+        from videostudio.lienzo import objetos
+        g = json.loads(a["guion"]) if isinstance(a["guion"], str) else a["guion"]
+        out["objetos_guardados"] = objetos.guardar_de(a["codigo"], g)
     if a.get("proyecto_id") and _app_abierta():
         out["agregado"] = llamar_herramienta("agregar_archivo", {"proyecto_id": a["proyecto_id"], "ruta": salida}).get("nombre")
     return out
@@ -312,11 +487,31 @@ _DE_APP = ("listar_proyectos", "crear_proyecto", "pedir_al_agente", "agregar_arc
 
 
 def llamar_herramienta(nombre: str, a: dict):
+    if nombre == "guia_de_guion":
+        from videostudio.creador import guion as G, refinar
+        return refinar.metodo() + "\n\n" + G.prompt()
+    if nombre == "componer_musica":
+        return _componer_musica(a)
+    if nombre == "guia_de_lienzo":
+        return _guia_lienzo(a)
+    if nombre == "revisar_guion":
+        return _revisar_guion(a)
+    if nombre == "guia_de_elementos":
+        from videostudio.movimiento import elementos as E
+        return E.prompt_dibujo(a.get("estilo"))
+    if nombre == "buscar_elementos":
+        from videostudio.movimiento import elementos as E
+        return [{k: y.get(k) for k in ("ref", "descripcion", "etiquetas", "params", "estados", "parecido")}
+                for y in E.buscar(str(a.get("texto") or ""), n=8) or []]
+    if nombre == "dibujar_elemento":
+        return _dibujar_elemento(a)
     if nombre == "guia_de_video":
         from videostudio import movimiento as mv
         mv.calentar()
         return mv.prompt_para_ia()
-    if nombre == "vista_previa":
+    if nombre == "ver_mockup":
+        return _ver_mockup(a)
+    if nombre in ("vista_previa", "ver_pelicula"):
         return _vista_previa(a)
     if nombre == "crear_video":
         return _crear_video(a)

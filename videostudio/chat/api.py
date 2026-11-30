@@ -90,6 +90,10 @@ def acciones_extra(p, c, r: dict) -> str | None:
             return _accion_voz(p, c, r["voz"])
         if acc == "programa" and r.get("programa"):
             return _accion_programa(p, c, r["programa"])
+        if acc == "guion" and r.get("guion"):
+            return _accion_guion(p, c, r["guion"])
+        if acc == "elemento" and r.get("elemento"):
+            return _accion_elemento(p, c, r["elemento"])
         if acc == "movimiento" and r.get("movimiento"):
             return _accion_movimiento(p, c, r["movimiento"])
         if acc in ("hyperframes", "remotion") and r.get(acc):
@@ -349,6 +353,18 @@ def _accion_movimiento(p, c, d: dict) -> str | None:
     """Acción «movimiento»: {"pieza": {...}} deja la vista previa en vivo en el chat (sin renderizar); {"render": "<id>"}
     la convierte en video del proyecto cuando el usuario la aprueba (docs/movimiento.md)."""
     from videostudio import movimiento as mv
+    if d.get("cambiar") and d.get("cambios"):
+        with open(_ruta_pieza(p, d["cambiar"]), encoding="utf-8") as fh:
+            lz = json.load(fh).get("_lienzo")
+        if not lz:
+            c.agregar_evento("Esa pieza no es un lienzo: manda la pieza completa corregida.", oculto=True, icono="!")
+            return None
+        if any(k.startswith("guion") for k in (_trabajos.get(p.id) or {})):
+            c.agregar("ia", "Estoy terminando el cambio anterior; en cuanto salga hago este.")
+            return None
+        _en_hilo(p.id, "guion", "Haciendo el cambio", lambda: _producir_lienzo(p, lz["guion"], codigo=lz["codigo"], cambios=str(d["cambios"])[:800], rondas=1,
+                                                                                  solo_musica=d.get("solo_musica") is True))
+        return "guion"
     if d.get("render"):
         with open(_ruta_pieza(p, d["render"]), encoding="utf-8") as fh:
             pieza = json.load(fh)
@@ -361,9 +377,13 @@ def _accion_movimiento(p, c, d: dict) -> str | None:
             try:
                 from videostudio.engine import procesos
                 with procesos.tarea(f"mov-{p.id}"):
-                    mv.renderizar({k: v for k, v in pieza.items() if not k.startswith("_")}, salida, modo="alta", base_dir=p.carpeta)
+                    mv.renderizar({k: v for k, v in pieza.items() if not k.startswith("_")}, salida, modo="alta", base_dir=p.carpeta,
+                                  voz="rapida" if pieza.get("_lienzo") else "final")    # lo aprobado en la previa es lo que sale
                 from videostudio.motores_externos import integrar_clip_en_proyecto
                 m = (integrar_clip_en_proyecto(p, salida, nota=nota).get("medio") or {})
+                if pieza.get("_lienzo"):
+                    _trabajo(p.id, "movimiento", "Guardando sus objetos")
+                    _guardar_objetos(pieza["_lienzo"])
                 ch.agregar("ia", f"Listo: «{nota}» ya es un video de tu proyecto.", video=f"/api/proyectos/{p.id}/movimiento/{d['render']}.mp4",
                            opciones=["Ponlo en mi video", "Cámbiale algo"])
                 ch.agregar_evento(f"Video de movimiento listo: medio «{m.get('id') or os.path.basename(salida)}» ({nota}).", oculto=True)
@@ -379,15 +399,17 @@ def _accion_movimiento(p, c, d: dict) -> str | None:
         c.agregar_evento("La pieza de movimiento no pasó: " + "; ".join(errs[:6]), oculto=True, icono="!")
         return None
     mid = uuid.uuid4().hex[:8]
-    pieza = dict(mv.normalizar(pieza, p.carpeta), _nota=str(d.get("nota") or "Video animado")[:120])
+    aspecto = mv.normalizar(pieza, p.carpeta).get("aspecto")
+    lz = d.get("_lienzo") if isinstance(d.get("_lienzo"), dict) else None
+    pieza = dict(pieza, **({"_lienzo": lz} if lz else {}), _nota=str(d.get("nota") or "Video animado")[:120])
     ruta = _ruta_pieza(p, mid)
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     with open(ruta, "w", encoding="utf-8") as fh:
         json.dump(pieza, fh, ensure_ascii=False)
     c.agregar("ia", "Así se ve, en movimiento. ¿La paso a video o le cambio algo?", previa=f"/api/proyectos/{p.id}/movimiento/{mid}",
-              aspecto=pieza.get("aspecto"), opciones=["Pásala a video", "Cambia el estilo", "Cambia los textos"])
+              aspecto=aspecto, opciones=["Pásala a video", "Cambia el estilo", "Cambia los textos"])
     c.agregar_evento(f"Vista previa mostrada: pieza «{mid}» ({pieza['_nota']}). Si el usuario la aprueba: accion movimiento con "
-                     f'{{"render":"{mid}"}}.', oculto=True)
+                     f'{{"render":"{mid}"}}.' + (f' Si pide cambios: accion movimiento con {{"cambiar":"{mid}","cambios":"sus palabras"}}.' if lz else ""), oculto=True)
     return None
 
 
@@ -413,13 +435,364 @@ def movimiento_previa(pid: str, mid: str, tema: str = ""):
             pieza = json.load(fh)
     except (OSError, ValueError):
         raise HTTPException(404, "No existe esa vista previa")
-    html = mv.previa_html({k: v for k, v in pieza.items() if not k.startswith("_")}, p.carpeta)
+    limpia = {k: v for k, v in pieza.items() if not k.startswith("_")}
+    try:
+        html = mv.previa_html(limpia, p.carpeta, con_voz=True)
+    except Exception:  # sin voz (sin internet, sin clave): la previa se ve de todos modos
+        html = mv.previa_html(limpia, p.carpeta)
     if tema == "oscuro":
         html = re.sub(r"<html", '<html data-theme="dark"', html, count=1)
         html = html.replace("@media (prefers-color-scheme:dark){:root:not([data-theme=light])", "@media all{:root:not([data-theme=light])", 1)
     return HTMLResponse(html, headers={"Cache-Control": "no-store", "Content-Security-Policy":
         "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; "
         "img-src data: blob:; font-src data:; media-src data: blob:; worker-src blob:; connect-src 'none'"})
+
+
+# ============================================================================= guion y elementos (creador/)
+_ESTILO_CHAT = re.compile(r"[a-z]{3,20}")
+
+
+def _marca_mov(p) -> dict:
+    """Marca para el motor de movimiento, del kit del proyecto."""
+    try:
+        from videostudio.pipeline.creacion import marca_de
+        cols = list((marca_de(p).get("colores") or {}).values())
+    except Exception:  # noqa: BLE001  (sin kit: el estilo trae su paleta)
+        cols = []
+    nombre = (p.cuestionario() or {}).get("nombre") if hasattr(p, "cuestionario") else None
+    m = {"nombre": str(nombre)[:60]} if isinstance(nombre, str) and nombre else {}
+    for k, v in zip(("color", "color2"), cols):
+        m[k] = v
+    return m
+
+
+def _ruta_guion(p, gid: str) -> str:
+    if not re.fullmatch(r"[0-9a-f]{8}", str(gid or "")):
+        raise ValueError("guion desconocido")
+    return p.ruta("ia", "guion", f"{gid}.json")
+
+
+def _accion_guion(p, c, d: dict) -> str | None:
+    """Acción «guion»: el objeto deveyes-guion/1 se enseña como tabla; {"aprobar": id} dirige la película."""
+    if d.get("aprobar"):
+        with open(_ruta_guion(p, d["aprobar"]), encoding="utf-8") as fh:
+            g = json.load(fh)
+        if any(k.startswith("guion") for k in (_trabajos.get(p.id) or {})):
+            c.agregar("ia", "Ya estoy dibujando el mock-up; en un momento te lo enseño.")
+            return None
+        if g.get("_maqueta"):
+            _en_hilo(p.id, "guion", "Poniéndolo en movimiento", lambda: _producir_lienzo(p, g, maqueta=g["_maqueta"]))
+        else:
+            _en_hilo(p.id, "guion", "Dibujando el mock-up", lambda: _con_tarea(p, lambda: _hacer_maqueta(p, d["aprobar"], g)))
+        return "guion"
+    if d.get("maqueta") and d.get("cambios"):
+        with open(_ruta_guion(p, d["maqueta"]), encoding="utf-8") as fh:
+            g = json.load(fh)
+        _parar_guion(p.id)
+        _en_hilo(p.id, "guion", "Cambiando el mock-up", lambda: _con_tarea(p, lambda: _hacer_maqueta(p, d["maqueta"], g, cambios=str(d["cambios"])[:800])))
+        return "guion"
+    if d.get("pedido") or d.get("cambios"):
+        _parar_guion(p.id)                        # cambió de idea: lo que se estaba dibujando ya no sirve
+        previo = None
+        if d.get("id"):
+            with open(_ruta_guion(p, d["id"]), encoding="utf-8") as fh:
+                previo = json.load(fh)
+        _en_hilo(p.id, "guion", "Pensando la idea", lambda: _pensar_guion(p, d, previo))
+        return "guion"
+    _mostrar_guion(p, c, d)
+    return None
+
+
+def _leer_guion(p, gid: str) -> dict:
+    with open(_ruta_guion(p, gid), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+_PERSONAJES = re.compile(r"personaj|caricatur|muñec|dibujo animado|cuento|con (?:gente|personas|niños|un perro|un gato)", re.I)
+
+
+_tarea_guion: dict[str, str] = {}      # pid -> id de la tarea en curso (guion, mock-up o película)
+
+
+def _parar_guion(pid: str) -> None:
+    """Cancela lo que se esté pensando o dibujando y espera a que suelte (máx. 10 s)."""
+    import time
+    from videostudio.engine import procesos
+    t = _tarea_guion.get(pid)
+    if t and "guion" in (_trabajos.get(pid) or {}):
+        procesos.cancelar(t)
+        for _ in range(100):
+            if "guion" not in (_trabajos.get(pid) or {}):
+                break
+            time.sleep(0.1)
+
+
+def _con_tarea(p, fn) -> None:
+    """Corre fn como tarea cancelable del proyecto; si se cancela, se calla (el usuario cambió de idea)."""
+    from videostudio.engine import procesos
+    tid = _tarea_guion[p.id] = f"guion-{p.id}-{uuid.uuid4().hex[:6]}"
+    try:
+        with procesos.tarea(tid):
+            fn()
+    except procesos.Cancelado:
+        pass
+
+
+def _hacer_maqueta(p, gid: str, g: dict, cambios: str | None = None) -> None:
+    """Mock-up de un guion: se enseña para autorizar el diseño antes de animarlo."""
+    from videostudio.engine import procesos
+    from videostudio.lienzo import maqueta
+    ch = _chat_de(p)
+    try:
+        logo, rec, _ = _archivos_del_proyecto(p, ch)
+        r = maqueta.crear({k: v for k, v in g.items() if not k.startswith("_")}, marca={**_marca_mov(p), **({"logo": logo} if logo else {})}, recursos=rec, base_dir=p.carpeta,
+                          codigo=g.get("_maqueta") if cambios else None, cambios=cambios, progreso=lambda t: _trabajo(p.id, "guion", t))
+        procesos.comprobar()
+        with open(_ruta_guion(p, gid), "w", encoding="utf-8") as fh:
+            json.dump({**g, "_maqueta": r["codigo"]}, fh, ensure_ascii=False)
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            hoja = os.path.join(d, "maqueta.jpg")
+            with open(hoja, "wb") as f:
+                f.write(r["imagen"])
+            foto = _foto_elemento(p, hoja)
+        ch.agregar("ia", "Este es el mock-up: así se va a ver cada escena. ¿Lo autorizas y lo pongo en movimiento?", foto=foto,
+                   opciones=["Autorizado, anímalo", "Cambia algo", "Dame otra idea"])
+        ch.agregar_evento(f'Mock-up mostrado del guion «{gid}» ({r["puntaje"]} de 10). Si lo autoriza: accion guion con {{"aprobar":"{gid}"}}; si pide un cambio de diseño: '
+                          f'{{"maqueta":"{gid}","cambios":"sus palabras"}}; si cambia la historia: {{"id":"{gid}","cambios":"…"}}.'
+                          + (" Por mejorar: " + "; ".join(r["problemas"][:3]) if r["problemas"] else ""), oculto=True)
+    except procesos.Cancelado:
+        raise
+    except Exception as e:  # noqa: BLE001  (el error se cuenta en el chat)
+        if procesos.cancelada(_tarea_guion.get(p.id)):      # cambió de idea: no es un error
+            return
+        ch.agregar("ia", f"No pude dibujar el mock-up: {str(e)[:200]}", evento="error", opciones=["Intentar de nuevo"])
+        ch.agregar_evento(f'El mock-up falló: {str(e)[:300]}. Para intentarlo otra vez: accion guion con {{"aprobar":"{gid}"}}.', oculto=True, icono="!")
+
+
+def _pensar_guion(p, d: dict, previo: dict | None) -> None:
+    _con_tarea(p, lambda: _pensar_guion_(p, d, previo))
+
+
+def _pensar_guion_(p, d: dict, previo: dict | None) -> None:
+    """Refina el pedido (brief → ideas → dirección → guion), lo enseña y sigue con su mock-up."""
+    from videostudio.creador import refinar
+    from videostudio.engine import procesos
+    ch = _chat_de(p)
+    try:
+        if previo is not None and d.get("cambios") and not d.get("otra_idea"):
+            g = refinar.cambiar({k: v for k, v in previo.items() if not k.startswith("_")}, str(d["cambios"]))
+            gid = _mostrar_guion(p, ch, g, extra={k: previo[k] for k in ("_pedido", "_ideas") if k in previo})
+            return _hacer_maqueta(p, gid, _leer_guion(p, gid)) if gid else None
+        vistas = list((previo or {}).get("_ideas") or [])
+        pedido = str(d.get("pedido") or (previo or {}).get("_pedido") or "") + (f"\nAdemás: {d['cambios']}" if d.get("cambios") else "")
+        r = refinar.refinar(pedido, personajes=bool(_PERSONAJES.search(" ".join(
+            str(m.get("texto") or "") for m in ch.cargar()["mensajes"] if m.get("rol") == "usuario"))), marca=_marca_mov(p), descartar=vistas, progreso=lambda t: _trabajo(p.id, "guion", t))
+        otras = [str(x["idea"])[:160] for i, x in enumerate(r["ideas"]) if i != r["elegida"]][:2]
+        gid = _mostrar_guion(p, ch, r["guion"], extra={"_pedido": pedido, "_ideas": vistas + [str(r["ideas"][r["elegida"]]["idea"])[:200]]},
+                       otras=otras, preguntas=r["preguntas"])
+        if gid:
+            _trabajo(p.id, "guion", "Dibujando el mock-up")
+            _hacer_maqueta(p, gid, _leer_guion(p, gid))
+    except procesos.Cancelado:
+        raise
+    except Exception as e:  # noqa: BLE001  (el error se cuenta en el chat)
+        if procesos.cancelada(_tarea_guion.get(p.id)):      # cambió de idea: no es un error
+            return
+        ch.agregar("ia", f"No pude escribir el guion: {str(e)[:200]}", evento="error", opciones=["Intentar de nuevo"])
+        ch.agregar_evento(f"El guion falló: {str(e)[:300]}", oculto=True, icono="!")
+
+
+def _mostrar_guion(p, c, d: dict, *, extra: dict | None = None, otras: list | None = None, preguntas: list | None = None) -> str | None:
+    """Enseña el guion y devuelve su id (None si no pasó la revisión)."""
+    from videostudio.creador import guion as G
+    g = {k: v for k, v in d.items() if k in ("concepto", "dur", "aspecto", "tono", "estilo", "musica", "escenas", "nota", "direccion")}
+    rev = G.revisar(g)
+    if rev["errores"]:
+        c.agregar("ia", "Al guion le faltó un detalle; dime «corrígelo» y lo completo.", evento="error", opciones=["Corrígelo"])
+        c.agregar_evento("El guion no pasó: " + "; ".join(rev["errores"][:6]), oculto=True, icono="!")
+        return None
+    gid = uuid.uuid4().hex[:8]
+    ruta = _ruta_guion(p, gid)
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    with open(ruta, "w", encoding="utf-8") as fh:
+        json.dump({**g, **(extra or {})}, fh, ensure_ascii=False)
+    tabla = {"id": gid, "concepto": str(g["concepto"])[:240], "escenas": [
+        {"voz": G.sin_etiquetas(e.get("voz"))[:300], "se_ve": str(e.get("se_ve") or "")[:400], "texto": str(e.get("texto") or "")[:80]}
+        for e in g["escenas"]], "elementos": [x["que"] for x in G.elementos(g)],
+             "paleta": (g.get("direccion") or {}).get("paleta") or [], "motivo": str((g.get("direccion") or {}).get("motivo") or "")[:160],
+             "otras": otras or [], "preguntas": [x["pregunta"] for x in preguntas or []]}
+    c.agregar("ia", "Este es el guion. Mientras lo lees voy dibujando el mock-up; si quieres cambiarle algo, dímelo ya." if extra is not None else "Este es el guion. ¿Te enseño el mock-up o le cambio algo?",
+              guion=tabla, opciones=["Dame otra idea", "Cambia el tono", "Más corto"] if extra is not None else ["Enséñame el mock-up", "Dame otra idea", "Cambia el tono"])
+    flojo = (" Puntos flojos que debes mejorar si lo corriges: " + "; ".join(rev["consejos"])) if rev["consejos"] else ""
+    c.agregar_evento(f'Guion mostrado «{gid}». El mock-up se enseña solo en cuanto esté (si no se está haciendo: accion guion con {{"aprobar":"{gid}"}}); si pide un cambio: {{"id":"{gid}","cambios":"…"}}; si quiere otra idea: {{"id":"{gid}","otra_idea":true,"cambios":"…"}}.'
+                     + (" Otras ideas: " + " | ".join(otras) if otras else "") + flojo, oculto=True)
+    return gid
+
+
+def _foto_elemento(p, hoja: str | None) -> str | None:
+    """Guarda la hoja del elemento en el proyecto y devuelve su liga para el chat."""
+    if not hoja or not os.path.isfile(hoja):
+        return None
+    import shutil
+    eid = uuid.uuid4().hex[:8]
+    os.makedirs(p.ruta("ia", "elementos"), exist_ok=True)
+    shutil.copyfile(hoja, p.ruta("ia", "elementos", eid + ".jpg"))
+    return f"/api/proyectos/{p.id}/elemento/{eid}.jpg"
+
+
+def _guardar_objetos(lz: dict) -> None:
+    try:
+        from videostudio.lienzo import objetos
+        objetos.guardar_de(lz["codigo"], lz["guion"])
+    except Exception as e:  # noqa: BLE001  (el video ya salió; guardar sus objetos es un extra)
+        print(f"[objetos] {e}")
+
+
+@router.get("/api/elementos", operation_id="elementos_mios")
+def elementos_mios():
+    """Todo lo que la IA ha dibujado para este usuario: objetos de películas y elementos sueltos."""
+    from videostudio.lienzo import objetos
+    from videostudio.movimiento import elementos as E
+    return {"elementos": [{"ref": o["ref"], "que": o["descripcion"], "de": o["de"], "tipo": "objeto"} for o in reversed(objetos.lista())]
+            + [{"ref": x["ref"], "que": x.get("descripcion") or x["ref"], "de": "", "tipo": "elemento"} for x in E.lista() if str(x["ref"]).startswith("usr.")]}
+
+
+@router.get("/api/elementos/{ref}.jpg", operation_id="elementos_miniatura")
+def elementos_miniatura(ref: str):
+    from fastapi.responses import FileResponse, Response
+    from videostudio.lienzo import objetos
+    r = objetos.ruta_miniatura(ref)
+    if r:
+        return FileResponse(r, media_type="image/jpeg")
+    if re.fullmatch(r"usr\.[a-z0-9_]{1,60}@\d{1,4}", ref):
+        import base64
+        from videostudio.movimiento.elementos import almacen
+        b = almacen.miniatura_b64(ref)
+        if b:
+            return Response(base64.b64decode(b.split(",")[-1]), media_type="image/jpeg")
+    raise HTTPException(404, "No hay imagen de ese elemento")
+
+
+@router.delete("/api/elementos/{ref}", operation_id="elementos_borrar")
+def elementos_borrar(ref: str):
+    from videostudio.lienzo import objetos
+    if not objetos.borrar(ref):
+        raise HTTPException(404, "Ese elemento no se puede quitar")
+    return {"ok": True}
+
+
+def _archivos_del_proyecto(p, ch=None) -> tuple[str | None, dict, str | None]:
+    """(logo, recursos preparados, canción) de todo lo que el usuario subió o nombró por su ruta."""
+    from videostudio.lienzo import recursos
+    try:
+        d = recursos.de_proyecto(p)
+        rec = recursos.preparar(d["archivos"], d["notas"])
+    except Exception as e:  # noqa: BLE001  (sin archivos la película se hace igual)
+        print(f"[recursos] {e}")
+        return None, {}, None
+    if rec["errores"] and ch is not None:
+        ch.agregar("ia", "Estos archivos no los pude usar: " + "; ".join(rec["errores"][:4]) + ".")
+    return d["logo"], rec, d["cancion"]
+
+
+def _producir_lienzo(p, g: dict, *, codigo: str | None = None, cambios: str | None = None, rondas: int | None = None, solo_musica: bool = False,
+                     maqueta: str | None = None) -> None:
+    """La película completa (lienzo): la IA la dirige, la mira y la corrige; aquí se enseña la previa con voz."""
+    from videostudio import lienzo
+    from videostudio.engine import procesos
+    ch = _chat_de(p)
+    try:
+        logo, rec, cancion = _archivos_del_proyecto(p)
+        marca = {**_marca_mov(p), **({"logo": logo} if logo else {})}
+        if cancion and not isinstance(g.get("musica"), dict):      # la canción que subió el usuario manda
+            g = {**g, "musica": {"archivo": cancion}}
+        g = {k: v for k, v in g.items() if not k.startswith("_")}
+        _tarea_guion[p.id] = f"guion-{p.id}-{uuid.uuid4().hex[:6]}"
+        with procesos.tarea(_tarea_guion[p.id]):
+            r = lienzo.crear(g, marca=marca, recursos=rec, base_dir=p.carpeta, codigo=codigo, cambios=cambios, rondas=rondas or lienzo.RONDAS, solo_musica=solo_musica, maqueta=maqueta,
+                             progreso=lambda t: _trabajo(p.id, "guion", t))
+        _accion_movimiento(p, ch, {"pieza": r["pieza"], "nota": g.get("nota") or str(g.get("concepto") or "Video animado")[:80],
+                                   "_lienzo": {"guion": r["guion"], "codigo": r["codigo"]}})
+        por = ((r["guion"].get("musica") or {}) if isinstance(r["guion"].get("musica"), dict) else {}).get("por_que")
+        if por and (solo_musica or not codigo):
+            ch.agregar("ia", f"La música: {por}")
+        if r["problemas"] and not r["aprobado"]:
+            ch.agregar("ia", "Todavía la siento floja en algunas partes. Si quieres le doy otra vuelta.", opciones=["Dale otra vuelta", "Así está bien"])
+        if r["problemas"]:
+            ch.agregar_evento(f"La película quedó con {r['puntaje']} de 10. Por mejorar: " + "; ".join(r["problemas"][:4]), oculto=True)
+    except procesos.Cancelado:
+        return
+    except Exception as e:  # noqa: BLE001  (el error se cuenta en el chat; no tumba la app)
+        if procesos.cancelada(_tarea_guion.get(p.id)):      # cambió de idea: no es un error
+            return
+        ch.agregar("ia", f"No pude terminarlo: {str(e)[:240]}", evento="error", opciones=["Intentar de nuevo"])
+        ch.agregar_evento(f"La producción falló: {str(e)[:300]}", oculto=True, icono="!")
+
+
+def _accion_elemento(p, c, d: dict) -> str | None:
+    """Acción «elemento»: dibuja algo nuevo, o una versión nueva de uno que ya existe ({"ref","cambios"})."""
+    from videostudio.creador import autor
+    from videostudio.movimiento import elementos as E
+    base = None
+    if d.get("ref"):
+        base = E.cargar(str(d["ref"]), carpeta_proyecto=p.carpeta)
+    que = d.get("que") or (base or {}).get("descripcion") or (base or {}).get("id") or ""
+    try:
+        que = autor.limpiar(que)
+        cambios = autor.limpiar(d["cambios"]) if base is not None and d.get("cambios") else None
+    except autor.PedidoInvalido as e:
+        c.agregar("ia", f"No puedo dibujarlo así: {e}.", evento="error")
+        c.agregar_evento(f"El pedido de «elemento» no pasó: {e}.", oculto=True, icono="!")
+        return None
+    estilo = d.get("estilo") if _ESTILO_CHAT.fullmatch(str(d.get("estilo") or "")) else None
+    clave = "elemento-" + uuid.uuid4().hex[:4]
+    corto = que if len(que) <= 60 else que[:57] + "…"
+    c.agregar("ia", "Lo dibujo, lo reviso y te lo enseño aquí.")
+
+    def hacer():
+        ch = _chat_de(p)
+        try:
+            from videostudio.engine import procesos
+            with procesos.tarea(f"{clave}-{p.id}"):
+                r = autor.crear(que, estilo=estilo, marca=_marca_mov(p), carpeta_proyecto=p.carpeta, base=base, cambios=cambios,
+                                progreso=lambda f, t="": _trabajo(p.id, clave, f"Dibujando «{corto}»: {t}"))
+            if not r["ok"]:
+                ch.agregar("ia", "No me quedó como para enseñártelo. ¿Me lo describes distinto?", evento="error",
+                           foto=_foto_elemento(p, r.get("hoja")), opciones=["Intentar de nuevo"])
+                ch.agregar_evento(f"El elemento «{corto}» no pasó: {'; '.join(r.get('problemas') or [])[:300]}", oculto=True, icono="!")
+                return
+            foto = _foto_elemento(p, r.get("hoja"))
+            if foto is None:            # ya existía: su hoja se hace al momento
+                foto = _foto_de_ref(p, r["ref"])
+            ch.agregar("ia", "Ya quedó. ¿Así o le cambio algo?" if r["nuevo"] else "Ya lo tenías en tus elementos. ¿Este o hago uno nuevo?",
+                       foto=foto, opciones=["Así está bien", "Cámbiale algo", "Úsalo en un video"])
+            ch.agregar_evento(f"Elemento listo «{r['ref']}» ({corto}" + (f", puntaje {r['puntaje']}" if r.get("puntaje") else "") +
+                              '). Se usa en una pieza con {"ref":"' + r["ref"] + '"}; para cambiarlo: accion elemento con ref y cambios.', oculto=True)
+        except Exception as e:  # noqa: BLE001
+            ch.agregar("ia", f"No pude dibujarlo: {str(e)[:240]}", evento="error", opciones=["Intentar de nuevo"])
+            ch.agregar_evento(f"Dibujar «{corto}» falló: {str(e)[:300]}", oculto=True, icono="!")
+    _en_hilo(p.id, clave, f"Dibujando «{corto}»", hacer)
+    return "elemento"
+
+
+def _foto_de_ref(p, ref: str) -> str | None:
+    import tempfile
+    from videostudio.movimiento import elementos as E
+    with tempfile.TemporaryDirectory() as d:
+        hoja = os.path.join(d, "hoja.jpg")
+        with open(hoja, "wb") as f:
+            f.write(E.previa_imagen(E.cargar(ref, carpeta_proyecto=p.carpeta)))
+        return _foto_elemento(p, hoja)
+
+
+@router.get("/api/proyectos/{pid}/elemento/{eid}.jpg", operation_id="elemento_foto")
+def elemento_foto(pid: str, eid: str):
+    p = _h["proy"](pid)
+    if not re.fullmatch(r"[0-9a-f]{8}", eid) or not os.path.isfile(p.ruta("ia", "elementos", eid + ".jpg")):
+        raise HTTPException(404, "No existe ese dibujo")
+    from fastapi.responses import FileResponse
+    return FileResponse(p.ruta("ia", "elementos", eid + ".jpg"), media_type="image/jpeg")
 
 
 def _accion_motor(p, c, motor: str, d: dict) -> str | None:

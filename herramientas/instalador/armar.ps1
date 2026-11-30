@@ -1,5 +1,5 @@
 ﻿# Arma «Instalar Dev-eyes Studio.exe» en salidas\instalador\ (necesita Inno Setup 6:  winget install JRSoftware.InnoSetup)
-param([string]$Version = '1.0.0')
+param([string]$Version = '1.1.0')
 $ErrorActionPreference = 'Stop'
 $raiz = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1

@@ -47,3 +47,7 @@ onnxruntime==1.30.0
 # caras (instalar con --no-deps, ver requirements-caras.txt)
 mediapipe==1.0.1
 absl-py==2.5.0
+trimesh==5.2.0
+fast-simplification==0.2.0
+networkx==3.6.1
+lxml==6.1.3

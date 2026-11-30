@@ -39,11 +39,15 @@ Name: "{autoprograms}\{#Nombre}\{#Nombre}"; Filename: "{app}\motor\venv\Scripts\
 Name: "{autoprograms}\{#Nombre}\Cerrar {#Nombre}"; Filename: "{app}\motor\venv\Scripts\pythonw.exe"; Parameters: """{app}\scripts\lanzador.pyw"" --cerrar"; WorkingDir: "{app}"; IconFilename: "{app}\deveyes.ico"
 Name: "{autoprograms}\{#Nombre}\Reparar {#Nombre}"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -NoExit -File ""{app}\scripts\preparar.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\deveyes.ico"
 Name: "{autoprograms}\{#Nombre}\Conectar con Claude"; Filename: "{app}\conectar-claude.bat"; WorkingDir: "{app}"; IconFilename: "{app}\deveyes.ico"
+Name: "{autoprograms}\{#Nombre}\Conectar con ChatGPT"; Filename: "{app}\conectar-chatgpt.bat"; WorkingDir: "{app}"; IconFilename: "{app}\deveyes.ico"
+Name: "{autoprograms}\{#Nombre}\Conectar con Antigravity"; Filename: "{app}\conectar-antigravity.bat"; WorkingDir: "{app}"; IconFilename: "{app}\deveyes.ico"
 [Run]
 Filename: "{app}\motor\venv\Scripts\pythonw.exe"; Parameters: """{app}\scripts\lanzador.pyw"""; WorkingDir: "{app}"; Description: "Abrir {#Nombre}"; Flags: nowait postinstall skipifsilent; Check: Quedo
 [UninstallRun]
 Filename: "{app}\motor\venv\Scripts\pythonw.exe"; Parameters: """{app}\scripts\lanzador.pyw"" --cerrar --silencio"; RunOnceId: "cerrar"; Flags: runhidden skipifdoesntexist waituntilterminated
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\scripts\instalar_claude_mcp.ps1"" -Quitar"; RunOnceId: "conector"; Flags: runhidden waituntilterminated; Check: not WizardSilentParam
+Filename: "{app}\motor\venv\Scripts\pythonw.exe"; Parameters: "-m videostudio.conectar chatgpt --quitar"; WorkingDir: "{app}"; RunOnceId: "conector-chatgpt"; Flags: runhidden skipifdoesntexist waituntilterminated; Check: not WizardSilentParam
+Filename: "{app}\motor\venv\Scripts\pythonw.exe"; Parameters: "-m videostudio.conectar antigravity --quitar"; WorkingDir: "{app}"; RunOnceId: "conector-antigravity"; Flags: runhidden skipifdoesntexist waituntilterminated; Check: not WizardSilentParam
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\motor"
 Type: filesandordirs; Name: "{app}\.cache"

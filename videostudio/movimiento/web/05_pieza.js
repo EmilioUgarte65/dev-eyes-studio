@@ -9,18 +9,21 @@ const decimales = (v) => { const s = String(v); return s.includes(".") ? min(2, 
 
 class Escena {
   constructor(pz, i, d, t0, dur) {
-    this.pz = pz; this.G = pz.G; this.i = i; this.d = d; this.dur = dur; this.t0 = t0; this.P = pz.P; this.R = pz.R; this.n = pz.datos.escenas.length; this.ultima = i === this.n - 1; this.primera = i === 0;
-    this.e = ESTILOS[d.estilo]; this.sem = i * 17 + 3; this.Q = this.e && this.e.paleta ? this.e.paleta(this.P, this) : {}; if (d.acento && this.Q.fondo) { this.Q.ac = legible(d.acento, this.Q.fondo, 3); this.Q.ac2 = this.Q.acb = this.Q.ac; this.Q.sac = sobre(this.Q.ac); }
-    this.tipo = d.tipo; this.bpm = pz.datos.bpm || this.e.bpm || 120; this.ev = []; this.x = {};
+    this.pz = pz; this.G = pz.G; this.i = i; this.d = d; this.dur = dur; this.t0 = t0; this.P = pz.P; this.R0 = pz.R; this.R = recortaRegion(pz.R, d.zona || (d.tipo === "escena" ? "tercio" : null)); this.n = pz.datos.escenas.length; this.ultima = i === this.n - 1; this.primera = i === 0;
+    this.e = d.codigo ? null : ESTILOS[d.estilo]; this.sem = i * 17 + 3; this.Q = this.e && this.e.paleta ? this.e.paleta(this.P, this) : {}; if (d.acento && this.Q.fondo) { this.Q.ac = legible(d.acento, this.Q.fondo, 3); this.Q.ac2 = this.Q.acb = this.Q.ac; this.Q.sac = sobre(this.Q.ac); }
+    this.tipo = d.tipo; this.bpm = pz.datos.bpm || (this.e && this.e.bpm) || 120; this.ev = []; this.x = {};
     this.fuerza = (this.Q.fondo && lumi(this.Q.fondo) > 0.4) ? -1 : 1;
   }
   pulso(t, k = 7) { const b = 60 / this.bpm, u = ((t - this.tIn) % b + b) % b; return t < this.tIn ? 0 : Math.exp(-u * k); }
   golpeN(t) { return floor(max(0, t - this.tIn) / (60 / this.bpm)); }
   suena(t, tipo, fuerza = 1) { if (!this.oyente) this.ev.push({ t: this.t0 + t, tipo, fuerza }); }
+  antes(t) { const { e, G } = this; if (this.esc) { this.esc.fondo(t); G.camara(this.camara(t)); this.esc.capa(t, -9999, 0); } else { e.fondo(this, t); G.camara(this.camara(t)); if (!this.els || !this.els.length || e.decorCon) e.decor(this, t); } this.capaEls(t, "atras"); if (this.esc) this.esc.frente(t); this.capaEls(t, "medio"); }
+  despues(t) { const G = this.G; if (this.hud) G.camara(this.camara(t)); this.capaEls(t, "frente"); if (this.esc) this.esc.capa(t, 0, 9999); }
   // bloque de texto en caja
   txt(s, o) { return bloque(this.G, s, o); }
   img(k) { return this.pz.imgs[k]; }
-  camara(t) { const c = this.e.cam(this, t), k = this.d.energia ?? 1; if (k === 1) return c; for (const q of ["x", "y", "z", "rx", "ry", "rz"]) if (c[q]) c[q] *= k; c.zoom = 1 + ((c.zoom ?? 1) - 1) * k; return c; }
+  camara(t) { const c = this.camaraE(t), h = camaraHistoria(this, t); if (h) { c.x = (c.x || 0) + h.x; c.y = (c.y || 0) + h.y; c.z = (c.z || 0) + h.z; c.rz = (c.rz || 0) + h.rz; } return c; }
+  camaraE(t) { const c = this.e.cam(this, t), k = this.d.energia ?? 1; if (k === 1) return c; for (const q of ["x", "y", "z", "rx", "ry", "rz"]) if (c[q]) c[q] *= k; c.zoom = 1 + ((c.zoom ?? 1) - 1) * k; return c; }
 }
 // ---- acomodo: cajas (x,y centro, w,h) para el formato
 function region(a) {
@@ -53,7 +56,7 @@ const BASE = {
   init(S) {
     const { e, d, R, Q } = S, z = S.z = zonas(S, e), al = z.col ? -1 : e.al, X = S.x; if (S.tipo === "cita" && z.tit) { z.tit[1] += 70 * R.u; z.tit[3] -= 150 * R.u; }
     if (z.ante) X.ante = S.txt(d.antetitulo, { f: e.fA || e.fC, tam: 38 * R.u, ancho: z.ante[2], alto: z.ante[3], maxLin: 1, mayus: true, track: e.trackA ?? 0.14, al });
-    if (z.tit) X.tit = S.txt(d.titulo, { f: e.fT, tam: (["titulo", "cierre", "cita"].includes(S.tipo) ? (d.titulo.length < 16 ? (R.h ? 250 : 300) : d.titulo.length < 34 ? (R.h ? 210 : 240) : (R.h ? 180 : 200)) : (R.h ? 110 : 128)) * e.tamT * R.u, ancho: z.tit[2] * (z.col ? 1 : e.kA || 1), alto: z.tit[3], mayus: e.may, inter: e.inter, track: e.track, al, maxLin: S.tipo === "titulo" ? 6 : 4, cont: e.cont, hueco: e.hueco });
+    if (z.tit) X.tit = S.txt(d.titulo, { f: e.fT, tam: (["titulo", "cierre", "cita", "escena"].includes(S.tipo) ? (d.titulo.length < 16 ? (R.h ? 250 : 300) : d.titulo.length < 34 ? (R.h ? 210 : 240) : (R.h ? 180 : 200)) : (R.h ? 110 : 128)) * e.tamT * R.u, ancho: z.tit[2] * (z.col ? 1 : e.kA || 1), alto: z.tit[3], mayus: e.may, inter: e.inter, track: e.track, al, maxLin: S.tipo === "titulo" ? 6 : 4, cont: e.cont, hueco: e.hueco });
     if (z.sub) X.sub = S.txt(d.sub, { f: e.fC, tam: (R.h ? 50 : 62) * (d.sub.length < 26 ? 1.2 : 1) * R.u, ancho: z.sub[2] * (z.col ? 1 : 0.94), alto: z.sub[3], inter: 1.22, al, maxLin: 3 });
     e["init_" + S.tipo] && e["init_" + S.tipo](S);
     if (X.car) return;
@@ -65,7 +68,7 @@ const BASE = {
   },
   xAl(S, b, z) { const al = b.al; return al < 0 ? z[0] - z[2] / 2 + b.W / 2 : al > 0 ? z[0] + z[2] / 2 - b.W / 2 : z[0]; },
   eventos(S) {
-    const s = S.e.sfx, t = S.tIn; if (S.tipo === "titulo" || S.tipo === "cita") S.suena(t + 0.12, s.titulo, 2); else if (S.d.titulo) S.suena(t + 0.1, "swish", 1);
+    const s = S.e.sfx, t = S.tIn; if (S.tipo === "escena") { if (S.d.titulo) S.suena(S.tTxt, s.titulo, 1); } else if (S.tipo === "titulo" || S.tipo === "cita") S.suena(t + 0.12, s.titulo, 2); else if (S.d.titulo) S.suena(t + 0.1, "swish", 1);
     if (S.tipo === "lista") S.d.items.forEach((_, i) => S.suena(S.tItem(i), s.item, 1)); if (S.tipo === "grafica") S.d.datos.forEach((_, i) => S.suena(S.tItem(i), s.item, 1));
     if (S.tipo === "numero") { S.suena(t + 0.2, "riser", 1); S.suena(S.tNum, s.num, 2); } if (S.tipo === "imagen") S.suena(t + 0.15, "whoosh", 2); if (S.tipo === "cierre") { S.suena(t + 0.1, s.cierre, 3); if (S.d.cta) S.suena(t + 0.75, "pop", 1); }
   },
@@ -76,9 +79,9 @@ const BASE = {
     if (X.sub) G.texto(X.sub, e.xAl(S, X.sub, z.sub), z.sub[1], { c: Q.tx2, ce: Q.ac }, e.aniC(S, u, { ini: 0.42 }));
   },
   dib(S, t) {
-    const { e, G } = S; e.fondo(S, t); G.camara(S.camara(t)); e.decor(S, t);
-    const f = e["dib_" + S.tipo]; if (f) f(S, t); if (!f || f === BASE["dib_" + S.tipo]) e.textos(S, t);
-    e.frente(S, t);
+    const { e, G } = S; S.antes(t); const R = S.R; if (S.hud) G.camara(S.camaraE(t)); if (R.dx) G.mete(trs(R.dx)); const tI = S.tIn; if (S.tTxt !== S.tIn) S.tIn = S.tTxt;
+    if (S.tipo === "escena") { if (t >= S.tIn - 0.05 || G.seco) e.textos(S, t); } else { const f = e["dib_" + S.tipo]; if (f) f(S, t); if (!f || f === BASE["dib_" + S.tipo]) e.textos(S, t); }
+    S.tIn = tI; if (R.dx) G.saca(); if (!S.esc) e.frente(S, t); S.despues(t);
   },
   // ---- lista
   init_lista(S) {
@@ -155,9 +158,9 @@ const BASE = {
     else if (X.tit) { X.tit = S.txt(d.titulo, { f: e.fT, kk: 1, tam: (R.v ? 150 : 124) * (d.titulo.length < 12 ? 1.5 : d.titulo.length < 22 ? 1.2 : 1) * e.tamT * R.u, ancho: R.w * (e.kA || 1), alto: R.h_ * (L ? 0.36 : 0.44), mayus: e.may, inter: e.inter, track: e.track, maxLin: 4, cont: e.cont, hueco: e.hueco }); }
     if (d.cta) { X.cta = S.txt(d.cta, { f: e.fB || e.fL || e.fC, tam: 62 * R.u, ancho: R.w * 0.8, alto: 80 * R.u, maxLin: 1 }); X.cw = X.cta.W + 120 * R.u; X.ch = 132 * R.u; }
     if (X.sub) X.sub = S.txt(d.sub, { f: e.fC, tam: 52 * R.u, ancho: R.w * 0.9 * (e.kA || 1), alto: 130 * R.u, inter: 1.22, maxLin: 3 });
-    const H = [hL, X.tit ? X.tit.H : 0, X.sub ? X.sub.H : 0, X.cta ? X.ch : 0].filter(Boolean); let y = R.cy * 0.6 - (H.reduce((a, b) => a + b, 0) + g * (H.length - 1)) / 2;
+    const H = [hL, X.tit ? X.tit.H : 0, X.sub ? X.sub.H : 0, X.cta ? X.ch : 0].filter(Boolean); const cy6 = R.zona ? R.cy : R.cy * 0.6; let y = cy6 - (H.reduce((a, b) => a + b, 0) + g * (H.length - 1)) / 2;
     if (hL) { const k = L.w / L.h, w = min(hL * k, R.w * 0.8); X.lg = [0, y + hL / 2, w, w / k]; y += hL + g; } if (X.tit) { S.z.tit = [0, y + X.tit.H / 2, R.w, X.tit.H]; y += X.tit.H + g; } if (X.sub) { S.z.sub = [0, y + X.sub.H / 2, R.w, X.sub.H]; y += X.sub.H + g; } if (X.cta) X.cy = y + X.ch / 2;
-    if (S.d.antetitulo) S.z.ante[1] = R.cy * 0.6 - (H.reduce((a, b) => a + b, 0) + g * (H.length - 1)) / 2 - 60;
+    if (S.d.antetitulo) S.z.ante[1] = cy6 - (H.reduce((a, b) => a + b, 0) + g * (H.length - 1)) / 2 - 60;
   },
   boton(S, x, y, w, h, k, t) { const { G, Q } = S, p = S.pulso(t, 5); G.halo(x, y, w * 1.5, { c: conA(Q.ac, 0.22 * k + 0.12 * p), achata: 0.4 }); G.sombra(x, y + 12, w * k, h, { r: h / 2, difu: 34, c: [0, 0, 0, 0.3] }); G.rect(x, y, w * k, h, { r: h / 2, c: Q.ac, c2: Q.ac2 || Q.ac, ang: 1.57, barrido: (t * 0.55) % 1.6 - 0.3, abarrido: 0.12 }); },
   dib_cierre(S, t) {
@@ -183,8 +186,8 @@ class Pieza {
   constructor(cv, datos, { W, H, ss = 1, vista = false, fuentes = {} }) { this.datos = datos; this.fuentesB64 = fuentes; this.vista = vista; this.G = new Grafico(cv, W, H, { ss, vista, dis: DISENO[datos.aspecto] }); this.fps = datos.fps || 30; this.OBT = 0.5; this.maxN = vista ? 5 : 16; }
   async preparar() {
     const D = this.datos; this.P = paleta(D.marca); this.R = region(D.aspecto); this.imgs = {};
-    const usa = new Set(); for (const s of D.escenas) if (ESTILOS[s.estilo]) for (const f of ESTILOS[s.estilo].fuentes) usa.add(f);
-    const urls = new Set(D.escenas.flatMap((s) => [s.imagen, ...(s.imagenes || [])]).filter(Boolean)), mx = this.vista ? 1200 : 2048;
+    const usa = new Set(); this.atlas = new Atlas(this.G); if (D.escenas.some((s) => s.elementos && s.elementos.length || s.escenario)) for (const f of ["bricolage", "archivoblack", "outfit600", "londrina"]) usa.add(f); for (const s of D.escenas) if (s.codigo && s.params && s.params.fuentes) for (const f of s.params.fuentes) usa.add(f); for (const s of D.escenas) if (ESTILOS[s.estilo]) for (const f of ESTILOS[s.estilo].fuentes) usa.add(f);
+    const urlsD = []; const busca = (x) => { if (typeof x === "string") { if (x.startsWith("data:image")) urlsD.push(x); } else if (x && typeof x === "object") for (const k in x) busca(x[k]); }; busca(D.dibujos || {}); for (const s of D.escenas) busca(s.elementos || []); const urls = new Set([...D.escenas.flatMap((s) => [s.imagen, ...(s.imagenes || [])]).filter(Boolean), ...urlsD]), mx = this.vista ? 1200 : 2048;
     await Promise.all([cargarFuentes([...usa], this.fuentesB64), ...[...urls].map(async (u) => { this.imgs[u] = this.G.textura(aCanvas(await cargarImg(u), mx)); }), D.marca.logo ? cargarImg(D.marca.logo).then((i) => { this.logo = this.G.textura(aCanvas(i, 1024)); }) : 0]);
     let t = 0; this.E = []; const n = D.escenas.length;
     for (let i = 0; i < n; i++) { const s = D.escenas[i]; const ent = i ? this.dt(i) / 2 : 0, sal = i < n - 1 ? this.dt(i + 1) / 2 : 0; const S = new Escena(this, i, s, t - ent, s.dur + ent + sal); S.corte = t; S.tIn = i ? ent * 0.4 : -(0.34 + min(1.4, String(s.titulo || "").split(/\s+/).length * 0.1)); if (!i && s.codigo) S.tIn = 0; S.tOut = S.dur - sal; S.ent = ent; S.sal = sal; this.E.push(S); t += s.dur; }
@@ -192,13 +195,13 @@ class Pieza {
     for (const S of this.E) {
       if (!S.e) { await this.prepCodigo(S); continue; }
       const it = S.d.items || S.d.datos, n2 = it ? it.length : 1, paso = min(S.e.paso || 0.2, max(0.06, (S.d.dur - 1.3) / max(1, n2))); S.tItem = (i) => S.tIn + 0.28 + i * paso; S.tNum = S.tIn + 1;
-      S.e.init(S); S.e.eventos(S); S.oyente = true;
+      S.preparaElementos(); if (S.e.film && !S.esc) S.esc = new Escenario(S, "plano"); S.tTxt = S.d.en_texto !== undefined ? S.cuando(S.d.en_texto, 0) : S.tIn; S.e.init(S); const tI = S.tIn; S.e.eventos(S); S.tIn = tI; if (S.camL.some((c) => c.hace !== "quieta")) S.hud = true; S.oyente = true;
     }
-    this.precompila(); return this;
+    this.atlas.sube(); this.precompila(); return this;
   }
   async prepCodigo(S) {                                   // escena con código propio: mismo contrato que el motor de escenas
     const f = (typeof MOV_CODIGO !== "undefined" ? MOV_CODIGO : {})[S.i]; if (!f) throw new Error("Falta el código de la escena " + (S.i + 1)); const G = this.G, cv = document.createElement("canvas"); cv.width = G.W; cv.height = G.H; const el = f(); const k = min(G.W, G.H) / 1080;
-    const capas = [cv], ctx = { W: G.W, H: G.H, fps: this.fps, dur: S.dur, escala: k, supermuestreo: 1, salida: [G.W, G.H], vista_previa: this.vista, modo: "lienzo", params: S.d.params || {}, recursos: S.d.recursos || {}, semilla: 1, lienzo: cv, THREE: window.THREE, px: (v) => v * k, capa: () => { const c = document.createElement("canvas"); c.width = G.W; c.height = G.H; capas.push(c); return c; },
+    const capas = [cv], peli = this.E.map((E) => { const v = E.d.voz, b = E.corte + (v ? v.t0 : 0); return { t0: E.corte, t1: E.corte + E.d.dur, texto: v ? v.texto : "", palabras: v ? v.palabras.map((p) => [p[0], b + p[1], b + p[2]]) : [] }; }), ctx = { cache: this.cacheU || (this.cacheU = {}), compartido: this.datos.escenas[0].params || {}, t0: S.t0, total: this.dur, pelicula: peli, W: G.W, H: G.H, fps: this.fps, dur: S.dur, escala: k, supermuestreo: 1, salida: [G.W, G.H], vista_previa: this.vista, modo: "lienzo", params: S.d.params || {}, recursos: S.d.recursos || {}, semilla: 1, lienzo: cv, THREE: window.THREE, px: (v) => v * k, capa: () => { const c = document.createElement("canvas"); c.width = G.W; c.height = G.H; capas.push(c); return c; },
       renderer3d: (op = {}) => { const c = capas.length === 1 && !cv.usado ? cv : ctx.capa(); cv.usado = true; const r = new window.THREE.WebGLRenderer({ canvas: c, alpha: true, premultipliedAlpha: true, antialias: true, preserveDrawingBuffer: true, ...op }); r.setPixelRatio(1); r.setSize(G.W, G.H, false); r.setClearColor(0, 0); return r; },
       cargarImagen: cargarImg, svgImagen: (s) => cargarImg("data:image/svg+xml;charset=utf-8," + encodeURIComponent(s)), cargarFuente: async () => {}, azar: (s = 0) => { let i = 0; return () => hash(s, i++, 5); }, hash: (...a) => hash(...a.map((v) => Math.round(v * 1000))), ruido, limitar: lim, mezcla: mz, tramo: tr, rgba: (h, a) => { const c = hex(h); return `rgba(${c.slice(0, 3).map((v) => Math.round(v * 255)).join()},${a})`; }, resorte: (t, { frecuencia = 2.2, amortiguacion = 0.5 } = {}) => res(t, frecuencia, amortiguacion),
       ease: { lineal: (k) => k, entrada: (k) => k * k * k, salida: (k) => 1 - pow(1 - k, 3), suave, salidaExpo: C.sale, salidaBack: C.pasa, entradaBack: C.antes, salidaElastica: (k) => res(k * 1.6, 2, 0.3), rebote: (k) => res(k * 1.6, 2, 0.4) } };
@@ -209,17 +212,19 @@ class Pieza {
   precompila() {                                          // todos los programas de la pieza, en paralelo y antes del primer cuadro
     const G = this.G; for (const [a, v, f] of [["q", VS_Q, FS_Q], ["final", VS_F, FS_FINAL], ["copia", VS_F, FS_COPIA], ["baja", VS_F, FS_BAJA], ["sube", VS_F, FS_SUBE], ["acum", VS_F, FS_ACUM], ["pant", VS_F, FS_PANT]]) G.lanza(a, v, f);
     if (!this.vista) G.lanza("yuv", VS_F, FS_YUV); for (let i = 1; i < this.E.length; i++) G.lanza("t_" + this.tid(i), VS_F, this.srcT(TRANS[this.tid(i)]));
-    G.lanzando = true; G.hayMalla = false; for (const S of this.E) if (S.tipo) { G.seco = []; G.M = ID; G.pila = []; G.alfa = 1; S.e.dib(S, 0.8); G.seco = null; } G.lanzando = false; if (G.hayMalla) G.lanza("m", VS_M, FS_M);
+    G.lanzando = true; G.hayMalla = false; for (const S of this.E) if (S.tipo) { G.seco = []; G.M = ID; G.pila = []; G.alfa = 1; S.e.dib(S, 0.8); G.seco = null; } G.lanzando = false; if (G.hayMalla) G.lanza("m", VS_M, FS_M); if (this.atlas.hojas.length) { G.lanza("tri", VS_T, FS_T); G.lanza("trit", VS_TT, FS_TT); }
   }
   srcT(T) { return FS_COMUN + GL_RUIDO + T_COMUN + T.g + "\nvoid main(){ vec2 q=(uv-.5)*res/min(res.x,res.y); o=vec4(tra(uv,q),1.); }"; }
+  sigue(i) { const a = this.datos.escenas[i], b = this.datos.escenas[i - 1]; return !!(a && b && a.codigo && b.codigo && a.params && a.params.continuo && b.params && b.params.continuo); }
   tid(i) { const s = this.datos.escenas[i], e = ESTILOS[s.estilo] || { trans: ["corte"] }; return s.transicion && TRANS[s.transicion] ? s.transicion : e.trans[i % e.trans.length]; }
-  dt(i) { const m = min(this.datos.escenas[i].dur, this.datos.escenas[i - 1].dur); return min(TRANS[this.tid(i)].dur, m * 0.55); }
+  dt(i) { if (this.sigue(i)) return 0; const m = min(this.datos.escenas[i].dur, this.datos.escenas[i - 1].dur); return min(TRANS[this.tid(i)].dur, m * 0.55); }
   eventos() {
     const ev = [], sube = { whoosh: 1, swish: 1, glitch: 1, golpe: 2, cristal: 1 };
-    this.E.forEach((S, i) => { if (i) { const T = TRANS[this.tid(i)]; ev.push({ t: S.corte, tipo: T.sfx, fuerza: sube[T.sfx] || 1, corte: true }); } ev.push(...S.ev); });
+    this.E.forEach((S, i) => { if (i && !this.sigue(i)) { const T = TRANS[this.tid(i)]; ev.push({ t: S.corte, tipo: T.sfx, fuerza: sube[T.sfx] || 1, corte: true }); } ev.push(...S.ev); });
     return ev.filter((e) => e.t >= -0.5 && e.t < this.dur - 0.15).map((e) => ({ ...e, t: max(0, e.t) })).sort((a, b) => a.t - b.t);
   }
-  activas(t) { const A = []; for (const S of this.E) if (t >= S.t0 - 1e-6 && t < S.t0 + S.dur + (S.ultima ? 1 : 0)) A.push(S); return A.length ? A.slice(0, 2) : [t < 0 ? this.E[0] : this.E[this.E.length - 1]]; }
+  activas(t) { const A = []; for (const S of this.E) if (t >= S.t0 - 1e-6 && t < S.t0 + S.dur + (S.ultima ? 1 : 0)) A.push(S); if (A.length > 1 && this.sigue(A[1].i)) return [A[1]]; return A.length ? A.slice(0, 2) : [t < 0 ? this.E[0] : this.E[this.E.length - 1]]; }
+  mideQ(S, t) { const k = floor(t * this.fps / 2 + 1e-6), c = S.memQ || (S.memQ = new Map()); let r = c.get(k); if (!r) { r = this.mide(S, (k * 2 + 1) / this.fps); c.set(k, r); if (c.size > 8) c.delete(c.keys().next().value); } return r; }
   mide(S, t) {                                             // px que recorre lo más rápido de la escena en un obturador (en seco, sin GPU)
     const G = this.G, h = this.OBT / this.fps / 2, rec = (tt) => { G.seco = []; G.M = ID; G.pila = []; G.alfa = 1; G.ranura = 9; S.e.dib(S, tt); const r = G.seco; G.seco = null; return r; };
     G.hayMalla = false; const a = rec(t - h), b = rec(t + h); let mx = 0; const n = min(a.length, b.length);
@@ -232,8 +237,8 @@ class Pieza {
   }
   dibujar(t, cuadro) {
     const G = this.G, gl = G.gl, A = this.activas(t), B = A[1]; this.cq = cuadro; const T = B ? TRANS[this.tid(B.i)] : null;
-    let mp = 0, malla = false; for (const S of A) { if (S.rap) { mp = max(mp, (S.rap(t - S.t0) || 0) * 4); continue; } const r = this.mide(S, t - S.t0); mp = max(mp, r.px); malla = malla || r.malla; }
-    const esc = 1080 / min(G.W, G.H); let N = Math.ceil(mp * (this.vista ? 0.2 : 0.28)); if (T) N = max(N, this.vista ? Math.ceil(T.n / 3) : T.n); if (malla) N = max(N, this.vista ? 2 : 4); N = lim(N, 1, this.limN || this.maxN); this.N = N;
+    let mp = 0, malla = false; for (const S of A) { if (S.rap) { mp = max(mp, (S.rap(t - S.t0) || 0) * 4); continue; } const r = this.mideQ(S, t - S.t0); mp = max(mp, r.px); malla = malla || r.malla; }
+    const esc = 1080 / min(G.W, G.H); let N = Math.ceil(mp * (this.vista ? 0.2 : A.some((S) => S.els && S.els.length) ? 0.2 : 0.28)); if (A.some((S) => S.els && S.els.length)) N = min(N, 10); if (T) N = max(N, this.vista ? Math.ceil(T.n / 3) : T.n); if (malla) N = max(N, this.vista ? 2 : 4); N = lim(N, 1, this.limN || this.maxN); this.N = N;
     const ss = N >= 5 ? 1 : G.ss, acc = G.tgt("acc", G.W, G.H), PA = G.prog("acum", VS_F, FS_ACUM);
     gl.bindFramebuffer(gl.FRAMEBUFFER, acc.f); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     for (let k = 0; k < N; k++) {

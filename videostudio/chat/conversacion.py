@@ -23,7 +23,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CUESTIONARIO = os.path.join(RAIZ, "brain", "cuestionario.json")
 PROMPT_SISTEMA = os.path.join(RAIZ, "brain", "prompts", "conversacion.md")
 ACCIONES = ("preguntar", "confirmar", "generar", "ajustar", "nada", "regla", "version_formato", "crear", "crear_efecto",
-            "voz", "programa", "movimiento", "hyperframes", "remotion")
+            "voz", "programa", "guion", "elemento", "movimiento", "hyperframes", "remotion")
 # acciones con datos extra en la respuesta: regla -> "regla": {...} (videostudio.reglas), version_formato ->
 # "formato": {"formato": "9:16", "plataforma": "tiktok"}, crear -> "crear": {"pedido", "tipo", "params_esperados",
 # "dur_sugerida", "plano", "ref"?, "id"?} (Taller, tarea «crear»), crear_efecto (alias) -> "efecto": {"descripcion",
@@ -912,19 +912,16 @@ class Chat:
             extra = {}
             for k, acc in (("regla", "regla"), ("formato", "version_formato"), ("crear", "crear"),
                            ("efecto", "crear_efecto"), ("voz", "voz"), ("programa", "programa"),
-                           ("movimiento", "movimiento"), ("hyperframes", "hyperframes"), ("remotion", "remotion")):
+                           ("guion", "guion"), ("elemento", "elemento"), ("movimiento", "movimiento"), ("hyperframes", "hyperframes"), ("remotion", "remotion")):
                 if isinstance(j.get(k), dict) and j[k]:
                     extra[k] = j[k]
                 elif accion == acc:
                     accion = "nada"      # pidió la acción sin sus datos: no se puede hacer
-            if accion in ("crear", "crear_efecto", "movimiento", "hyperframes", "remotion") and _crear_por_captura(d, utiles, texto):
+            if accion in _CREAN and _crear_por_captura(d, utiles, texto) and not (accion == "guion" and extra["guion"].get("aprobar")):
                 # §4.4: crear solo por un mensaje del USUARIO (o el paso director), nunca porque llegó una captura
                 accion = "nada"
-                extra.pop("crear", None)
-                extra.pop("efecto", None)
-                extra.pop("movimiento", None)
-                extra.pop("hyperframes", None)
-                extra.pop("remotion", None)
+                for k in (*_CREAN, "efecto"):
+                    extra.pop(k, None)
                 self.agregar_evento("No se creó el elemento: el único insumo nuevo fue la captura del programa. Un "
                                     "elemento nuevo se crea solo si el usuario lo pide con sus palabras.",
                                     oculto=True, icono="!")
@@ -941,6 +938,8 @@ class Chat:
             elif accion == "ajustar":
                 accion = "nada"          # dijo que ajustó pero no tocó el archivo
             opciones = [str(o)[:60] for o in (j.get("opciones") or j.get("opciones_rapidas") or [])][:8]
+            if isinstance(extra.get("movimiento"), dict):
+                extra["movimiento"].pop("_lienzo", None)      # solo lo pone la app
             respuesta = (j.get("respuesta") or "").strip() or "¿Me lo repites con otras palabras?"
             uso = {"modelo": r.get("modelo"), "uso": r.get("uso"), "duracion_s": r.get("duracion_s"),
                    "contexto": r.get("contexto")}
@@ -1379,6 +1378,9 @@ class Chat:
                   + "\nSigue la entrevista con esto (mira programa/hoja.jpg con Read si te sirve): ideas con "
                     "pantallas reales del programa.")
         return texto, ops, evento, extra
+
+
+_CREAN = ("crear", "crear_efecto", "guion", "elemento", "movimiento", "hyperframes", "remotion")
 
 
 def _crear_por_captura(d: dict, eventos: list[dict], texto: str) -> bool:

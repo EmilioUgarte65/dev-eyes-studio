@@ -84,13 +84,15 @@ def json_html(d) -> str:
 
 def codigo_js(pieza: dict) -> str:
     """Escenas con código propio (ya revisadas) como funciones que devuelven su objeto."""
-    partes = []
+    unicos, partes = {}, []
     for i, s in enumerate(pieza.get("escenas", [])):
         if s.get("codigo"):
-            partes.append(f"{i}:()=>{{{re.sub(r'(?m)^\s*export\s+default\b', 'return', s['codigo'], count=1)}\n}}")
+            k = unicos.setdefault(s["codigo"], len(unicos))
+            partes.append(f"{i}:F[{k}]")
     if not partes:
         return ""
-    return 'window.MOV_CODIGO={' + ",".join(partes) + "};"
+    fs = ["()=>{" + re.sub(r"(?m)^\s*export\s+default\b", "return", c, count=1) + "\n}" for c in unicos]
+    return "window.MOV_CODIGO=(()=>{const F=[" + ",".join(fs) + "];return{" + ",".join(partes) + "}})();"
 
 
 def usa_three(pieza: dict) -> bool:
@@ -100,26 +102,37 @@ def usa_three(pieza: dict) -> bool:
 @functools.lru_cache(maxsize=1)
 def three_js() -> str:
     """three.js (módulo) convertido en guion clásico `window.THREE`, para incrustarlo sin red ni módulos."""
-    with open(THREE, encoding="utf-8") as fh:
-        s = fh.read()
-    nombres = {}
+    def ambito(f: str, de: str = "") -> str:
+        """Un archivo como función con su propio ámbito que devuelve lo que exporta (los dos repiten nombres internos)."""
+        with open(f, encoding="utf-8") as fh:
+            t = fh.read()
+        sale: dict[str, str] = {}
 
-    def _exp(m):
-        for par in m.group(1).split(","):
-            par = par.strip()
-            if par:
-                a, _, b = par.partition(" as ")
-                nombres[(b or a).strip()] = a.strip()
-        return ""
-    s = re.sub(r"export\s*\{([^}]*)\}\s*;?", _exp, s)
-    s = re.sub(r"\bexport\s+(?=(?:class|function|const|let|var)\b)", "", s)
-    obj = ",".join(f"{json.dumps(k)}:{v}" for k, v in nombres.items())
-    return "(()=>{" + s + "\nwindow.THREE={" + obj + "};})();"
+        def exporta(m):
+            for par in m.group(1).split(","):
+                a, _, b = par.strip().partition(" as ")
+                if a and not m.group(2):          # lo que solo reexporta del núcleo ya viene en el núcleo
+                    sale[(b or a).strip()] = a.strip()
+            return ""
+        entra = "".join("const {" + re.sub(r"\s+as\s+", ":", m.group(1)) + "}=" + de + ";" for m in re.finditer(r"""import\s*\{([^}]*)\}\s*from\s*['"][^'"]*['"]""", t)) if de else ""
+        t = re.sub(r"""import\s*\{[^}]*\}\s*from\s*['"][^'"]*['"]\s*;?""", "", t)
+        t = re.sub(r"""export\s*\{([^}]*)\}(\s*from\s*['"][^'"]*['"])?\s*;?""", exporta, t)
+        t = re.sub(r"\bexport\s+(?=(?:class|function|const|let|var)\b)", "", t)
+        return "(()=>{" + entra + t + "\nreturn{" + ",".join(f"{json.dumps(k)}:{v}" for k, v in sale.items()) + "}})()"
+    nucleo = os.path.join(os.path.dirname(THREE), "three.core.js")      # desde r172 viene en dos archivos
+    if os.path.isfile(nucleo):
+        return "(()=>{const C=" + ambito(nucleo) + ";window.THREE={...C,..." + ambito(THREE, "C") + "};})();"
+    return "window.THREE=" + ambito(THREE) + ";"
 
 
 def sin_codigo(pieza: dict) -> dict:
     """La pieza que viaja como datos: sin el código (va aparte) para que no se duplique."""
-    return {**pieza, "escenas": [{**s, "codigo": True} if s.get("codigo") else s for s in pieza["escenas"]]}
+    def limpia(s):
+        s = {**s, "codigo": True} if s.get("codigo") else dict(s)
+        if isinstance(s.get("voz"), dict):                # la ruta del WAV no viaja al navegador
+            s["voz"] = {k: v for k, v in s["voz"].items() if k != "ruta"}
+        return s
+    return {**pieza, "escenas": [limpia(s) for s in pieza["escenas"]]}
 
 
 CSS = """:root{color-scheme:light dark;--f:#f4f4f6;--t:#17171c;--b:#fff;--l:#0000001c;--a:#5b5bf6}
@@ -129,6 +142,7 @@ CSS = """:root{color-scheme:light dark;--f:#f4f4f6;--t:#17171c;--b:#fff;--l:#000
 #app{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;max-width:100%}
 .marco{position:relative;width:min(100%,calc(var(--alto,min(78vh,640px))*var(--asp,.5625)));border-radius:14px;overflow:hidden;background:#0c0c10;cursor:pointer;box-shadow:0 8px 30px #0003}
 .marco canvas{display:block;width:100%;height:100%}
+.oir{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);border:0;border-radius:999px;padding:10px 18px;font:600 15px system-ui,sans-serif;background:#fff;color:#111;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 .aviso{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#fff}.aviso.mal{color:#ffb4b4}
 .barra{display:flex;align-items:center;gap:8px;width:min(100%,640px);background:var(--b);border:1px solid var(--l);border-radius:12px;padding:6px 8px}
 button{display:grid;place-items:center;width:34px;height:34px;flex:none;border:0;border-radius:9px;background:transparent;color:inherit;cursor:pointer;transition:transform 140ms cubic-bezier(.23,1,.32,1),background-color 140ms}
@@ -148,6 +162,10 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 def html_previa(pieza: dict | None) -> str:
     """Página única: sin red, sin eval, sin almacenamiento. Con `pieza=None` es la plantilla para MCP Apps."""
     fs = fuentes_de({s.get("estilo") for s in pieza["escenas"]}) if pieza else todas_las_fuentes()
+    if pieza and any(s.get("elementos") or s.get("escenario") for s in pieza["escenas"]):
+        fs = sorted(set(fs) | {"bricolage", "archivoblack", "outfit600", "londrina"})
+    if pieza:
+        fs = sorted(set(fs) | ({f for s in pieza["escenas"] if s.get("codigo") for f in (s.get("params") or {}).get("fuentes") or []} & set(todas_las_fuentes())))
     js = ["window.MOV_FUENTES={" + ",".join(f'"{f}":"{fuente_b64(f)}"' for f in fs) + "};"]
     datos = ""
     if pieza:

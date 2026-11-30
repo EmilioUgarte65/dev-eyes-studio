@@ -35,7 +35,7 @@ class Sonido:
         self.ruta_ev = os.path.join(carpeta, "eventos.json")
         self.trabajo = os.path.join(carpeta, "sonido.json")
         self.res = os.path.join(carpeta, "sonido_listo.json")
-        ligera = {**p, "marca": {**p["marca"], "logo": None}, "escenas": [{k: v for k, v in s.items() if k in ("dur", "estilo", "tipo")} for s in p["escenas"]]}
+        ligera = {**p, "dibujos": {}, "audio": None, "marca": {**p["marca"], "logo": None}, "escenas": [{k: v for k, v in s.items() if k in ("dur", "estilo", "tipo", "voz")} for s in p["escenas"]]}
         with open(self.trabajo, "w", encoding="utf-8") as fh:
             json.dump({"pieza": ligera, "eventos": self.ruta_ev, "carpeta": carpeta, "res": self.res}, fh)
         self.ligera = ligera
@@ -96,22 +96,93 @@ def musica(p: dict, carpeta: str) -> dict | None:
     """Música original con un impacto en cada corte y golpe principal en la última escena."""
     if not p["musica"]:
         return None
+    if isinstance(p["musica"], dict) and p["musica"].get("archivo"):
+        return {"ruta": _cancion(p["musica"], duracion(p), carpeta)}
     from videostudio import musica_original as mo
+    from videostudio.musica_original import estilos as M
+    nuevo = p["musica"] if isinstance(p["musica"], dict) or (isinstance(p["musica"], str) and p["musica"].lower() not in M.ESTILOS
+                                                             and p["musica"].lower() not in M.ALIAS) else None
     est = p["musica"] if isinstance(p["musica"], str) else CATALOGO.get(p["escenas"][0]["estilo"], {}).get("musica", "energetica")
     cs, dur = cortes(p), duracion(p)
     golpes = [{"t": 0.0, "tipo": "corte", "fuerza": 0.9}] + [{"t": c, "tipo": "principal" if i == len(cs) - 1 else "corte",
                                                               "fuerza": 1.05 if i == len(cs) - 1 else 0.85} for i, c in enumerate(cs)]
+    # con narrador: pegan el gancho, el golpe principal y (si hay) uno a la mitad; un impacto en cada corte cansa
+    from . import voz as V
+    tramos = [[round(v["t"], 2), round(v["t"] + v.get("dur", 0), 2)] for v in V.pistas(p)]
+    if tramos and len(golpes) > 3:
+        golpes = [golpes[0], golpes[len(golpes) // 2], golpes[-1]]
+    if isinstance(p["musica"], dict) and isinstance(p["musica"].get("golpes"), list) and p["musica"]["golpes"]:
+        golpes = p["musica"]["golpes"]
     sem = p["titulo"] or p["marca"]["nombre"] or "mov"
-    clave = hashlib.sha1(json.dumps(["m1", est, round(dur, 4), golpes, sem, mo.__file__ and os.path.getmtime(mo.musica_en_carpeta.__code__.co_filename)]).encode()).hexdigest()[:20]
+    clave = hashlib.sha1(json.dumps(["m3", _version_compositor() if nuevo is not None else 0, tramos, nuevo, est, round(dur, 4), golpes, sem, mo.__file__ and os.path.getmtime(mo.musica_en_carpeta.__code__.co_filename)]).encode()).hexdigest()[:20]
     ruta = _cache("movimiento_musica", clave + ".wav")
     if not os.path.isfile(ruta):
         os.makedirs(os.path.dirname(ruta), exist_ok=True)
         tmp = os.path.join(carpeta, "musica.wav")
-        mo.generar_musica(tmp, duracion=dur, estilo=est, golpes=golpes, semilla=sem, final="corto")
+        if nuevo is not None:
+            from videostudio import compositor_musica as cm
+            q = {k: nuevo[k] for k in ("genero", "partitura", "variante", "bpm") if nuevo.get(k)} if isinstance(nuevo, dict) else {"genero": nuevo}
+            if "partitura" in q:
+                q.pop("genero", None)
+            cm.generar(tmp, duracion=dur, golpes=golpes, semilla=sem, final="corto", voz_tramos=tramos or None, **q)
+        else:
+            mo.generar_musica(tmp, duracion=dur, estilo=est, golpes=golpes, semilla=sem, final="corto", voz_tramos=tramos or None)
         shutil.copyfile(tmp, ruta + f".{os.getpid()}")
         os.replace(ruta + f".{os.getpid()}", ruta)
         _podar(os.path.dirname(ruta))
     return {"ruta": ruta}
+
+
+def _version_compositor() -> list:
+    d = os.path.join(RAIZ, "videostudio", "compositor_musica")
+    return [os.path.getmtime(os.path.join(d, f)) for f in ("motor.py", "recetas.py", "compositor.py", "mezcla.py")]
+
+
+# La música se oye: 6.5 dB bajo la voz, y al hablar solo se apartan los medios (donde vive la voz); el bajo y el brillo siguen
+NIVELES_VOZ = {"musica": -22.0, "fx": -25.0, "voz": -15.5}
+AGACHE = {"medios_db": -9.5, "extremos_db": -3.0, "fx_db": -7.0}
+
+
+def _cancion(m: dict, dur: float, carpeta: str) -> str:
+    """La canción del usuario: recortada (o repetida) al largo exacto, con entrada y salida suaves."""
+    from videostudio.escenas.capa import ffmpeg_exe
+    ruta = os.path.join(carpeta, "cancion.wav")
+    pr = procesos.popen([ffmpeg_exe(), "-v", "error", "-y", "-stream_loop", "-1", "-ss", f"{m['desde']:.3f}", "-i", m["archivo"], "-t", f"{dur:.4f}", "-vn",
+                         "-af", f"afade=t=in:d=0.03,afade=t=out:st={max(0.0, dur - 1.2):.3f}:d=1.2", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", ruta],
+                        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    _, err = pr.communicate(timeout=120)
+    procesos.quitar(pr)
+    if pr.returncode != 0:
+        raise ValueError("no pude leer la canción: " + (err or b"").decode("utf-8", "replace")[-160:])
+    return ruta
+
+
+def previa_b64(p: dict) -> str | None:
+    """Música y voz de verdad (la misma mezcla del video, sin efectos: esos los toca la previa) en Opus para la página."""
+    import base64
+    from videostudio.escenas.capa import ffmpeg_exe
+    from . import voz as V
+    vs = V.pistas(p)
+    if not p["musica"] and not vs:
+        return None
+    clave = hashlib.sha1(json.dumps(["p1", NIVELES_VOZ, AGACHE, p["musica"], cortes(p), duracion(p), p["escenas"][0]["estilo"], p["titulo"], p["marca"]["nombre"],
+                                     [[x["ruta"], round(x["t"], 3), os.path.getmtime(x["ruta"])] for x in vs]]).encode()).hexdigest()[:20]
+    f = _cache("movimiento_previa", clave + ".ogg")
+    if not os.path.isfile(f):
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        with tempfile.TemporaryDirectory() as d:
+            wav = mezclar({**p, "sfx": False}, [], musica(p, d), d)
+            tmp = f"{f}.{os.getpid()}.ogg"
+            pr = procesos.popen([ffmpeg_exe(), "-v", "error", "-y", "-i", wav, "-c:a", "libopus", "-b:a", "64k", "-f", "ogg", tmp],
+                                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            pr.communicate(timeout=60)
+            procesos.quitar(pr)
+            if pr.returncode != 0:
+                return None
+            os.replace(tmp, f)
+        _podar(os.path.dirname(f))
+    with open(f, "rb") as fh:
+        return base64.b64encode(fh.read()).decode("ascii")
 
 
 def _podar(d: str, maximo: int = 24) -> None:
@@ -123,7 +194,7 @@ def _podar(d: str, maximo: int = 24) -> None:
             pass
 
 
-_VOL = {"golpe": -3, "impacto": -1, "boom": -2, "whoosh": -4, "swish": -8, "pop": -7, "clic_ui": -8, "glitch": -7, "riser": -11, "cristal": -11}
+_VOL = {"golpe": -3, "impacto": -2, "boom": -2, "whoosh": -4, "swish": -8, "pop": -7, "clic_ui": -8, "glitch": -7, "riser": -11, "cristal": -11}
 _PAR = {"riser": {"dur": 0.95}, "whoosh": {"dur": 0.55}, "glitch": {"dur": 0.32}}
 
 
@@ -144,11 +215,13 @@ def mezclar(p: dict, eventos: list[dict], mus: dict | None, carpeta: str) -> str
             t = e["t"] - r["ancla"] if k != "riser" else e["t"]
             pistas.append({"ruta": r["ruta"], "t": t, "bus": "fx", "vol_db": _VOL.get(k, -6) + 1.5 * (e.get("fuerza", 1) - 1),
                            "pan": [0, -0.25, 0.25][i % 3] if k in ("pop", "swish", "clic_ui") else None})
-    if not pistas:
+    from . import voz as V
+    vs = V.pistas(p)
+    if not pistas and not vs:
         return None
     ruta = os.path.join(carpeta, "mezcla.wav")
-    r = mo.mezclar(pistas, ruta, objetivo_lufs=-14.0, pico_dbfs=-2.1, duracion=duracion(p),
-                   niveles={"musica": -18.0, "fx": -21.0}, fundido_final=0.2)
+    r = mo.mezclar(pistas, ruta, voz=vs or None, objetivo_lufs=-14.0, pico_dbfs=-2.1, duracion=duracion(p),
+                   niveles=NIVELES_VOZ if vs else {"musica": -18.0, "fx": -21.0}, fundido_final=0.2, agache=AGACHE)
     if abs(r["lufs"] + 14.0) > 0.7:                   # el limitador se comió algo: segunda pasada compensada
         mo.mezclar([{"ruta": ruta, "t": 0.0, "bus": "musica"}], os.path.join(carpeta, "mezcla2.wav"), objetivo_lufs=-14.0 + min(1.5, -14.0 - r["lufs"]),
                    pico_dbfs=-2.1, duracion=duracion(p), niveles={"musica": -14.0}, fundido_final=0.0)

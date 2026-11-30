@@ -110,12 +110,8 @@ function rot(rx, ry, rz) {
   return [c * e, b * d * e + a * f, -a * d * e + b * f, -c * f, -b * d * f + a * e, a * d * f + b * e, d, -b * c, a * c];
 }
 function mul(m, n) {
-  const r = new Array(12);
-  for (let c = 0; c < 4; c++) {
-    const x = n[c * 3], y = n[c * 3 + 1], z = n[c * 3 + 2], w = c === 3 ? 1 : 0;
-    for (let k = 0; k < 3; k++) r[c * 3 + k] = m[k] * x + m[3 + k] * y + m[6 + k] * z + (w ? m[9 + k] : 0);
-  }
-  return r;
+  const a = m[0], b = m[1], c = m[2], d = m[3], e = m[4], f = m[5], g = m[6], h = m[7], i = m[8], z0 = 0;
+  void z0; return [a * n[0] + d * n[1] + g * n[2], b * n[0] + e * n[1] + h * n[2], c * n[0] + f * n[1] + i * n[2], a * n[3] + d * n[4] + g * n[5], b * n[3] + e * n[4] + h * n[5], c * n[3] + f * n[4] + i * n[5], a * n[6] + d * n[7] + g * n[8], b * n[6] + e * n[7] + h * n[8], c * n[6] + f * n[7] + i * n[8], a * n[9] + d * n[10] + g * n[11] + m[9], b * n[9] + e * n[10] + h * n[11] + m[10], c * n[9] + f * n[10] + i * n[11] + m[11]];
 }
 function trs(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = 1) {
   if (!rx && !ry && !rz) return [sx, 0, 0, 0, sy, 0, 0, 0, sz, x, y, z];

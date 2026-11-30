@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import json
 import difflib
 import functools
 import io
@@ -14,14 +15,16 @@ from .catalogo import CATALOGO, TRANSICIONES
 FORMATO = "deveyes-movimiento/1"
 ASPECTOS = {"9:16": (1080, 1920), "1:1": (1080, 1080), "16:9": (1920, 1080), "4:5": (1080, 1350)}
 FPS = (24, 25, 30, 50, 60)
-TIPOS = ("titulo", "lista", "numero", "grafica", "imagen", "cita", "cierre")
-CLAVES_PIEZA = {"formato", "aspecto", "fps", "marca", "estilo", "escenas", "musica", "sfx", "bpm", "titulo", "energia",
-                "dur"}
+TIPOS = ("escena", "titulo", "lista", "numero", "grafica", "imagen", "cita", "cierre")
+CLAVES_PIEZA = {"formato", "aspecto", "fps", "marca", "estilo", "escenas", "musica", "sfx", "bpm", "titulo", "energia", "dur",
+               "voz", "elementos_auto", "concepto", "dibujos", "audio"}
 CLAVES_MARCA = {"nombre", "color", "color2", "logo"}
 TEXTOS = {"titulo": 160, "sub": 160, "antetitulo": 60, "etiqueta": 120, "cta": 48, "prefijo": 8, "sufijo": 12,
           "cita": 220, "autor": 60}
 CLAVES_ESCENA = set(TEXTOS) | {"estilo", "tipo", "dur", "transicion", "items", "valor", "datos", "grafica", "imagen",
-                               "codigo", "params", "recursos", "fondo", "post", "acento", "energia"}
+                               "codigo", "params", "recursos", "fondo", "post", "acento", "energia",
+                               "elementos", "escenario", "accion", "camara", "voz", "zona", "en_texto", "trazo", "pausa", "se_ve", "texto", "habla",
+                               "elementos_auto", "centro", "id", "beat"}
 MAX_ESCENAS, MAX_DUR, MIN_DUR = 30, 120.0, 0.8
 MAX_IMG_LADO, MAX_IMG_KB = 1400, 320
 _HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
@@ -66,6 +69,28 @@ def _imagen_error(v, base_dir) -> str | None:
     return None
 
 
+_AUDIO = (".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac")
+
+
+def _musica_error(v, base_dir) -> str | None:
+    """Un estilo de música original o {"archivo": "cancion.mp3", "desde": s} del usuario."""
+    if isinstance(v, str):
+        return None if 2 <= len(v.strip()) <= 400 else "di el género en pocas palabras («cumbia», «elegante», «como película de espías»)"
+    if isinstance(v.get("partitura"), dict) or isinstance(v.get("genero"), str):
+        return None                      # el compositor completa lo que falte
+    a = v.get("archivo")
+    if not isinstance(a, str) or re.match(r"^[a-z]+://", a, re.I):
+        return "«archivo» debe ser una canción de tu computadora"
+    p = a if os.path.isabs(a) else os.path.join(base_dir or os.getcwd(), a)
+    if os.path.splitext(p)[1].lower() not in _AUDIO or not os.path.isfile(p):
+        return f"no encontré la canción «{os.path.basename(a)[:60]}» (mp3, wav, m4a, ogg o flac)"
+    d = v.get("desde", 0)
+    return None if isinstance(d, (int, float)) and not isinstance(d, bool) and 0 <= d < 3600 else "«desde» debe ser un número de segundos"
+
+
+MUSICAS = ("alegre", "suave", "energetica", "epica", "juego", "tecno")
+
+
 def tipo_de(s: dict, ultima: bool = False) -> str:
     if s.get("tipo"):
         return s["tipo"]
@@ -79,6 +104,8 @@ def tipo_de(s: dict, ultima: bool = False) -> str:
         return "imagen"
     if s.get("cita"):
         return "cita"
+    if (s.get("elementos") or s.get("escenario") or s.get("voz")) and not s.get("cta") and (s.get("elementos") or not (s.get("titulo") or s.get("texto"))):
+        return "escena"
     if s.get("cta") or (ultima and not s.get("sub") and s.get("titulo") is None):
         return "cierre"
     return "titulo"
@@ -117,11 +144,17 @@ def validar(pieza, base_dir: str | None = None) -> list[str]:
         er = _imagen_error(m["logo"], base_dir)
         if er:
             e.append("marca.logo: " + er + ".")
+    if pieza.get("voz") is not None and not isinstance(pieza["voz"], (bool, str, dict)):
+        e.append("«voz» debe ser true, false, el id de una voz o {voz, fonetica}.")
     if pieza.get("estilo") and pieza["estilo"] not in CATALOGO:
         e.append(f"No existe el estilo «{pieza['estilo']}».{_parecido(pieza['estilo'], CATALOGO)} Hay: {_lista(CATALOGO)}.")
     for k in ("musica", "sfx"):
         v = pieza.get(k, True)
-        if not isinstance(v, bool) and not (k == "musica" and isinstance(v, str)):
+        if k == "musica" and isinstance(v, (str, dict)):
+            er = _musica_error(v, base_dir)
+            if er:
+                e.append(f"musica: {er}.")
+        elif not isinstance(v, bool):
             e.append(f"«{k}» debe ser true o false.")
     esc = pieza.get("escenas")
     if not isinstance(esc, list) or not esc:
@@ -172,6 +205,8 @@ def _validar_escena(i, s, pieza, base_dir, ultima) -> list[str]:
             e.append(f"{q}«{k}» debe ser texto.")
         elif len(str(v)) > mx:
             e.append(f"{q}«{k}» es muy largo ({len(str(v))} letras; máximo {mx}).")
+    from . import director
+    e += director.validar_escena(q, s)
     t = tipo_de(s, ultima)
     if t == "lista":
         it = s.get("items")
@@ -213,7 +248,7 @@ def _validar_escena(i, s, pieza, base_dir, ultima) -> list[str]:
         if not (s.get("cita") or s.get("titulo")):
             e.append(q + "falta el texto de la «cita».")
     elif t == "titulo":
-        if not str(s.get("titulo") or "").strip():
+        if not str(s.get("titulo") or s.get("texto") or "").strip() and not s.get("elementos") and not s.get("voz"):
             e.append(q + "falta «titulo».")
     elif t == "cierre":
         if not (s.get("titulo") or s.get("cta") or (pieza.get("marca") or {}).get("nombre")
@@ -312,11 +347,26 @@ def _imagen(v: str, base_dir, lado: int) -> str:
         raise PiezaError([f"No se pudo abrir la imagen «{os.path.basename(v)[:60]}»: {ex}"])
 
 
-def normalizar(pieza: dict, base_dir: str | None = None) -> dict:
-    """Pieza completa y autosuficiente (imágenes incrustadas, defectos puestos). Lanza PiezaError si algo está mal."""
+def normalizar(pieza: dict, base_dir: str | None = None, *, voces: dict | None = None) -> dict:
+    """Pieza completa y autosuficiente (imágenes y dibujos incrustados, defectos y voz puestos). Lanza PiezaError si algo está mal.
+
+    La voz ya sintetizada se usa sola (caché por contenido); si no hay, los tiempos se estiman."""
+    from . import director, voz
     er = validar(pieza, base_dir)
     if er:
         raise PiezaError(er)
+    if isinstance(pieza.get("dibujos"), dict) and pieza.get("_lista"):
+        return pieza
+    pieza = json.loads(json.dumps(pieza, ensure_ascii=False))
+    for s in pieza["escenas"]:
+        if s.get("texto") and not s.get("titulo"):
+            s["titulo"] = s.pop("texto")
+    for i, s in enumerate(pieza["escenas"]):
+        if not s.get("codigo"):
+            s.setdefault("tipo", tipo_de(s, i == len(pieza["escenas"]) - 1))
+    voces = voces if voces is not None else voz.buscar(pieza)
+    habla = voz.voz_de(pieza) is not False
+    director.enriquecer(pieza)
     m = dict(pieza.get("marca") or {})
     marca = {"nombre": str(m.get("nombre") or ""), "color": m.get("color") or "#5B5BF6", "color2": m.get("color2"),
              "logo": _imagen(m["logo"], base_dir, 900) if m.get("logo") else None}
@@ -324,6 +374,9 @@ def normalizar(pieza: dict, base_dir: str | None = None) -> dict:
     escenas, n = [], len(pieza["escenas"])
     for i, s in enumerate(pieza["escenas"]):
         t = {k: v for k, v in s.items() if not k.startswith("_") and v not in (None, "", [])}
+        t["_dur_fija"] = _num(s.get("dur"))
+        for k in ("se_ve", "texto", "beat", "elementos_auto"):
+            t.pop(k, None)
         t["estilo"] = s.get("estilo") or est0
         if not s.get("codigo"):
             t["tipo"] = tipo_de(s, i == n - 1)
@@ -339,15 +392,24 @@ def normalizar(pieza: dict, base_dir: str | None = None) -> dict:
             if pieza.get("energia") is not None:
                 t.setdefault("energia", pieza["energia"])
         t["dur"] = float(s["dur"]) if _num(s.get("dur")) else dur_defecto(s)
+        if not habla:
+            t.pop("voz", None)
+        voz.aplicar(t, voces.get(i), i == 0, i == n - 1)
+        t.pop("_dur_fija", None)
         escenas.append(t)
-    if escenas[-1].get("tipo") == "cierre" and not _num(pieza["escenas"][-1].get("dur")):
+    if escenas[-1].get("tipo") == "cierre" and not escenas[-1].get("voz") and not _num(pieza["escenas"][-1].get("dur")):
         escenas[-1]["dur"] = max(escenas[-1]["dur"], 3.0)
     c = CATALOGO.get(escenas[0]["estilo"], CATALOGO["cinetico"])
     mus = pieza.get("musica", True)
-    return {"formato": FORMATO, "aspecto": pieza.get("aspecto", "9:16"), "fps": int(pieza.get("fps", 30)),
+    sal = {"formato": FORMATO, "aspecto": pieza.get("aspecto", "9:16"), "fps": int(pieza.get("fps", 30)),
             "titulo": str(pieza.get("titulo") or ""), "marca": marca, "estilo": est0,
             "bpm": float(pieza["bpm"]) if pieza.get("bpm") else float(c["bpm"]), "escenas": escenas,
-            "musica": mus if isinstance(mus, (bool, str)) else True, "sfx": bool(pieza.get("sfx", True))}
+            "musica": (mus if isinstance(mus, dict) and not mus.get("archivo") else {"archivo": mus["archivo"] if os.path.isabs(mus["archivo"]) else os.path.abspath(os.path.join(base_dir or os.getcwd(), mus["archivo"])),
+                        "desde": float(mus.get("desde") or 0)} if isinstance(mus, dict) else mus if isinstance(mus, (bool, str)) else True), "sfx": bool(pieza.get("sfx", True)), "dibujos": {}}
+    director.incrustar(sal, base_dir)
+    if any(s.get("voz") for s in escenas):
+        sal["voz_estimada"] = any(s["voz"]["estimada"] for s in escenas if s.get("voz"))
+    return sal
 
 
 def duracion(pieza: dict) -> float:
@@ -355,7 +417,8 @@ def duracion(pieza: dict) -> float:
 
 
 # ---------------------------------------------------------------- sugerencia determinista (sin IA)
-_PISTAS = [("producto", "app aplicación software celular teléfono pantalla plataforma saas lanzamiento producto tecnología"),
+_PISTAS = [("ilustrado", "café cafetería restaurante taquería panadería comida postre familia mascota veterinaria niños vecino barrio cita plática historia"),
+           ("producto", "app aplicación software celular teléfono pantalla plataforma saas lanzamiento producto tecnología"),
            ("hype", "deporte gym fitness gimnasio carrera torneo reto energía hype fútbol evento motor"),
            ("comic", "oferta promo promoción descuento rebaja venta liquidación niños juguete fiesta divertido buen fin"),
            ("datos", "resultado reporte datos cifras métrica crecimiento ventas kpi informe estadística porcentaje"),
@@ -378,7 +441,7 @@ def sugerir(brief) -> dict:
     est = b.get("estilo") if b.get("estilo") in CATALOGO else None
     if not est:
         pts = {k: sum(1 for p in v.split() if re.search(r"\b" + re.escape(p), llano)) for k, v in _PISTAS}
-        est = max(pts, key=pts.get) if max(pts.values()) else "cinetico"
+        est = max(pts, key=pts.get) if max(pts.values()) else "ilustrado"
     asp = b.get("aspecto") if b.get("aspecto") in ASPECTOS else ("16:9" if re.search(r"16:9|horizontal|youtube|presentaci", llano)
                                                                   else "1:1" if re.search(r"1:1|cuadrad|facebook", llano) else "9:16")
     fr = [f.strip(" ,;-•") for f in re.split(r"[.\n;!?]+", texto) if f.strip(" ,;-•")]
@@ -412,6 +475,24 @@ def sugerir(brief) -> dict:
         esc.append({"tipo": "grafica", "titulo": str(b.get("titulo_datos") or "Los números hablan"), "datos": b["datos"]})
     marca = b.get("marca") if isinstance(b.get("marca"), dict) else {"nombre": str(b.get("marca") or "")}
     marca = {**marca, **({"color": b["color"]} if b.get("color") else {}), **({"logo": b["logo"]} if b.get("logo") else {})}
-    esc.append({"tipo": "cierre", "titulo": str(b.get("cierre") or marca.get("nombre") or "Empieza hoy"),
-                "cta": str(b.get("cta") or "Conócelo hoy")[:48]})
+    cta = str(b.get("cta") or "Conócelo hoy")[:48]
+    esc.append({"tipo": "cierre", "titulo": str(b.get("cierre") or marca.get("nombre") or "Empieza hoy"), "cta": cta})
+    if b.get("voz", True):                               # todo video habla: la pantalla dice menos que la voz
+        for i, s in enumerate(esc):
+            if s["tipo"] == "titulo":
+                s["voz"] = "[excited] " + tit.replace("*", "").rstrip(".") + ("." if not re.search(r"[?!…]$", tit) else "") + (" " + s.pop("sub").rstrip(".") + "." if s.get("sub") else "")
+                w = tit.replace("*", "").split()
+                if len(w) > 4 and not b.get("titulo"):
+                    s["titulo"] = " ".join(w[:3]) + "…" if not marca.get("nombre") else "*" + str(marca["nombre"]) + "*"
+            elif s["tipo"] == "lista":
+                s["voz"] = "[confident] " + ", ".join(str(x) for x in s["items"][:-1]) + (" y " if len(s["items"]) > 1 else "") + str(s["items"][-1]).lower() + "."
+            elif s["tipo"] == "numero" and s.get("etiqueta"):
+                s["voz"] = "[proud] Y sí: " + str(s["etiqueta"]).rstrip(".") + "."
+            elif s["tipo"] == "imagen":
+                s["voz"] = "[excited] " + str(s.get("titulo") or "Mírala en acción").replace("*", "") + "."
+                s["titulo"] = "Así se ve"
+            elif s["tipo"] == "grafica":
+                s["voz"] = "[proud] Los números no mienten."
+            elif s["tipo"] == "cierre":
+                s["voz"] = "[excited] " + ". ".join(x for x in (str(marca.get("nombre") or ""), cta.rstrip(".")) if x) + "."
     return {"formato": FORMATO, "aspecto": asp, "marca": {k: v for k, v in marca.items() if v}, "estilo": est, "escenas": esc}

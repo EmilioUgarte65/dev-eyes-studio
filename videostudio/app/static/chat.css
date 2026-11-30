@@ -43,7 +43,7 @@
 .chat-soltar .ico { color: var(--ac); }
 .chat-vacio { align-self: center; margin: auto 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 26px 32px; border: 1px dashed var(--line-2); border-radius: var(--r3); max-width: 520px; color: var(--tx-2); }
 .chat-vacio .ico { color: var(--tx-3); } .chat-vacio b { color: var(--tx-1); }
-.chat-barra .chat-nueva { color: var(--tx-3); } .chat-barra .chat-nueva:hover { color: var(--tx-1); }
+.chat-barra { flex-wrap: wrap; } .chat-barra .chat-titulo { flex: 1 1 auto; min-width: 0; } #der-ia .chat-titulo, .cajon-chat .chat-titulo { display: none; } .chat-barra .chat-nueva { color: var(--tx-3); } .chat-barra .chat-nueva:hover { color: var(--tx-1); }
 @media (max-width: 1400px) { .chat-hint { display: none; } .chat-pie-barra { justify-content: space-between; } }
 /* cerebro distinto de Claude (ChatGPT u OpenAI), error recuperable (el trabajo de la IA quedó guardado) y trabajos
    del chat en segundo plano (regla que revisa los videos, efecto que se está programando) */

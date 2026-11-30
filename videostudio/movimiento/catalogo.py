@@ -34,6 +34,10 @@ _E = {
               "ofertas, promociones, público joven", 132, "juego", "trama iris barras"),
     "geometrico": ("Geométrico suizo", "Mosaicos que giran al compás y letra gruesa a la izquierda.",
                    "arte, conferencias, marcas de diseño", 118, "alegre", "mosaico iris pagina barras"),
+    "ilustrado": ("Ilustrado (película)", "Escenarios y personajes dibujados con luz suave; cuenta una historia con voz.",
+                  "anuncios con historia, marcas cálidas, comida, servicios, familias", 104, "alegre", "iris zoom latigo pagina"),
+    "caricatura": ("Caricatura (película)", "Trazo grueso, color vivo y gags físicos; energía y humor.",
+                   "apps, promos divertidas, público joven, humor", 120, "juego", "latigo iris trama barras"),
     "brutal": ("Neo-brutalista", "Ventanas con borde grueso, sombras duras, pegatinas y un cursor que hace clic.",
                "startups, cursos, creadores, humor digital", 122, "alegre", "iris barras pagina corte"),
 }
@@ -49,7 +53,7 @@ PARAMS = {
 }
 CATALOGO = {k: {"id": k, "nombre": v[0], "descripcion": v[1], "cuando": v[2], "bpm": v[3], "musica": v[4],
                 "transiciones": v[5].split(), "params": PARAMS, "defectos": {"energia": 1.0},
-                "tipos": ["titulo", "lista", "numero", "grafica", "imagen", "cita", "cierre"]} for k, v in _E.items()}
+                "tipos": ["escena", "titulo", "lista", "numero", "grafica", "imagen", "cita", "cierre"]} for k, v in _E.items()}
 
 
 def estilos() -> list[dict]:

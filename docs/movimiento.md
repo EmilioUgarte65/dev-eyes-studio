@@ -53,7 +53,7 @@ Las imágenes son archivos de la PC o `data:`; nunca ligas de internet.
 ## 3. Estilos
 
 `cinetico`, `liquido`, `producto`, `neon`, `editorial`, `cristal`, `datos`, `vhs`, `papel`, `lujo`, `hype`, `comic`,
-`geometrico`, `brutal`. `mov.estilos()` da su ficha, cuándo usarlos, miniatura y muestra de 4 s
+`geometrico`, `brutal`, y para contar historias `ilustrado` y `caricatura`. `mov.estilos()` da su ficha, cuándo usarlos, miniatura y muestra de 4 s
 (`videostudio/movimiento/muestras/`). Todos aceptan los 7 tipos de escena, los 4 formatos y cualquier color de marca: la
 paleta se deriva del color y los textos se ajustan para que siempre se lean.
 
@@ -118,3 +118,45 @@ demás.
 python -m unittest videostudio.movimiento.tests.test_pieza
 set DEVEYES_PRUEBAS_PESADAS=1 && python -m unittest videostudio.movimiento.tests.test_render
 ```
+
+## 8. Películas: voz, elementos, escenarios y cámara
+
+Una escena ya no es solo texto: es una **toma** donde pasa algo.
+
+```json
+{"voz": "[curious] Son las cinco… y la luna ya salió.", "escenario": {"nombre": "calle", "hora": "atardecer"},
+ "elementos": [{"id": "luna", "tipo": "luna", "x": 0.7, "y": 0.2, "entra": "sube", "en": "luna-0.5"},
+               {"id": "rosa", "tipo": "persona_rosa", "x": 0.2, "y": 0.64, "mira": "luna", "accion": [{"hace": "se_sorprende", "en": "luna"}]}],
+ "camara": [{"hace": "empuja", "a": "luna", "zoom": 2.4, "en": "salió"}]}
+```
+
+- **Voz primero.** `voz` es lo que se dice, con etiquetas (`[excited]`, `[whispering]`…) que nunca se muestran. La duración de
+  la toma sale de la voz. `en` puede ser segundos o una palabra (`"luna"`, `"luna-0.3"`, `"uno#2"`, `"fin"`). `pausa` agrega
+  silencio al final. `"voz": false` en la pieza la apaga; `"voz": {"voz": "narrador_fish", "fonetica": {"Dev-eyes": "dev ais"}}`
+  la ajusta. `mov.preparar_voz(pieza)` (1 toma) para la vista previa, `calidad="final"` (3 tomas, elige con whisper) para el
+  render; `renderizar(..., voz="rapida")` evita la espera. Todo queda en caché por contenido: la toma de la vista previa es
+  la primera del render. Sin llave o sin internet la pieza sale con tiempos estimados y `aviso_voz` lo dice.
+- **Elementos**: `tipo` (biblioteca), `ref` ("usr.pinata@1"), o `dibujo` (inventado). `x`, `y` (0–1), `escala` (1 = mediano) o
+  `ancho` (fracción del cuadro), `capa` (atras, medio, frente), `z`, `entra`, `sale`, `en`, `params`, `emocion`, `habla`, `mira`,
+  `flota`, `accion`.
+- **Acciones**: los estados del propio dibujo o salta, rebota, tiembla, gira, voltea, crece, encoge, choca, cae, mueve, camina,
+  persigue, se_parte_en_dos, se_transforma_en, desaparece, celebra, mira_a_los_lados, guina, asiente, abraza.
+- **Cámara**: empuja, aleja, sigue, latigo, sacude, ladea. **Escenarios**: plano, cielo, calle, tienda, escritorio, cocina,
+  escenario, estudio, ciudad, fiesta, naturaleza, con hora dia, atardecer, noche o marca, y capas con profundidad.
+- Una escena **sin** `elementos` los recibe solos según sus palabras (`"elementos_auto": false` lo apaga).
+- `mov.avisos(pieza)` = consejos de guion (no bloquean). `mov.faltantes(pieza)` = elementos que hay que crear.
+
+## 9. Crear elementos nuevos (`deveyes-dibujo/1`)
+
+`videostudio/movimiento/elementos/`: `prompt_dibujo()` enseña a una IA, `validar` dice qué corregir (nunca truena), `previa_imagen`
+y `previa_html` lo enseñan, `medir` lo califica de verdad (`ok` falso solo por defectos graves), `guardar` lo deja versionado
+(`usr.x@1`, en `%APPDATA%\DevEyesStudio\elementos` o `DEVEYES_ELEMENTOS`), `buscar` lo encuentra (`parecido` 0–1, estricto) y `variante` lo
+recolorea o ajusta. El mismo dibujo se adapta solo a todos los estilos (volumen suave, tinta, papel, plano, línea dorada, neón).
+
+Un dibujo es un árbol de partes con figuras (rect, elipse, circulo, poligono, ruta, linea, curva, estrella, arco, texto) y
+generadores: `repite`, `cuerda` (tendederos, cadenas), `tela`, `brazo` (cinemática inversa), `cara` (parpadea, mira y habla),
+`liquido`, `vapor`, `emisor` (partículas, hasta formar palabras), `morfo`, `ventana`, `grueso`, `brilla`, `imagen`. Se anima con canales
+(`x y rot s sx sy a rx ry nivel k`) y operaciones (osc, viento, resorte, golpe, clave, escalon, gira, lin, sigue, parpadea, pulso,
+voz) en `anim` (siempre) y en `estados` (entra, sale, accion:verbo). `piv` es el punto alrededor del que gira, no mueve la parte.
+
+Los 24 pedidos de prueba están en `tests/dibujos/`; la biblioteca de fábrica, en `elementos/biblioteca/`.

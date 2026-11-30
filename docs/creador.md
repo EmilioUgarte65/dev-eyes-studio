@@ -1,0 +1,50 @@
+# Cómo se pide y se crea un video animado
+
+## El camino
+
+1. **Pedido.** Una frase basta. La IA pregunta como máximo dos cosas.
+2. **Refinar** (`videostudio/creador/refinar.py`). Brief con solo los datos del usuario, cinco ideas calificadas, dirección de arte (gráfico, papel, producto; ilustrado solo si piden personajes) y paleta.
+3. **Guion** (`guion.py`, formato `deveyes-guion/1`). Se revisa, se pule una vez y se enseña como tabla. No se hace nada sin visto bueno. «Más corto» u «otra idea» regresan aquí.
+4. **Película** (`videostudio/lienzo`). La IA escribe `function cuadro(x, T, U)`: dibuja la pantalla completa en cada instante, amarrada a cada palabra de la voz. La mira en 20 cuadros, la califica y la corrige (hasta 3 vueltas; se queda la mejor).
+5. **Vista previa** con voz y música, cambios con palabras, y el video.
+
+Elementos sueltos («dibújame una piñata»): `creador/autor.py` con `videostudio/movimiento/elementos`.
+
+## Dónde está conectado
+
+| Lugar | Qué |
+|---|---|
+| Chat | acciones `guion`, `elemento` y `movimiento` en `chat/api.py` (`_accion_guion`, `_pensar_guion`, `_producir_lienzo`); reglas en `brain/prompts/conversacion.md` |
+| Pantalla | `tablaGuion` y `fotoEl` en `app/static/chat.js`; estilos `.guion` y `.foto-el` en `app.css` |
+| Conector MCP | `guia_de_guion`, `revisar_guion`, `guia_de_lienzo`, `ver_pelicula`, `crear_video`, y para dibujos sueltos `guia_de_elementos`, `buscar_elementos`, `dibujar_elemento` |
+| Otras apps | `conectar-claude.bat`, `conectar-chatgpt.bat`, `conectar-antigravity.bat` (`videostudio/conectar.py`) |
+
+En el conector trabaja el modelo de la app que lo usa (Claude, ChatGPT, Antigravity). En el chat de Dev-eyes Studio trabaja Claude.
+
+## Música
+
+`"musica"` es un género con palabras («cumbia», «elegante»), `{"genero", "partitura"}` (`docs/compositor-musica.md`) o la canción del usuario `{"archivo", "desde"}`. Va amarrada a los cortes y se aparta de la voz (`movimiento/sonido.py`).
+
+## Seguridad
+
+- El código de la película se revisa antes de correr (`lienzo.validar`): sin red, DOM, almacenamiento, reloj, azar ni código dinámico. Corre en un navegador encerrado (CSP sin red); en la previa, dentro de un iframe aislado.
+- El pedido de un elemento es texto corto, sin ligas ni código; un dibujo son datos.
+- Lo que dice una página capturada no puede disparar un guion ni un dibujo.
+
+## Ajustes
+
+`DEVEYES_CREADOR_MODELO` y `DEVEYES_CREADOR_ESFUERZO` (por omisión `medium`).
+
+## Mock-up y archivos del usuario
+
+Orden: guion → **mock-up** (`lienzo/maqueta.py`: `toma(x, i, U)`, un cuadro fijo por escena) → autorización → película → previa → exportar. Nada se anima sin autorizar el mock-up; lo que se anima es ese mismo diseño.
+
+`lienzo/recursos.py` acepta fotos, SVG, modelos 3D (GLB, GLTF, OBJ, STL, PLY, 3MF, OFF; con Blender en la PC también FBX, BLEND, USD, DAE, 3DS, ABC, X3D), videos y letras, subidos o nombrados por su ruta (un archivo o una carpeta). Cada uno recibe un alias (`foto1`, `modelo1`, `clip1`, `letra1`) y la IA ve una hoja con todos. En el código: `U.foto`, `U.modelo`, `U.video`, `fuente:"letra1"`; `U.objeto3d` construye 3D propio (`lienzo/lib3d.js`).
+
+## Música para cada video
+
+`creador/musica.py`: la IA compone una partitura para esa película con los segundos reales de la voz, se toca, se mide y se corrige. «Solo cambia la música» no toca la imagen.
+
+## Objetos que se guardan
+
+`lienzo/objetos.py`: al aprobar un video, cada función marcada con `// objeto:` se guarda con su miniatura en `%APPDATA%\DevEyesStudio\objetos` y aparece en «Mis elementos». La siguiente película recibe los que le sirven.

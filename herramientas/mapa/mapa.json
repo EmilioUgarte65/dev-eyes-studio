@@ -135,6 +135,94 @@
    }
   },
   {
+   "id": "creador",
+   "orden": 3,
+   "ico": "✏️",
+   "titulo": "Guion y película",
+   "corto": "Frase → idea → guion aprobado → película con voz",
+   "desc": "Cómo se pide un video animado: se refina, se aprueba el guion y la IA dirige la película completa, la mira y la corrige.",
+   "archivos": {
+    "logica": [
+     {
+      "ruta": "videostudio/creador/refinar.py",
+      "que": "De la frase al brief, las ideas, la dirección de arte y el guion."
+     },
+     {
+      "ruta": "videostudio/creador/guion.py",
+      "que": "Formato y revisión del guion; cómo se le enseña a la IA a escribirlo."
+     },
+     {
+      "ruta": "videostudio/lienzo/__init__.py",
+      "que": "Dirige la película: guía, revisión del código, vueltas y calificación."
+     },
+     {
+      "ruta": "videostudio/lienzo/lib.js",
+      "que": "Ayudas de dibujo (U): curvas, formas que se transforman, texto, acabados."
+     },
+     {
+      "ruta": "videostudio/movimiento/elementos/",
+      "que": "Formato de los dibujos, vista, medidas y biblioteca."
+     },
+     {
+      "ruta": "videostudio/movimiento/voz.py",
+      "que": "Voz de cada escena."
+     },
+     {
+      "ruta": "videostudio/chat/api.py",
+      "que": "Acciones «guion» y «elemento» del chat."
+     },
+     {
+      "ruta": "videostudio/conectar.py",
+      "que": "Conecta ChatGPT y Antigravity."
+     },
+     {
+      "ruta": "videostudio/creador/autor.py",
+      "que": "Dibuja un elemento suelto, lo mira y lo corrige."
+     },
+     {
+      "ruta": "videostudio/lienzo/objetos.py",
+      "que": "Objetos inventados que se guardan y se reusan («Mis elementos»)."
+     },
+     {
+      "ruta": "videostudio/compositor_musica/",
+      "que": "Música original de 71 géneros."
+     },
+     {
+      "ruta": "videostudio/lienzo/maqueta.py",
+      "que": "Mock-up que se autoriza antes de animar."
+     },
+     {
+      "ruta": "videostudio/lienzo/recursos.py",
+      "que": "Fotos, SVG, modelos 3D, videos y letras del usuario (subidos o por su ruta)."
+     },
+     {
+      "ruta": "videostudio/lienzo/lib3d.js",
+      "que": "3D dentro de la película."
+     },
+     {
+      "ruta": "videostudio/creador/musica.py",
+      "que": "Compone la música de cada video."
+     }
+    ],
+    "pantalla": [
+     {
+      "ruta": "videostudio/app/static/chat.js",
+      "que": "Tabla del guion y foto de cada dibujo."
+     },
+     {
+      "ruta": "videostudio/mcp_server.py",
+      "que": "guia_de_guion, revisar_guion, guia_de_elementos, buscar_elementos y dibujar_elemento."
+     }
+    ],
+    "datos": [
+     {
+      "ruta": "docs/creador.md",
+      "que": "Guía."
+     }
+    ]
+   }
+  },
+  {
    "id": "movimiento",
    "orden": 3,
    "ico": "✨",
@@ -431,6 +519,26 @@
     "videostudio/app/static/editor_simple.js#const PANEL"
    ],
    "despues": "Recarga la página y corre las pruebas."
+  },
+  {
+   "titulo": "Cambiar cómo pide y escribe los guiones",
+   "area": "creador",
+   "donde": "Las reglas que lee la IA están en `prompt`; lo que marca como flojo, en `revisar`. El orden de la plática está en el prompt del chat.",
+   "archivos": [
+    "videostudio/creador/guion.py#def prompt",
+    "videostudio/creador/guion.py#def revisar",
+    "videostudio/brain/prompts/conversacion.md"
+   ],
+   "despues": "Corre videostudio.creador.tests y abre un chat nuevo."
+  },
+  {
+   "titulo": "Subir o bajar la exigencia de las películas",
+   "area": "creador",
+   "donde": "`META` es la calificación buscada y `RONDAS` las vueltas; lo que se califica está en `_RUBRICA` y lo que se enseña en `prompt`.",
+   "archivos": [
+    "videostudio/lienzo/__init__.py#META, MINIMO"
+   ],
+   "despues": "Más vueltas = mejor película y más tiempo."
   }
  ],
  "flujos": [

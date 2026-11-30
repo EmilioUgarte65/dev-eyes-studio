@@ -24,7 +24,7 @@
   DEVEYES.montarChat = (pid, cont, op = {}) => {
     const url = `/api/proyectos/${encodeURIComponent(pid)}`;
     cont.innerHTML = `<div class="chat ${op.grande ? "grande" : ""}">
-      <div class="chat-barra"><span class="chat-titulo">${ic("sparkles", 14)} Asistente IA <span class="chat-prov muy-tenue" hidden></span></span><button type="button" class="btn fantasma chico chat-nueva" title="Empieza otra conversación con la IA; el proyecto, sus archivos y el video se quedan">${ic("rotate-ccw", 13)} Nueva conversación</button></div>
+      <div class="chat-barra"><span class="chat-titulo">${ic("sparkles", 14)} Asistente IA <span class="chat-prov muy-tenue" hidden></span></span><button type="button" class="btn fantasma chico chat-elementos" title="Lo que la IA ha dibujado para ti, para usarlo otra vez">${ic("layers", 13)} Mis elementos</button><button type="button" class="btn fantasma chico chat-nueva" title="Empieza otra conversación con la IA; el proyecto, sus archivos y el video se quedan">${ic("rotate-ccw", 13)} Nueva conversación</button></div>
       <div class="chat-msgs" role="log" aria-live="polite" aria-label="Conversación con la IA"></div>
       <div class="chat-compositor">
         <form class="chat-cuenta" autocomplete="off" aria-label="Cuenta de prueba del programa" style="display:none;flex-direction:column;gap:6px;padding:8px 10px;margin:0 0 6px;border:1px solid var(--borde,#444);border-radius:8px">
@@ -43,7 +43,7 @@
             <span class="muy-tenue chat-hint"><kbd>Enter</kbd> envía · <kbd>Shift+Enter</kbd> nueva línea</span>
             <button class="btn primario chico chat-enviar" title="Enviar (Enter)" aria-label="Enviar">${ICO_ENVIAR}</button>
           </div>
-          <input type="file" multiple hidden accept="video/*,audio/*,image/png,.mkv,.mov">
+          <input type="file" multiple hidden accept="video/*,audio/*,image/*,.mkv,.mov,.svg,.glb,.gltf,.obj,.stl,.ply,.3mf,.off,.fbx,.blend,.usd,.usdz,.dae,.3ds,.ttf,.otf,.woff2">
         </form>
       </div>
       <div class="chat-soltar" hidden>${ic("upload", 28)}<b>Suelta aquí tus archivos</b></div></div>`;
@@ -62,6 +62,29 @@
       if (ok(m.video)) return `<video class="previa-mov" controls playsinline preload="metadata" src="${esc(m.video)}"></video>`;
       return "";
     }
+    // «Mis elementos»: lo que la IA ya dibujó; al tocar uno se pide en el mensaje
+    async function misElementos() {
+      let els = [];
+      try { els = (await DEVEYES.api("/api/elementos")).elementos || []; } catch (e) { return DEVEYES.toast && DEVEYES.toast("No pude leer tus elementos.", "error"); }
+      const d = document.createElement("dialog"); d.className = "mis-elementos"; d.setAttribute("aria-label", "Mis elementos");
+      d.innerHTML = `<header><b>Mis elementos</b><button type="button" class="icono-btn cerrar" aria-label="Cerrar">${ic("x", 15)}</button></header>` + (els.length
+        ? `<div class="rejilla">${els.map((x, i) => `<figure><button type="button" class="usar" data-i="${i}" title="Usarlo en un video"><img loading="lazy" alt="" src="/api/elementos/${encodeURIComponent(x.ref)}.jpg"><figcaption>${esc(x.que)}</figcaption></button>${x.tipo === "objeto" ? `<button type="button" class="icono-btn quitar" data-i="${i}" title="Quitar" aria-label="Quitar ${esc(x.que)}">${ic("trash-2", 13)}</button>` : ""}</figure>`).join("")}</div>`
+        : `<p class="tenue">Todavía no hay. Cada vez que apruebes un video, lo que la IA dibujó se guarda aquí solo.</p>`);
+      cont.appendChild(d); d.addEventListener("close", () => d.remove()); d.querySelector(".cerrar").onclick = () => d.close();
+      d.querySelectorAll(".usar").forEach((b) => b.onclick = () => { ta.value = (ta.value ? ta.value.trim() + " " : "") + `Usa mi elemento «${els[+b.dataset.i].que}». `; d.close(); ta.focus(); });
+      d.querySelectorAll(".quitar").forEach((b) => b.onclick = async () => { try { await DEVEYES.api("/api/elementos/" + encodeURIComponent(els[+b.dataset.i].ref), { method: "DELETE" }); b.closest("figure").remove(); } catch (e) { DEVEYES.toast && DEVEYES.toast("No se pudo quitar.", "error"); } });
+      d.showModal();
+    }
+    $c(".chat-elementos").onclick = misElementos;
+    // guion por aprobar (lo que se oye / lo que se ve) y dibujos nuevos
+    function tablaGuion(g) {
+      if (!g || !Array.isArray(g.escenas)) return "";
+      const els = (g.elementos || []).map((x) => `<span class="guion-el" title="${esc(x)}">${esc(x)}</span>`).join("");
+      return `<section class="guion" aria-label="Guion del video"><p class="guion-idea">${esc(g.concepto)}</p>${(g.paleta || []).length || g.motivo ? `<p class="guion-arte">${(g.paleta || []).filter((x) => /^#[0-9a-f]{6}$/i.test(x)).map((x) => `<i style="background:${x}" title="${x}"></i>`).join("")}<span class="tenue">${esc(g.motivo || "")}</span></p>` : ""}<ol>${g.escenas.map((e) => `<li><p class="guion-voz">${e.voz ? "«" + esc(e.voz) + "»" : "<i>sin voz</i>"}</p><p class="guion-ve">${esc(e.se_ve)}${e.texto ? ` <b>${esc(e.texto)}</b>` : ""}</p></li>`).join("")}</ol>${els ? `<p class="guion-els"><span class="tenue">Voy a dibujar:</span> ${els}</p>` : ""}${(g.otras || []).length ? `<details class="guion-otras"><summary>Otras ideas que pensé</summary><ul>${g.otras.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}${(g.preguntas || []).map((x) => `<p class="guion-preg">${esc(x)}</p>`).join("")}</section>`;
+    }
+    function fotoEl(u) {
+      return typeof u === "string" && /^\/api\/proyectos\/[^?#"'<>]+\/elemento\/[0-9a-f]{8}\.jpg$/.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img class="foto-el" loading="lazy" alt="Así quedó el dibujo" src="${esc(u)}"></a>` : "";
+    }
     function burbuja(m, idx) {
       if (m.rol === "sistema") return `<div class="msg sistema">${esc(m.texto)}</div>`;
       if (m.rol === "evento") return m.oculto ? "" : `<div class="msg evento" title="${m.enviado ? "La IA ya lo sabe" : "La IA lo sabrá en tu próximo mensaje"}">${ic(ICO_EV[m.icono] || "info", 13)}<span>${esc(m.texto)}</span></div>`;
@@ -75,7 +98,7 @@
       if (m.regla) acciones = `<div class="msg-acciones"><button type="button" class="btn chico" data-accion="reglas" data-regla="${esc(m.regla)}">${ic("list-checks", 13)} Ver en Reglas</button></div>`;
       // render final revisado (engine/qa.py): la hoja de contacto con los cuadros del video
       if (m.qa && m.qa.hoja) acciones = `<div class="msg-acciones"><a class="btn chico" href="${url}/qa/hoja?archivo=final" target="_blank" rel="noopener">${ic("images", 13)} Ver la hoja de revisión</a></div>`;
-      return `<div class="msg ia ${m.evento === "error" ? "error" : ""} ${m.recuperable ? "recuperable" : ""}"><span class="avatar" aria-hidden="true">${ic(m.evento === "error" ? "circle-alert" : "sparkles", 13)}</span><div class="cuerpo"><div class="texto">${esc(m.texto)}</div>${previaMov(m)}${acciones}</div></div>`;
+      return `<div class="msg ia ${m.evento === "error" ? "error" : ""} ${m.recuperable ? "recuperable" : ""}"><span class="avatar" aria-hidden="true">${ic(m.evento === "error" ? "circle-alert" : "sparkles", 13)}</span><div class="cuerpo"><div class="texto">${esc(m.texto)}</div>${tablaGuion(m.guion)}${fotoEl(m.foto)}${previaMov(m)}${acciones}</div></div>`;
     }
     function pintar(progreso) {
       const ms = estado.mensajes || [];

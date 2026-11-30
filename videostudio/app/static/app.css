@@ -307,3 +307,20 @@ body.con-perfiles { overflow: hidden; }
 
 /* vista previa de una pieza de movimiento en el chat */
 .previa-mov { display: block; width: 100%; max-height: 62vh; margin: 8px auto; border: 0; border-radius: 12px; background: #000; }
+.guion { margin: 8px 0; padding: 12px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); }
+.guion p { margin: 0; }
+.guion-idea { font-weight: 600; text-wrap: balance; }
+.guion ol { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 10px; }
+.guion-ve { opacity: .78; font-size: .93em; }
+.guion-els { margin-top: 10px !important; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.guion-el { padding: 2px 9px; border: 1px solid var(--line-2); border-radius: 999px; font-size: .88em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guion-arte { display: flex; gap: 6px; align-items: center; margin-top: 8px !important; }
+.guion-arte i { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line-2); flex: none; }
+.guion-otras { margin-top: 10px; font-size: .93em; } .guion-otras ul { margin: 6px 0 0; padding-left: 18px; }
+.guion-preg { margin-top: 8px !important; font-weight: 600; }
+.mis-elementos { width: min(720px, calc(100vw - 32px)); max-height: 80vh; padding: 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-1); color: var(--tx-1); }
+.mis-elementos::backdrop { background: rgba(0,0,0,.5); } .mis-elementos header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.mis-elementos .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; } .mis-elementos figure { margin: 0; position: relative; }
+.mis-elementos .usar { width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg-2); color: inherit; cursor: pointer; text-align: left; } .mis-elementos .usar:hover, .mis-elementos .usar:focus-visible { border-color: var(--ac); }
+.mis-elementos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; } .mis-elementos figcaption { padding: 8px; font-size: .88em; line-height: 1.25; } .mis-elementos .quitar { position: absolute; top: 6px; right: 6px; background: var(--bg-1); }
+.foto-el { display: block; width: 100%; max-height: 50vh; object-fit: contain; margin: 8px 0; border-radius: 12px; }
