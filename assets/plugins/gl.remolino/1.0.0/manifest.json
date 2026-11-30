@@ -1,0 +1,17 @@
+{
+  "formato": "defx/1",
+  "id": "gl.remolino",
+  "version": "1.0.0",
+  "nombre": "Remolino",
+  "categoria": "Deformación",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "La imagen gira en espiral hacia el centro.",
+  "autor": "Sergey Kosarevsky",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'Swirl' (https://gl-transitions.com/editor/Swirl), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "cb7c4908d51740aa"
+}

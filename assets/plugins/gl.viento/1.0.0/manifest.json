@@ -1,0 +1,34 @@
+{
+  "formato": "defx/1",
+  "id": "gl.viento",
+  "version": "1.0.0",
+  "nombre": "Viento",
+  "categoria": "Barridos",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Barrido irregular como una ráfaga de viento.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'wind' (https://gl-transitions.com/editor/wind), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "size",
+      "nombre": "size",
+      "tipo": "num",
+      "defecto": 0.2,
+      "min": 0.0,
+      "max": 0.8,
+      "animable": true
+    },
+    {
+      "id": "reversed",
+      "nombre": "reversed",
+      "tipo": "bool",
+      "defecto": false,
+      "animable": false
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "860592fe8c3d63cb"
+}

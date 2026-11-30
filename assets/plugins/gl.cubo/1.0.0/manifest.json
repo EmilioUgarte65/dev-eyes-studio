@@ -1,0 +1,54 @@
+{
+  "formato": "defx/1",
+  "id": "gl.cubo",
+  "version": "1.0.0",
+  "nombre": "Cubo 3D",
+  "categoria": "3D",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Gira como las caras de un cubo en perspectiva, con reflejo.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'cube' (https://gl-transitions.com/editor/cube), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "persp",
+      "nombre": "persp",
+      "tipo": "num",
+      "defecto": 0.7,
+      "min": 0.0,
+      "max": 2.8,
+      "animable": true
+    },
+    {
+      "id": "unzoom",
+      "nombre": "unzoom",
+      "tipo": "num",
+      "defecto": 0.3,
+      "min": 0.0,
+      "max": 1.2,
+      "animable": true
+    },
+    {
+      "id": "reflection",
+      "nombre": "reflection",
+      "tipo": "num",
+      "defecto": 0.4,
+      "min": 0.0,
+      "max": 1.6,
+      "animable": true
+    },
+    {
+      "id": "floating",
+      "nombre": "floating",
+      "tipo": "num",
+      "defecto": 3.0,
+      "min": 0.0,
+      "max": 12.0,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "429986e0b58a672e"
+}

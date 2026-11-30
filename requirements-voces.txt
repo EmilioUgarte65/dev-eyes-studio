@@ -1,0 +1,15 @@
+# Dev-eyes Studio - voces sintéticas (videostudio/voces): TTS local, efectos, diseño y clonación con consentimiento
+# Instalar:  python -m pip install -r requirements-voces.txt
+# Probado el 5-oct-2026 con Python 3.12.10, onnxruntime 1.30 (CPU), ffmpeg 8.1 (con rubberband) en Windows 11.
+# Los modelos se descargan solos al primer uso en .cache\voces\modelos (o: python -m videostudio.voces descargar todo).
+# Base ya instalada por otros requirements: numpy, scipy, soundfile, soxr, requests, httpx, onnxruntime.
+
+kokoro-onnx==0.6.1      # MIT. Modelo Kokoro-82M Apache-2.0 (~190 MB). Trae espeakng-loader (espeak-ng, GPL-3: uso interno)
+piper-tts==1.8.0        # GPL-3.0 (OHF-Voice/piper1-gpl). Voces es_MX ald/claude (~63 MB c/u). Ver docs/voces.md §2
+onnx>=1.16              # para que Piper dé la duración de cada fonema (tiempos de palabras exactos)
+
+# --- opcionales (NO se instalan aquí) ---
+# Chatterbox multilingüe (MIT, emoción + clonación): en un venv APARTE, porque fija torch 2.6 / numpy 1.26:
+#   python -m venv C:\deveyes_chatterbox && C:\deveyes_chatterbox\Scripts\python -m pip install chatterbox-tts
+#   set DEVEYES_CHATTERBOX_PY=C:\deveyes_chatterbox\Scripts\python.exe
+# ElevenLabs: solo clave de API (de pago), sin paquetes extra (usa httpx).

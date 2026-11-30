@@ -1,0 +1,54 @@
+{
+  "formato": "defx/2",
+  "id": "de.pieza_logo_final",
+  "version": "1.0.0",
+  "tipo": "pieza",
+  "motor": "pieza",
+  "codigo": "pieza.json",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "origen": "Recetas de una entrevista v2 (cues con golpe, flash y sonido) y la firma de unos teasers.",
+  "nombre": "Logo final",
+  "categoria": "Piezas",
+  "descripcion": "Firma completa SIN campanitas: fondo de rayos de marca + el logo cae y aterriza en el cue (golpe corto + retumbe) + destello que lo barre con soplo que sube + chispitas. El logo nunca se agranda.",
+  "parametros": [
+    {
+      "id": "logo",
+      "nombre": "Logo (PNG con transparencia)",
+      "tipo": "imagen",
+      "defecto": null
+    },
+    {
+      "id": "color_centro",
+      "nombre": "Fondo: color del centro",
+      "tipo": "color",
+      "defecto": "#286EFA",
+      "animable": false
+    },
+    {
+      "id": "color_borde",
+      "nombre": "Fondo: color de las orillas",
+      "tipo": "color",
+      "defecto": "#123CAF",
+      "animable": false
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {
+        "logo": "media/logo.png"
+      },
+      "desc": "Últimos ~3 s del video; el cue es el golpe final de la música (el logo aterriza en él)."
+    }
+  ],
+  "requiere": [
+    "de.destellos@1.0.0",
+    "de.fondo_rayos@1.0.0",
+    "de.logo_aterriza@1.0.0"
+  ],
+  "critica": {
+    "puntaje": 9.5,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

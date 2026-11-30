@@ -1,0 +1,125 @@
+{
+ "formato": "deveyes/escena@1",
+ "ancho": 1280,
+ "alto": 720,
+ "semilla": 3,
+ "fondo": "#1b2130",
+ "ritmo": {
+  "bpm": 116,
+  "primer_beat": 0
+ },
+ "actores": [
+  {
+   "id": "piso",
+   "tipo": "forma",
+   "params": {
+    "forma": "rect",
+    "ancho": 1280,
+    "alto": 90,
+    "relleno": "#262e40"
+   },
+   "x": 640,
+   "y": 675
+  },
+  {
+   "id": "logo",
+   "tipo": "rig2d",
+   "params": {
+    "rig": "C:/Users/carlo/Videos/Dev-eyes Studio/assets/rigs/logo-demo/rig.json",
+    "ancho": 470,
+    "anim": "ondear",
+    "amplitud": 1.0,
+    "frecuencia": 0.9
+   },
+   "x": 70,
+   "y": 110,
+   "pivote": [
+    0.031533203125,
+    0.473622754491018
+   ]
+  },
+  {
+   "id": "obrero",
+   "tipo": "rig2d",
+   "params": {
+    "rig": "C:/Users/carlo/Videos/Dev-eyes Studio/assets/rigs/obrero/rig.json",
+    "alto": 380,
+    "anim": [
+     {
+      "nombre": "caminar",
+      "hasta": 4.2
+     },
+     {
+      "nombre": "saludar",
+      "desde": 4.2,
+      "hasta": 6.4
+     },
+     {
+      "nombre": "saltar",
+      "desde": 6.4,
+      "fundido": 0.2
+     }
+    ]
+   },
+   "x": 120,
+   "y": 650,
+   "pivote": [
+    0.5208558558558558,
+    0.9619140625
+   ],
+   "z": 2,
+   "keyframes": [
+    {
+     "t": 0,
+     "x": 120,
+     "ease": "lineal"
+    },
+    {
+     "t": 4.2,
+     "x": 470
+    }
+   ]
+  },
+  {
+   "id": "zorro",
+   "tipo": "modelo3d",
+   "params": {
+    "src": "C:/Users/carlo/Videos/Dev-eyes Studio/videostudio/app/static/anim/rig/modelos/Fox.glb",
+    "ancho": 520,
+    "alto": 420,
+    "clip": "Walk",
+    "rotar": 36,
+    "sombra": true,
+    "camara": {
+     "elevacion": 14
+    }
+   },
+   "x": 1000,
+   "y": 660,
+   "pivote": [
+    0.5,
+    0.93
+   ],
+   "z": 1
+  },
+  {
+   "id": "tentaculo",
+   "tipo": "modelo3d",
+   "params": {
+    "procedural": "tentaculo",
+    "ancho": 200,
+    "alto": 300,
+    "color": "#f2a33a",
+    "rotar": 20,
+    "amplitud": 1.2
+   },
+   "x": 700,
+   "y": 660,
+   "pivote": [
+    0.5,
+    0.93
+   ],
+   "z": 1
+  }
+ ]
+}

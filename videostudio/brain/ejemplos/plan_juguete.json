@@ -1,0 +1,25 @@
+{
+ "formato": "deveyes/plan@1",
+ "titulo": "Plan de juguete para probar ajustes",
+ "proyecto": {"ancho": 1920, "alto": 1080, "fps": 30, "duracion": 12.0},
+ "fuentes": {"A": "C:/Users/carlo/Videos/Grabaciones de pantalla/Grabación de pantalla 2026-09-29 104051.mp4",
+             "M1": "C:/Users/carlo/Downloads/musica_ejemplo.wav"},
+ "colores": {"amarillo": "#FFD23F"},
+ "estilos": {"barra": {"tipografia": "seguibl.ttf", "tamano": 120, "color": "blanco"}},
+ "musica": {"fuente": "M1", "bpm": 120, "primer_beat": 0.052, "beats_por_compas": 4,
+            "tramos": [{"compas_desde": 24, "compas_hasta": 30, "en": 0.0, "etiqueta": "drop"}]},
+ "timeline": [
+  {"id": "g1", "etiqueta": "arranque", "transicion": null,
+   "tomas": [{"fuente": "A", "inicio": 94.7, "dur": 4, "velocidad": 0.7, "zoom": [1.02, 1.2]}]},
+  {"id": "g2", "etiqueta": "drop", "transicion": {"tipo": "fadewhite", "dur": 0.2},
+   "tomas": [{"serie": [["A", 98.8], ["A", 151.1], ["A", 151.6], ["A", 85.9]], "beats": 2, "zoom": [1.1, 1.02], "shake": 26}]},
+  {"id": "g3", "etiqueta": "cierre", "transicion": "fade",
+   "tomas": [{"fuente": "A", "inicio": 144.0, "dur": 4, "desenfoque": true}]}
+ ],
+ "overlays": [
+  {"id": "t1", "texto": "CONSTRUYE", "estilo": "barra", "t_in": 0.5, "t_out": 3.5, "anim": "fade", "pos": "centro"},
+  {"id": "t2", "texto": "CADA NIVEL ES ÚNICO", "estilo": "barra", "t_in": 4.0, "t_out": 8.0, "anim": "slam", "pos": "centro"},
+  {"id": "t3", "texto": "MUY PRONTO", "estilo": "barra", "color": "amarillo", "t_in": 8.5, "t_out": "fin", "anim": "fade", "pos": "centro"}
+ ],
+ "sfx": [{"tipo": "boom", "t": 4.0}]
+}

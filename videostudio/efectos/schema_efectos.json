@@ -1,0 +1,426 @@
+{
+ "descripcion": "JSON Patch (RFC 6902) para agregar los efectos a videostudio/schema/plan.schema.json. Aplicar con efectos.esquema.fusionar(schema) o a mano: cada 'add' crea la clave indicada.",
+ "transiciones_extra": {
+  "glitch": "Bloques y franjas de glitch mezclan una toma con otra",
+  "zoom_blur": "Zoom con desenfoque radial hacia dentro y salida desde lejos",
+  "spin": "Giro rápido con zoom y desenfoque",
+  "whip": "Whip pan: barrido lateral con desenfoque de movimiento",
+  "destello_cromatico": "Destello blanco con separación RGB",
+  "light_leak": "Fuga de luz cálida que tapa el corte",
+  "diamante": "Rombo que se abre desde el centro",
+  "estrella": "Estrella de 5 puntas que se abre desde el centro",
+  "pixel_disolver": "Disolución por bloques de píxel al azar",
+  "tinta": "Mancha de tinta que se expande desde una esquina con borde oscuro"
+ },
+ "patch": [
+  {
+   "op": "add",
+   "path": "/$defs/efecto",
+   "value": {
+    "description": "Un efecto del catálogo (docs/efectos.md): un nombre, {\"efecto\": nombre, ...parámetros} o {\"preset\": nombre}. Los parámetros de cada efecto los valida el motor.",
+    "oneOf": [
+     {
+      "type": "string",
+      "enum": [
+       "aberracion",
+       "bloom",
+       "boomerang",
+       "bounce",
+       "caleidoscopio",
+       "calor",
+       "camara_mano",
+       "chispas",
+       "color_pop",
+       "confeti",
+       "crash_zoom",
+       "crt",
+       "datamosh",
+       "dolly_zoom",
+       "duotono",
+       "dutch",
+       "eco",
+       "espejo",
+       "estrellas",
+       "flash",
+       "frame_skip",
+       "glitch",
+       "grano",
+       "halation",
+       "humo",
+       "impact_frame",
+       "invertir",
+       "ken_burns",
+       "lens_flare",
+       "light_leak",
+       "lluvia",
+       "lut",
+       "marco_manga",
+       "motion_blur",
+       "onda_expansiva",
+       "pantalla_dividida",
+       "parallax",
+       "pip",
+       "pixelar",
+       "polvo",
+       "posterizar",
+       "rack_focus",
+       "rafagas_luz",
+       "reencuadre",
+       "reversa",
+       "rgb_split",
+       "ripple",
+       "roll",
+       "seguir",
+       "shake_impacto",
+       "slowmo_suave",
+       "snap_zoom",
+       "speed_lines",
+       "strobe",
+       "stutter",
+       "tilt_shift",
+       "vhs",
+       "whip_pan",
+       "zoom_punto",
+       "zoom_radial",
+       "aberracion_cromatica",
+       "arcade",
+       "cuadro_impacto",
+       "destello",
+       "duotone",
+       "dutch_tilt",
+       "echo",
+       "en_dos",
+       "estela",
+       "estrobo",
+       "film_grain",
+       "flare",
+       "fuga_luz",
+       "glow",
+       "god_rays",
+       "gradacion",
+       "handheld",
+       "heat_haze",
+       "impacto_manga",
+       "kaleido",
+       "latigazo",
+       "lineas_velocidad",
+       "orbita",
+       "picture_in_picture",
+       "pixelado",
+       "pulso",
+       "radial_blur",
+       "reencuadre_9x16",
+       "repetir",
+       "reverse",
+       "rotacion",
+       "seguimiento",
+       "shake_dir",
+       "shockwave",
+       "slowmo",
+       "split_rgb",
+       "split_screen",
+       "vertigo",
+       "zoom_beat",
+       "zoom_blur",
+       "zoom_golpe",
+       "impacto",
+       "climax_gamer",
+       "intro_cinematica",
+       "cierre_epico",
+       "retro_arcade",
+       "golpe_manga",
+       "recuerdo_vhs",
+       "velocidad"
+      ]
+     },
+     {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*\\.[a-z0-9_.-]+(@[0-9]+\\.[0-9]+\\.[0-9]+)?$"
+     },
+     {
+      "type": "object",
+      "required": [
+       "efecto"
+      ],
+      "not": {
+       "required": [
+        "preset"
+       ]
+      },
+      "properties": {
+       "efecto": {
+        "anyOf": [
+         {
+          "enum": [
+           "aberracion",
+           "bloom",
+           "boomerang",
+           "bounce",
+           "caleidoscopio",
+           "calor",
+           "camara_mano",
+           "chispas",
+           "color_pop",
+           "confeti",
+           "crash_zoom",
+           "crt",
+           "datamosh",
+           "dolly_zoom",
+           "duotono",
+           "dutch",
+           "eco",
+           "espejo",
+           "estrellas",
+           "flash",
+           "frame_skip",
+           "glitch",
+           "grano",
+           "halation",
+           "humo",
+           "impact_frame",
+           "invertir",
+           "ken_burns",
+           "lens_flare",
+           "light_leak",
+           "lluvia",
+           "lut",
+           "marco_manga",
+           "motion_blur",
+           "onda_expansiva",
+           "pantalla_dividida",
+           "parallax",
+           "pip",
+           "pixelar",
+           "polvo",
+           "posterizar",
+           "rack_focus",
+           "rafagas_luz",
+           "reencuadre",
+           "reversa",
+           "rgb_split",
+           "ripple",
+           "roll",
+           "seguir",
+           "shake_impacto",
+           "slowmo_suave",
+           "snap_zoom",
+           "speed_lines",
+           "strobe",
+           "stutter",
+           "tilt_shift",
+           "vhs",
+           "whip_pan",
+           "zoom_punto",
+           "zoom_radial",
+           "aberracion_cromatica",
+           "arcade",
+           "cuadro_impacto",
+           "destello",
+           "duotone",
+           "dutch_tilt",
+           "echo",
+           "en_dos",
+           "estela",
+           "estrobo",
+           "film_grain",
+           "flare",
+           "fuga_luz",
+           "glow",
+           "god_rays",
+           "gradacion",
+           "handheld",
+           "heat_haze",
+           "impacto_manga",
+           "kaleido",
+           "latigazo",
+           "lineas_velocidad",
+           "orbita",
+           "picture_in_picture",
+           "pixelado",
+           "pulso",
+           "radial_blur",
+           "reencuadre_9x16",
+           "repetir",
+           "reverse",
+           "rotacion",
+           "seguimiento",
+           "shake_dir",
+           "shockwave",
+           "slowmo",
+           "split_rgb",
+           "split_screen",
+           "vertigo",
+           "zoom_beat",
+           "zoom_blur",
+           "zoom_golpe"
+          ]
+         },
+         {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]*\\.[a-z0-9_.-]+(@[0-9]+\\.[0-9]+\\.[0-9]+)?$"
+         }
+        ]
+       },
+       "desde": {
+        "type": "number",
+        "description": "Inicio (s). Local a la toma; de SALIDA si el efecto va en la raíz."
+       },
+       "hasta": {
+        "type": "number",
+        "description": "Fin (s), misma referencia que 'desde'."
+       },
+       "t": {
+        "type": "number",
+        "description": "Instante del golpe (efectos ⏱). Por defecto, el corte."
+       },
+       "al_beat": {
+        "type": "boolean",
+        "description": "Repetir en cada beat (efectos ⏱)."
+       },
+       "cada": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Con al_beat: cada cuántos beats."
+       }
+      },
+      "additionalProperties": true
+     },
+     {
+      "type": "object",
+      "required": [
+       "preset"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+       "^_": {}
+      },
+      "properties": {
+       "preset": {
+        "enum": [
+         "impacto",
+         "climax_gamer",
+         "intro_cinematica",
+         "cierre_epico",
+         "retro_arcade",
+         "golpe_manga",
+         "recuerdo_vhs",
+         "velocidad"
+        ]
+       },
+       "desde": {
+        "type": "number",
+        "description": "Inicio (s). Local a la toma; de SALIDA si el efecto va en la raíz."
+       },
+       "hasta": {
+        "type": "number",
+        "description": "Fin (s), misma referencia que 'desde'."
+       },
+       "t": {
+        "type": "number",
+        "description": "Instante del golpe (efectos ⏱). Por defecto, el corte."
+       },
+       "al_beat": {
+        "type": "boolean",
+        "description": "Repetir en cada beat (efectos ⏱)."
+       },
+       "cada": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "description": "Con al_beat: cada cuántos beats."
+       },
+       "intensidad": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Escala la fuerza de todos los componentes."
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "op": "add",
+   "path": "/$defs/listaEfectos",
+   "value": {
+    "type": "array",
+    "items": {
+     "$ref": "#/$defs/efecto"
+    },
+    "description": "Efectos de cámara, tiempo, estilo, color, distorsión y partículas (docs/efectos.md)."
+   }
+  },
+  {
+   "op": "add",
+   "path": "/properties/efectos",
+   "value": {
+    "$ref": "#/$defs/listaEfectos",
+    "description": "Efectos GLOBALES: desde/hasta/t en segundos de salida (sin desde/hasta: todo el video)."
+   }
+  },
+  {
+   "op": "add",
+   "path": "/properties/ritmo",
+   "value": {
+    "type": "object",
+    "additionalProperties": false,
+    "patternProperties": {
+     "^_": {}
+    },
+    "description": "Rejilla de beats para los efectos al_beat. Por defecto sale de musica.bpm/primer_beat/tramos; aquí se puede dar explícita (p. ej. del análisis) o desfasar.",
+    "properties": {
+     "beats": {
+      "type": "array",
+      "items": {
+       "type": "number",
+       "minimum": 0
+      },
+      "description": "Segundos de SALIDA de cada beat."
+     },
+     "desfase": {
+      "type": "number",
+      "description": "Corrimiento (s) de la rejilla."
+     }
+    }
+   }
+  },
+  {
+   "op": "add",
+   "path": "/$defs/tomaBase/properties/efectos",
+   "value": {
+    "$ref": "#/$defs/listaEfectos",
+    "description": "Efectos de la toma (tiempos locales a la toma)."
+   }
+  },
+  {
+   "op": "add",
+   "path": "/$defs/grupo/properties/efectos",
+   "value": {
+    "$ref": "#/$defs/listaEfectos",
+    "description": "Efectos que se aplican a CADA toma del grupo (tiempos locales a cada toma)."
+   }
+  },
+  {
+   "op": "replace",
+   "path": "/$defs/overlay/properties/anim/enum",
+   "value": [
+    "fade",
+    "punch",
+    "slam",
+    "slide",
+    "ninguna",
+    "maquina",
+    "glitch_texto",
+    "contador",
+    "temblor",
+    "caida",
+    "subrayado",
+    "marco"
+   ]
+  },
+  {
+   "op": "replace",
+   "path": "/$defs/grupo/properties/transicion/description",
+   "value": "Transición DE ENTRADA desde el grupo anterior: null (corte), \"fade\" o {tipo, dur}. 'tipo' es cualquier transición de xfade de ffmpeg o una del catálogo: glitch, zoom_blur, spin, whip, destello_cromatico, light_leak, diamante, estrella, pixel_disolver, tinta."
+  }
+ ]
+}

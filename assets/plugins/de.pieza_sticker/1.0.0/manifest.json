@@ -1,0 +1,49 @@
+{
+  "formato": "defx/2",
+  "id": "de.pieza_sticker",
+  "version": "1.0.0",
+  "tipo": "pieza",
+  "motor": "pieza",
+  "codigo": "pieza.json",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "origen": "Recetas de una entrevista v2 (cues con golpe, flash y sonido) y la firma de unos teasers.",
+  "nombre": "Sticker congelado",
+  "categoria": "Piezas",
+  "descripcion": "Receta del congelado tipo sticker: en el cue se congela la persona recortada con contorno blanco (toma.cuadro.persona.freeze, estilo sticker) y la pieza pone encima el whoosh, el flash, líneas de velocidad, una ráfaga de chispas y una pastilla con la frase.",
+  "parametros": [
+    {
+      "id": "texto",
+      "nombre": "Frase de la pastilla (vacío = sin pastilla)",
+      "tipo": "texto",
+      "defecto": ""
+    },
+    {
+      "id": "color_fondo",
+      "nombre": "Color de la pastilla",
+      "tipo": "color",
+      "defecto": "#FFD23A",
+      "animable": false
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {
+        "texto": "¡NO, CLARO QUE NO!"
+      },
+      "desc": "Junto con \"cuadro\": {\"persona\": {\"freeze\": [{\"cue\": \"c_no\", \"dur\": 0.6, \"estilo\": \"sticker\"}]}} en la misma toma."
+    }
+  ],
+  "requiere": [
+    "de.destellos@1.0.0",
+    "de.lineas_velocidad@1.0.0",
+    "de.sfx_golpe@1.0.0",
+    "de.sfx_whoosh@1.0.0",
+    "de.texto_pop@1.0.0"
+  ],
+  "critica": {
+    "puntaje": 9.19,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

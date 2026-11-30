@@ -1,0 +1,17 @@
+{
+  "formato": "defx/1",
+  "id": "gl.zoom_circulos",
+  "version": "1.0.0",
+  "nombre": "Zoom en círculos",
+  "categoria": "Zoom",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Círculos que hacen zoom hacia la siguiente.",
+  "autor": "dycm8009",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'ZoomInCircles' (https://gl-transitions.com/editor/ZoomInCircles), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "6972a61ccc2d9cd9"
+}

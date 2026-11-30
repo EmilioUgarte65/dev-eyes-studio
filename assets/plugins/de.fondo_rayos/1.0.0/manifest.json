@@ -1,0 +1,166 @@
+{
+  "formato": "defx/2",
+  "id": "de.fondo_rayos",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "nombre": "Fondo de rayos",
+  "categoria": "Fondo",
+  "tipo": "fondo",
+  "motor": "glsl",
+  "descripcion": "Fondo de marca procedural a resolución completa: degradado radial, rayos de sol con antialias exacto que giran despacio, resplandor central donde va el logo o el título, motitas que titilan y suben, y los rayos se encienden en cada golpe. Colores de marca como parámetros.",
+  "origen": "Fondo medido de unos teasers del juego (teaser-01 dibujarFondo, fondo_rayos de la persecución v3).",
+  "plano": "fondo",
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "color_centro",
+      "nombre": "Color del centro",
+      "tipo": "color",
+      "defecto": "#286EFA",
+      "animable": false
+    },
+    {
+      "id": "color_borde",
+      "nombre": "Color de las orillas",
+      "tipo": "color",
+      "defecto": "#123CAF",
+      "animable": false
+    },
+    {
+      "id": "color_brillo",
+      "nombre": "Color del resplandor",
+      "tipo": "color",
+      "defecto": "#78B4FF",
+      "animable": false
+    },
+    {
+      "id": "color_rayos",
+      "nombre": "Color de los rayos",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "rayos",
+      "nombre": "Número de rayos",
+      "tipo": "int",
+      "min": 4,
+      "max": 48,
+      "defecto": 20,
+      "animable": false
+    },
+    {
+      "id": "ancho",
+      "nombre": "Ancho del rayo",
+      "tipo": "num",
+      "min": 0.05,
+      "max": 0.9,
+      "defecto": 0.405,
+      "animable": false
+    },
+    {
+      "id": "intensidad",
+      "nombre": "Brillo de los rayos",
+      "tipo": "num",
+      "min": 0,
+      "max": 0.5,
+      "defecto": 0.1,
+      "animable": true
+    },
+    {
+      "id": "giro",
+      "nombre": "Giro (°/s)",
+      "tipo": "num",
+      "min": -60,
+      "max": 60,
+      "defecto": 2.0,
+      "animable": false
+    },
+    {
+      "id": "centro",
+      "nombre": "Centro del sol",
+      "tipo": "vec2",
+      "defecto": [
+        0.5,
+        0.42
+      ],
+      "animable": false
+    },
+    {
+      "id": "estrellas",
+      "nombre": "Motitas de luz",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.6,
+      "animable": false
+    },
+    {
+      "id": "golpe_brillo",
+      "nombre": "Brillo en el golpe",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.6,
+      "animable": false
+    },
+    {
+      "id": "vineta",
+      "nombre": "Viñeta",
+      "tipo": "num",
+      "min": 0,
+      "max": 0.6,
+      "defecto": 0.15,
+      "animable": false
+    }
+  ],
+  "codigo": "shader.glsl",
+  "costo": {
+    "ms_cuadro_1080x1920": 0.23
+  },
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Azul rey con rayos blancos: firma con logo, presentaciones y teasers."
+    },
+    {
+      "params": {
+        "color_centro": "#FF7A1A",
+        "color_borde": "#B3170F",
+        "color_brillo": "#FFD06A",
+        "rayos": 16,
+        "giro": 6
+      },
+      "desc": "Rojo-naranja de 'alerta' o villano (presentación estilo juego de pelea)."
+    },
+    {
+      "params": {
+        "color_centro": "#2BB673",
+        "color_borde": "#0B4F3A",
+        "color_brillo": "#B6F58A",
+        "centro": [
+          0.5,
+          0.3
+        ]
+      },
+      "desc": "Verde de éxito, con el sol arriba para dejar espacio abajo."
+    },
+    {
+      "params": {
+        "intensidad": 0.04,
+        "estrellas": 0.2,
+        "giro": 0.5
+      },
+      "desc": "Sobrio: detrás de texto largo o de un teléfono."
+    }
+  ],
+  "critica": {
+    "puntaje": 7.8,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

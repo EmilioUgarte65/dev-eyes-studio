@@ -1,0 +1,141 @@
+{
+  "formato": "defx/2",
+  "id": "de.notificacion",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Notificación",
+  "categoria": "Maquetas",
+  "descripcion": "Notificación push: tarjeta redondeada con ícono, app, hora, título y texto de 2 renglones. Baja con rebote, vibra al llegar, la recorre un brillo y al final sube. Clara u oscura.",
+  "origen": "Notificación real con brillo del gancho del tráiler v5/v6 y la notificación push de la entrevista. Nunito-Black.ttf: Nunito (SIL Open Font License 1.1, ver OFL-Nunito.txt).",
+  "plano": "delante",
+  "duracion_sugerida": 2.6,
+  "zonas": {
+    "respeta_caras": true,
+    "respeta_texto": true
+  },
+  "parametros": [
+    {
+      "id": "app",
+      "nombre": "Nombre de la app",
+      "tipo": "texto",
+      "defecto": "Mi App"
+    },
+    {
+      "id": "titulo",
+      "nombre": "Título",
+      "tipo": "texto",
+      "defecto": "¡Tienes un cliente nuevo!"
+    },
+    {
+      "id": "texto",
+      "nombre": "Texto",
+      "tipo": "texto",
+      "defecto": "Respóndele antes que nadie."
+    },
+    {
+      "id": "renglones",
+      "nombre": "Renglones del texto",
+      "tipo": "int",
+      "min": 1,
+      "max": 3,
+      "defecto": 1,
+      "animable": false
+    },
+    {
+      "id": "hora",
+      "nombre": "Hora",
+      "tipo": "texto",
+      "defecto": "ahora"
+    },
+    {
+      "id": "letra",
+      "nombre": "Letra del ícono (sin imagen)",
+      "tipo": "texto",
+      "defecto": "M"
+    },
+    {
+      "id": "icono",
+      "nombre": "Ícono (PNG cuadrado)",
+      "tipo": "imagen",
+      "defecto": null
+    },
+    {
+      "id": "color_icono",
+      "nombre": "Color del ícono (sin imagen)",
+      "tipo": "color",
+      "defecto": "#3CBC54",
+      "animable": false
+    },
+    {
+      "id": "altura",
+      "nombre": "Altura (borde de arriba)",
+      "tipo": "num",
+      "min": 0.02,
+      "max": 0.8,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "ancho",
+      "nombre": "Ancho (fracción del cuadro)",
+      "tipo": "num",
+      "min": 0.5,
+      "max": 0.98,
+      "defecto": 0.8,
+      "animable": false
+    },
+    {
+      "id": "retraso",
+      "nombre": "Retraso (s)",
+      "tipo": "num",
+      "min": 0,
+      "max": 5,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "oscuro",
+      "nombre": "Modo oscuro",
+      "tipo": "bool",
+      "defecto": false,
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "musica_original:notificacion",
+      "gan_db": -6
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Notificación clara arriba (gancho de 'tu teléfono acaba de vibrar')."
+    },
+    {
+      "params": {
+        "oscuro": true,
+        "app": "Ventas",
+        "titulo": "Cotización por vencer",
+        "texto": "Vence hoy a las 6 pm.",
+        "color_icono": "#FF7A1A",
+        "letra": "V"
+      },
+      "desc": "Alerta en modo oscuro."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 7.3,
+    "ms_cuadro_p95": 49.3
+  },
+  "critica": {
+    "puntaje": 6.39,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

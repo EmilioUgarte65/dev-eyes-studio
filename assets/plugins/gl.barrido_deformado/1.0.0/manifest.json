@@ -1,0 +1,37 @@
+{
+  "formato": "defx/1",
+  "id": "gl.barrido_deformado",
+  "version": "1.0.0",
+  "nombre": "Barrido deformado",
+  "categoria": "Barridos",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Barrido diagonal que deforma el borde.",
+  "autor": "pschroen",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'directionalwarp' (https://gl-transitions.com/editor/directionalwarp), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "smoothness",
+      "nombre": "smoothness",
+      "tipo": "num",
+      "defecto": 0.1,
+      "min": 0.0,
+      "max": 0.4,
+      "animable": true
+    },
+    {
+      "id": "direction",
+      "nombre": "direction",
+      "tipo": "vec2",
+      "defecto": [
+        -1.0,
+        1.0
+      ],
+      "animable": false
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "e76576de9db1a5da"
+}

@@ -1,0 +1,22 @@
+# Dev-eyes Studio - voz del micrófono (videostudio/voz): detectar, separar, sincronizar, subtitular
+# Instalar:  python -m pip install -r requirements-voz.txt
+# Probado el 29-sep-2026 con Python 3.12.10, ffmpeg 8.1, torch 2.13.0 (CPU) en Windows 11.
+# Base (ya en requirements-analisis.txt): numpy, scipy, soundfile.
+
+numpy>=1.26
+scipy>=1.11             # filtros de banda y remuestreo (sincronía, VAD)
+soundfile>=0.12         # WAV por trozos (separación en streaming)
+
+# --- separación de voz (obligatorio para separar voz mezclada) ---
+demucs==4.1.0           # htdemucs "vocals"; baja el modelo de HuggingFace la 1.ª vez (~80 MB)
+torch>=2.1              # CPU: ~70 s por minuto de audio (4 hilos, i5-12450H)
+# GPU (RTX 3050, ~4 s por minuto, ~0.55 GB de VRAM): instalar torch con CUDA en lugar del de CPU:
+#   python -m pip install torch==2.13.0 --index-url https://download.pytorch.org/whl/cu130
+
+# --- VAD (el primero disponible; si no hay ninguno se usa el detector por energía en numpy) ---
+silero-vad>=5.1         # probado 6.2.3 (usa torch, sin torchaudio)
+webrtcvad-wheels>=2.0   # respaldo liviano (ruedas precompiladas para Windows)
+
+# --- opcionales ---
+noisereduce>=3.0        # reducción de ruido alternativa (voz.fuentes.X.limpiar = "noisereduce")
+faster-whisper>=1.1     # subtítulos (modelo small/base en español; CPU int8 o CUDA)

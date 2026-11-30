@@ -1,0 +1,39 @@
+{
+  "elementos": [
+    {
+      "ref": "de.texto_slam@1.0.0",
+      "plano": "texto",
+      "desfase": -0.16,
+      "dur": 2.2,
+      "params": {
+        "texto": "$texto",
+        "linea_clave": "$linea_clave",
+        "color_a": "$color_a",
+        "color_b": "$color_b"
+      }
+    }
+  ],
+  "luz": [
+    {
+      "efecto": "flash",
+      "fuerza": 2,
+      "dur": 0.1,
+      "desfase": 0.0
+    }
+  ],
+  "sonidos": [
+    {
+      "sonido": "musica_original:boom",
+      "desfase": 0.0,
+      "gan_db": -10,
+      "tipo": "golpe"
+    }
+  ],
+  "expone": [
+    "texto",
+    "linea_clave",
+    "color_a",
+    "color_b"
+  ],
+  "nota": "El slam trae su whoosh y su golpe (eventos_sonido); la pieza agrega el flash y el retumbe grave."
+}

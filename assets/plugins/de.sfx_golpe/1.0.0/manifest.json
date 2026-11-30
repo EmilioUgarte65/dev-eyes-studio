@@ -1,0 +1,26 @@
+{
+  "formato": "defx/2",
+  "id": "de.sfx_golpe",
+  "version": "1.0.0",
+  "nombre": "Golpe grave",
+  "categoria": "Sonido",
+  "tipo": "sonido",
+  "motor": "audio",
+  "descripcion": "Golpe seco con cuerpo grave (seno que cae + chasquido) y un retumbe sub corto debajo. Para el aterrizaje de un título, un logo o un corte fuerte. Cola corta, sin campanas.",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "origen": "Sintetizado en código con videostudio.musica_original (recetas de unos teasers del juego: soplo, golpe_seco, chasquidos); nada descargado.",
+  "codigo": "receta.json",
+  "parametros": [],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "En el cuadro exacto en que aterriza un texto slam o el logo."
+    }
+  ],
+  "critica": {
+    "puntaje": 7.52,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

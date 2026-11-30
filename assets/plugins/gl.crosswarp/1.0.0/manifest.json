@@ -1,0 +1,17 @@
+{
+  "formato": "defx/1",
+  "id": "gl.crosswarp",
+  "version": "1.0.0",
+  "nombre": "Deformación cruzada",
+  "categoria": "Deformación",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "La imagen se estira de lado a lado mientras entra la siguiente.",
+  "autor": "Eke Péter",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'crosswarp' (https://gl-transitions.com/editor/crosswarp), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "e583aad8d820704b"
+}

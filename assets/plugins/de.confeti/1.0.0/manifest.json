@@ -1,0 +1,152 @@
+{
+  "formato": "defx/2",
+  "id": "de.confeti",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Confeti",
+  "categoria": "Partículas",
+  "descripcion": "Confeti con física: papelitos y lentejuelas que salen disparados, frenan con el aire, caen con gravedad, giran y aletean en 3D (la cara de atrás es más oscura). Explosión desde un punto, lluvia desde arriba o dos cañones desde abajo.",
+  "origen": "confeti() de la persecución v3 (n = 60-70, k·e^(−1.6k), gravedad 520).",
+  "plano": "delante",
+  "duracion_sugerida": 2.4,
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "variante",
+      "nombre": "Variante",
+      "tipo": "enum",
+      "opciones": [
+        "explosion",
+        "lluvia",
+        "canones"
+      ],
+      "defecto": "explosion",
+      "animable": false
+    },
+    {
+      "id": "cantidad",
+      "nombre": "Cantidad",
+      "tipo": "int",
+      "min": 1,
+      "max": 300,
+      "defecto": 110,
+      "animable": false
+    },
+    {
+      "id": "x",
+      "nombre": "Centro x (explosión)",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "y",
+      "nombre": "Centro y (explosión)",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.45,
+      "animable": false
+    },
+    {
+      "id": "fuerza",
+      "nombre": "Fuerza",
+      "tipo": "num",
+      "min": 0.2,
+      "max": 2.5,
+      "defecto": 1.0,
+      "animable": false
+    },
+    {
+      "id": "retraso",
+      "nombre": "Retraso (s)",
+      "tipo": "num",
+      "min": 0,
+      "max": 5,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "colores",
+      "nombre": "Colores (#RRGGBB)",
+      "tipo": "lista_texto",
+      "defecto": [
+        "#FFD13B",
+        "#3CBC54",
+        "#FF7A1A",
+        "#F2263A",
+        "#FFFFFF",
+        "#5C9AFF"
+      ]
+    },
+    {
+      "id": "semilla_azar",
+      "nombre": "Semilla",
+      "tipo": "int",
+      "min": 0,
+      "max": 9999,
+      "defecto": 3,
+      "animable": false
+    },
+    {
+      "id": "area",
+      "nombre": "Dónde caen (segura = dentro del área segura de la red)",
+      "tipo": "enum",
+      "opciones": [
+        "segura",
+        "completa"
+      ],
+      "defecto": "segura",
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "musica_original:confeti",
+      "gan_db": -8
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Explosión de festejo en el centro (remate)."
+    },
+    {
+      "params": {
+        "variante": "canones",
+        "cantidad": 120
+      },
+      "desc": "Dos cañones desde las esquinas de abajo (gran final)."
+    },
+    {
+      "params": {
+        "variante": "lluvia",
+        "cantidad": 90,
+        "colores": [
+          "#FFD52E",
+          "#FFFFFF"
+        ]
+      },
+      "desc": "Lluvia dorada suave de fondo."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 14.4,
+    "ms_cuadro_p95": 34.0
+  },
+  "critica": {
+    "puntaje": 7.13,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

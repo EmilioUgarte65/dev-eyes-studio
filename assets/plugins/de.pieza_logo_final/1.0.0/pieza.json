@@ -1,0 +1,57 @@
+{
+  "elementos": [
+    {
+      "ref": "de.fondo_rayos@1.0.0",
+      "plano": "fondo",
+      "desfase": -0.3,
+      "dur": 3.2,
+      "params": {
+        "color_centro": "$color_centro",
+        "color_borde": "$color_borde"
+      }
+    },
+    {
+      "ref": "de.logo_aterriza@1.0.0",
+      "plano": "delante",
+      "desfase": -0.16,
+      "dur": 3.0,
+      "params": {
+        "logo": "$logo"
+      }
+    },
+    {
+      "ref": "de.destellos@1.0.0",
+      "plano": "delante",
+      "desfase": 0.3,
+      "dur": 2.5,
+      "params": {
+        "variante": "titilar",
+        "cantidad": 10,
+        "radio": 360,
+        "y": 0.42
+      }
+    }
+  ],
+  "luz": [
+    {
+      "efecto": "flash",
+      "fuerza": 2,
+      "dur": 0.1,
+      "desfase": 0.0
+    }
+  ],
+  "sonidos": [
+    {
+      "sonido": "musica_original:boom",
+      "desfase": 0.0,
+      "gan_db": -12,
+      "tipo": "golpe"
+    }
+  ],
+  "expone": [
+    "logo",
+    "color_centro",
+    "color_borde"
+  ],
+  "nota": "Sin campanitas ni fanfarria: golpe + retumbe en el aterrizaje y soplo que sube en el destello (los trae el logo en sus eventos_sonido)."
+}

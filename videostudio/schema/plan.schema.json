@@ -1,0 +1,1238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deveyes.local/deveyes/plan-1.schema.json",
+  "title": "Plan de edición Dev-eyes Studio (formato deveyes/plan@1)",
+  "description": "Plan declarativo que el motor convierte en video. Tiempos en segundos de SALIDA salvo que el campo diga otra cosa. Las claves que empiezan con '_' son comentarios y se ignoran.",
+  "type": "object",
+  "required": ["formato", "proyecto", "fuentes", "timeline"],
+  "additionalProperties": false,
+  "patternProperties": {"^_": {}},
+  "properties": {
+    "formato": {"const": "deveyes/plan@1", "description": "Versión del formato."},
+    "titulo": {"type": "string"},
+    "proyecto": {"$ref": "#/$defs/proyecto"},
+    "fuentes": {
+      "type": "object",
+      "description": "Archivos por alias: videos, música, logos. Valor = ruta (relativa al plan o absoluta) u objeto {ruta, recorte}. Vacío ({}) en un video hecho desde cero (tomas negras + graficos).",
+      "additionalProperties": {
+        "oneOf": [
+          {"type": "string", "minLength": 1},
+          {
+            "type": "object",
+            "required": ["ruta"],
+            "additionalProperties": false,
+            "patternProperties": {"^_": {}},
+            "properties": {
+              "ruta": {"type": "string", "minLength": 1},
+              "recorte": {
+                "description": "Recorte del video fuente en px (quita bordes de la grabación). Entero N = N px de cada borde; [izq, arriba, der, abajo] = recorte asimétrico; \"w:h:x:y\" = recorte exacto (como crop de ffmpeg).",
+                "oneOf": [
+                  {"type": "integer", "minimum": 0},
+                  {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 4, "maxItems": 4},
+                  {"type": "string", "pattern": "^\\d+:\\d+:\\d+:\\d+$"}
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "colores": {
+      "type": "object",
+      "description": "Colores con nombre reutilizables: {\"amarillo\": \"#FFD23F\"}. 'blanco'/'white' y 'negro'/'black' ya existen.",
+      "additionalProperties": {"$ref": "#/$defs/hex"}
+    },
+    "tipografias": {
+      "type": "object",
+      "description": "Tipografías con nombre: {\"titulo\": \"C:/Windows/Fonts/seguibl.ttf\"}. Un nombre de archivo suelto se busca también en C:/Windows/Fonts.",
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "estilos": {
+      "type": "object",
+      "description": "Estilos de texto reutilizables por nombre.",
+      "additionalProperties": {"$ref": "#/$defs/estilo"}
+    },
+    "musica": {"$ref": "#/$defs/musica"},
+    "timeline": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Grupos en orden. Cada grupo es una secuencia de tomas; entre grupos va una transición (xfade).",
+      "items": {"$ref": "#/$defs/grupo"}
+    },
+    "overlays": {
+      "type": "array",
+      "description": "Capas sobre el video: texto cinético, imágenes (logo) o resplandor. Se dibujan en orden (la última queda encima).",
+      "items": {"$ref": "#/$defs/overlay"}
+    },
+    "flashes": {
+      "type": "array",
+      "description": "Destellos blancos. Cada elemento es un flash {t, intensidad} o una serie {desde, hasta, cada, intensidad}.",
+      "items": {
+        "type": "object",
+        "if": {"required": ["t"]},
+        "then": {
+          "type": "object",
+          "required": ["t"],
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "properties": {
+            "t": {"type": "number", "minimum": 0},
+            "intensidad": {"type": "number", "minimum": 0, "maximum": 2, "default": 0.5},
+            "dur": {"type": "number", "exclusiveMinimum": 0, "default": 0.13}
+          }
+        },
+        "else": {
+          "type": "object",
+          "required": ["desde", "hasta", "cada"],
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "properties": {
+            "desde": {"type": "number", "minimum": 0},
+            "hasta": {"type": "number", "minimum": 0},
+            "cada": {"type": "number", "exclusiveMinimum": 0},
+            "intensidad": {"type": "number", "minimum": 0, "maximum": 2, "default": 0.45},
+            "dur": {"type": "number", "exclusiveMinimum": 0, "default": 0.13}
+          }
+        }
+      }
+    },
+    "sfx": {
+      "type": "array",
+      "description": "Efectos de sonido sintetizados.",
+      "items": {
+        "type": "object",
+        "required": ["t"],
+        "anyOf": [{"required": ["tipo"]}, {"required": ["archivo"]}],
+        "additionalProperties": false,
+        "patternProperties": {"^_": {}},
+        "properties": {
+          "tipo": {"enum": ["boom", "golpe", "hit", "riser", "whoosh"]},
+          "archivo": {
+            "type": "string",
+            "description": "WAV/MP3 propio (ruta absoluta o relativa al plan), p. ej. los blips y SFX 8-bit que genera el compositor de escenas (videostudio/animacion/sonidos.py). Alternativa a 'tipo'."
+          },
+          "t": {"type": "number", "minimum": 0},
+          "volumen": {"type": "number", "minimum": 0, "default": 0.8}
+        }
+      }
+    },
+    "mezcla": {"$ref": "#/$defs/mezcla"},
+    "voz": {"$ref": "#/$defs/voz"},
+    "efectos": {
+      "$ref": "#/$defs/listaEfectos",
+      "description": "Efectos GLOBALES: desde/hasta/t en segundos de salida (sin desde/hasta: todo el video)."
+    },
+    "ritmo": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "description": "Rejilla de beats para los efectos al_beat. Por defecto sale de musica.bpm/primer_beat/tramos; aquí se puede dar explícita (p. ej. del análisis) o desfasar.",
+      "properties": {
+        "beats": {
+          "type": "array",
+          "items": {"type": "number", "minimum": 0},
+          "description": "Segundos de SALIDA de cada beat."
+        },
+        "desfase": {"type": "number", "description": "Corrimiento (s) de la rejilla."}
+      }
+    },
+    "clips": {
+      "type": "array",
+      "description": "Clips libres en pistas de video V2+ (con huecos) y en pistas de audio A1+ (paridad con Premiere). Se componen sobre V1 en orden de pista; los textos y overlays van encima. Ver engine/capas.py y docs/paridad-premiere-ae.md.",
+      "items": {"$ref": "#/$defs/clip"}
+    },
+    "marcadores": {
+      "type": "array",
+      "description": "Marcadores de la secuencia (nombre, color, nota).",
+      "items": {"$ref": "#/$defs/marcador"}
+    },
+    "area_trabajo": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "description": "Barra de área de trabajo: rango que usan la vista previa y la exportación del área.",
+      "properties": {"desde": {"type": "number", "minimum": 0}, "hasta": {"type": "number", "minimum": 0}}
+    },
+    "secuencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "description": "Identidad de la secuencia activa (la que está en la raíz del plan).",
+      "properties": {"id": {"type": "string", "minLength": 1}, "nombre": {"type": "string"}}
+    },
+    "secuencias": {
+      "type": "array",
+      "description": "Otras secuencias del proyecto (pestañas). Cada una guarda su timeline, overlays, clips, audio y marcadores; un clip con tipo 'secuencia' la anida como precomp.",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {"id": {"type": "string", "minLength": 1}, "nombre": {"type": "string"}}
+      }
+    },
+    "cuadro": {
+      "type": "object",
+      "description": "Compositor por cuadro (docs/cuadro.md): {\"todas\": true|false (todas las tomas por cuadro), \"defectos\": {look, grano, desenfoque_movimiento, nitidez, camara, persona} que heredan las tomas con 'cuadro', \"tramo\": cuadros por proceso}. Lo fino lo valida videostudio.cuadro."
+    },
+    "cues": {
+      "type": "array",
+      "description": "Cues de la línea maestra (docs/edicion.md): [{\"id\", \"t\" | \"palabra\": {medio, i, lado} | \"toma\" + \"en\" | \"accion\": {medio, i}, \"desfase\"?, \"tipo\" (golpe, remate, titulo, whip, click, logo, pregunta...), \"fuerza\" 1-3}]. Los resuelve videostudio.edicion.",
+      "items": {"type": "object"}
+    },
+    "edicion": {
+      "type": "object",
+      "description": "Edición por palabra (docs/edicion.md): {\"medio\", \"conservar\": [[i0, i1]...], \"quitar_muletillas\", \"silencio_max\", \"mejores_tomas\", \"pegar_a_planos\"}. Si no hay 'timeline', el pipeline lo arma desde aquí."
+    },
+    "graficos": {
+      "type": "array",
+      "description": "Elementos del Taller compuestos por cuadro (docs/cuadro.md): [{\"id\", \"elemento\": \"de.texto_slam@1.0.0\", tiempo = t_in + (t_out | dur) | cue + dur | desde_palabra + hasta_palabra, \"plano\": fondo | detras_persona | delante | texto | post, \"zona\": arriba | centro | abajo | auto | [x, y, w, h], \"escala\", \"opacidad\", \"modo\", \"evitar_caras\", \"fuente_texto\": \"linea\", \"sonido\", \"params\": {...}}].",
+      "items": {"type": "object"}
+    },
+    "luz": {
+      "type": "object",
+      "description": "Luz con zonas protegidas (docs/cuadro.md): {\"auto_desde_cues\": true, \"proteger\": {\"caras\": 0.35, \"texto\": 0.35}, \"intensidad\": 1.0, \"eventos\": [{\"t\" | \"cue\", \"efecto\": flash|leak|flare|rgb|pulso|quemado|vineta|rayos|bloom|subida, \"fuerza\": 1-3, \"dur\", \"x\"?, \"y\"?, \"color\"?}]}."
+    },
+    "audio_pro": {
+      "type": "object",
+      "description": "Audio de producción (docs/audio-pro.md): {\"voz\": {...}, \"musica\": {...}, \"sfx\": {...}, \"swells\": [...], \"silencios_dramaticos\": [...], \"voz_sobre_resto_db\": 10}. Sin esta clave el audio es el clásico. Lo valida videostudio.audio_pro."
+    },
+    "critico": {
+      "type": "object",
+      "description": "Crítico interno antes de entregar (docs/critico.md): {\"vueltas\": 2, \"umbral\": 8.0, \"visual\": true, \"duracion_objetivo\": 15, \"tipo\": \"teaser\"}. Lo valida videostudio.critico."
+    }
+  },
+  "$defs": {
+    "hex": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+    "color": {"type": "string", "minLength": 1, "description": "Nombre de 'colores', 'blanco', 'negro' o #RRGGBB."},
+    "par": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "proyecto": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "properties": {
+        "ancho": {"type": "integer", "minimum": 16, "default": 1920},
+        "alto": {"type": "integer", "minimum": 16, "default": 1080},
+        "fps": {"type": "integer", "minimum": 1, "maximum": 120, "default": 30},
+        "duracion": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Duración esperada; si se da, el motor verifica que el timeline sume esto."
+        },
+        "letterbox": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "properties": {
+            "alto_imagen": {
+              "type": "integer",
+              "minimum": 16,
+              "description": "Alto de la imagen útil (p. ej. 780 = cinemascope 2.46:1 en 1920x1080). Se centra con barras negras."
+            }
+          },
+          "required": ["alto_imagen"]
+        },
+        "look": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "properties": {
+            "contraste": {"type": "number", "default": 1.0},
+            "saturacion": {"type": "number", "default": 1.0},
+            "brillo": {"type": "number", "default": 0.0},
+            "vineta": {
+              "oneOf": [{"type": "boolean"}, {"type": "number"}, {"type": "string"}],
+              "description": "false = sin viñeta; true = ángulo PI/5; número (radianes) o expresión ffmpeg ('PI/4.2')."
+            }
+          }
+        },
+        "fundido_entrada": {"type": "number", "minimum": 0, "default": 0.3},
+        "fundido_salida": {"type": "number", "minimum": 0, "default": 1.3},
+        "posiciones": {
+          "type": "object",
+          "description": "Redefine o agrega posiciones verticales con nombre (centro Y en píxeles): {\"barra_inferior\": 1008}.",
+          "additionalProperties": {"type": "number"}
+        },
+        "marca_agua": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "required": ["imagen"],
+          "properties": {
+            "imagen": {"type": "string", "description": "Alias de 'fuentes' o ruta."},
+            "ancho": {"type": "integer", "minimum": 1, "default": 190},
+            "desde": {"type": "number", "minimum": 0, "default": 0},
+            "hasta": {"type": "number", "minimum": 0},
+            "pos": {"type": ["string", "number"], "default": "barra_superior"},
+            "alinear": {"enum": ["izquierda", "centro", "derecha"], "default": "derecha"},
+            "margen": {"type": "number", "default": 40},
+            "anim": {"enum": ["fade", "punch", "slam", "slide", "ninguna"], "default": "fade"},
+            "opacidad": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 1,
+              "description": "Opacidad de la marca de agua (kit de marca)."
+            }
+          }
+        },
+        "codificacion": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "properties": {
+            "codec": {
+              "enum": ["auto", "libx264", "h264_nvenc"],
+              "default": "auto",
+              "description": "Codec de la salida final. auto = h264_nvenc si hay GPU NVIDIA, si no libx264."
+            },
+            "calidad": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 51,
+              "default": 18,
+              "description": "CRF (libx264) o CQ (nvenc) de la salida final."
+            },
+            "preset_x264": {"type": "string", "default": "slow"},
+            "codec_intermedio": {
+              "enum": ["auto", "libx264", "h264_nvenc"],
+              "default": "libx264",
+              "description": "Codec de los archivos de caché (tomas y base)."
+            },
+            "calidad_intermedia": {"type": "number", "minimum": 0, "maximum": 51, "default": 12},
+            "audio_kbps": {"type": "integer", "minimum": 32, "default": 256}
+          }
+        },
+        "plataforma": {
+          "type": "string",
+          "enum": [
+            "16:9",
+            "1:1",
+            "4:5",
+            "9:16",
+            "cuadrado",
+            "evento",
+            "feed",
+            "instagram_1x1",
+            "instagram_4x5",
+            "instagram_reels",
+            "presentacion",
+            "reel",
+            "reels",
+            "shorts",
+            "tiktok",
+            "vertical",
+            "youtube",
+            "youtube_shorts"
+          ],
+          "description": "Plataforma de destino: define el área segura, las zonas de interfaz a evitar y las posiciones con nombre (docs/formatos.md). Si falta, se deduce de la proporción (16:9 youtube, 9:16 vertical, 1:1 instagram_1x1, 4:5 instagram_4x5)."
+        }
+      }
+    },
+    "estilo": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "properties": {
+        "tipografia": {"type": "string", "description": "Nombre en 'tipografias' o ruta a .ttf/.otf."},
+        "tamano": {"type": "integer", "minimum": 4, "default": 120},
+        "color": {"$ref": "#/$defs/color"},
+        "borde_color": {"$ref": "#/$defs/color"},
+        "borde": {"type": "integer", "minimum": 0, "description": "Grosor del contorno en px. Por defecto max(4, tamano/16)."},
+        "sombra": {"type": "boolean", "default": true},
+        "sombra_opacidad": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.784},
+        "resplandor": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "description": "Halo difuso alrededor del texto (glow).",
+          "properties": {
+            "color": {"$ref": "#/$defs/color"},
+            "radio": {"type": "number", "minimum": 0, "description": "Desenfoque en px. Por defecto tamano/6."},
+            "opacidad": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.8}
+          }
+        },
+        "alineacion": {
+          "enum": ["izquierda", "centro", "derecha"],
+          "default": "centro",
+          "description": "Alineación de las líneas de un texto de varias líneas (\n)."
+        },
+        "interlineado": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1.0,
+          "description": "Multiplicador de la altura de línea."
+        },
+        "espaciado": {"type": "number", "default": 0, "description": "Px extra entre letras."},
+        "degradado": {
+          "type": "object",
+          "required": ["desde", "hasta"],
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "description": "Relleno en degradado lineal (reemplaza a color).",
+          "properties": {
+            "desde": {"$ref": "#/$defs/color"},
+            "hasta": {"$ref": "#/$defs/color"},
+            "angulo": {"type": "number", "default": 90, "description": "Grados: 0 = izquierda a derecha, 90 = arriba a abajo."}
+          }
+        },
+        "caja": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "description": "Caja de fondo detrás del texto.",
+          "properties": {
+            "color": {"$ref": "#/$defs/color", "default": "#000000"},
+            "opacidad": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.6},
+            "relleno": {"type": "number", "minimum": 0, "description": "Px alrededor del texto. Por defecto tamano/4."},
+            "radio": {"type": "number", "minimum": 0, "default": 12, "description": "Radio de las esquinas en px."}
+          }
+        },
+        "lineas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "Máximo de líneas del ajuste automático (el texto que no cabe en el área segura se parte en líneas balanceadas y luego se reduce)."
+        }
+      }
+    },
+    "musica": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "properties": {
+        "fuente": {"type": "string", "description": "Alias en 'fuentes' (o ruta) de la pista por defecto."},
+        "bpm": {"type": "number", "exclusiveMinimum": 0},
+        "primer_beat": {"type": "number", "minimum": 0, "default": 0, "description": "Segundo de la pista donde cae el primer beat."},
+        "beats_por_compas": {"type": "integer", "minimum": 1, "default": 4},
+        "volumen": {"type": "number", "minimum": 0, "default": 1.0},
+        "tramos": {
+          "type": "array",
+          "description": "Reedición de la pista: cada tramo copia [desde, hasta] de la pista y lo coloca en 'en' (segundo de salida). desde/hasta pueden darse en compases de la pista (compas_desde/compas_hasta).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {"^_": {}},
+            "properties": {
+              "fuente": {"type": "string"},
+              "desde": {"type": "number", "minimum": 0},
+              "hasta": {"type": "number", "minimum": 0},
+              "compas_desde": {"type": "number", "minimum": 0},
+              "compas_hasta": {"type": "number", "minimum": 0},
+              "en": {"type": "number", "minimum": 0},
+              "en_compas": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Posición de salida en compases (compás 0 = segundo 0)."
+              },
+              "crossfade": {
+                "type": "number",
+                "minimum": 0,
+                "default": 0,
+                "description": "Segundos de mezcla cruzada con el tramo anterior (se centra en 'en')."
+              },
+              "fade_in": {"type": "number", "minimum": 0, "default": 0.008},
+              "fade_out": {"type": "number", "minimum": 0, "default": 0.012},
+              "volumen": {"type": "number", "minimum": 0},
+              "etiqueta": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "movimiento": {"enum": ["fijo", "push", "pull", "pan_izq", "pan_der", "pan_arriba", "pan_abajo"]},
+    "tomaBase": {
+      "type": "object",
+      "patternProperties": {"^_": {}},
+      "properties": {
+        "fuente": {
+          "type": "string",
+          "description": "Alias del video en 'fuentes'. También puede ser una imagen fija (PNG/JPG/WEBP): toma de imagen con 'inicio': 0 y movimiento/zoom para Ken Burns (se recorta a cubrir el cuadro)."
+        },
+        "inicio": {"type": "number", "minimum": 0, "description": "Segundo de la FUENTE donde empieza la toma."},
+        "dur": {"type": "number", "exclusiveMinimum": 0, "description": "Duración en la salida (s)."},
+        "beats": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Duración en beats (requiere musica.bpm). Alternativa a dur."
+        },
+        "velocidad": {"type": "number", "exclusiveMinimum": 0, "default": 1.0},
+        "rampa": {
+          "type": "object",
+          "required": ["v1", "v2", "cambio"],
+          "additionalProperties": false,
+          "properties": {
+            "v1": {"type": "number", "exclusiveMinimum": 0},
+            "v2": {"type": "number", "exclusiveMinimum": 0},
+            "cambio": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Segundo (de salida, dentro de la toma) donde cambia de v1 a v2."
+            }
+          }
+        },
+        "movimiento": {"$ref": "#/$defs/movimiento"},
+        "intensidad": {"type": "number", "minimum": 0, "default": 1.0, "description": "Escala del preset de movimiento."},
+        "zoom": {
+          "$ref": "#/$defs/par",
+          "description": "[zoom_inicial, zoom_final] (>= 1). Push-in: [1.02, 1.15]; pull-out: [1.15, 1.02]."
+        },
+        "pan_x": {
+          "$ref": "#/$defs/par",
+          "description": "[inicio, fin] en -1..1 del margen disponible (-1 = izquierda, 1 = derecha)."
+        },
+        "pan_y": {"$ref": "#/$defs/par"},
+        "shake": {"type": "number", "minimum": 0, "description": "Amplitud del sacudón al inicio de la toma, en px."},
+        "congelar": {"type": "boolean", "description": "Congela el primer cuadro durante toda la toma."},
+        "negro": {"type": "boolean", "description": "Toma en negro (no usa fuente)."},
+        "desenfoque": {"type": ["boolean", "number"], "description": "true o radio: desenfoca y oscurece (fondo para logos)."},
+        "oscurecer": {"type": "number", "minimum": 0, "description": "Fundido a negro de N segundos al final de la toma."},
+        "voz": {
+          "type": "boolean",
+          "description": "Solo con la sección voz: false calla la voz sincronizada de esta toma (el audio original sigue). Por defecto true."
+        },
+        "id": {"type": "string"},
+        "etiqueta": {"type": "string"},
+        "color": {
+          "type": "object",
+          "description": "Corrección de color de la toma (engine/color_correccion.py): exposicion (EV), contraste, saturacion, temperatura (-100..100), tinte, gamma, curva (s_suave|s_fuerte|desvanecida|[[x,y],...]), ganancia_rgb [r,g,b] (color match), lut (ruta .cube, p. ej. del kit de marca)."
+        },
+        "efectos": {"$ref": "#/$defs/listaEfectos", "description": "Efectos de la toma (tiempos locales a la toma)."},
+        "keyframes": {
+          "type": "array",
+          "description": "Cámara por keyframes: zoom/pan_x/pan_y interpolados (tienen prioridad sobre zoom, pan_x, pan_y y movimiento).",
+          "items": {
+            "type": "object",
+            "required": ["t"],
+            "additionalProperties": false,
+            "patternProperties": {"^_": {}},
+            "properties": {
+              "t": {"type": "number", "minimum": 0, "description": "Segundo de SALIDA dentro de la toma."},
+              "zoom": {"type": "number", "minimum": 1},
+              "pan_x": {"type": "number", "minimum": -1, "maximum": 1},
+              "pan_y": {"type": "number", "minimum": -1, "maximum": 1},
+              "ease": {"$ref": "#/$defs/ease"}
+            }
+          }
+        },
+        "cuadro": {
+          "type": "object",
+          "description": "Esta toma pasa por el compositor por cuadro (docs/cuadro.md): {\"camara\": {...} (docs/camara.md), \"persona\": {\"recorte\": true, \"freeze\": [{\"cue\" | \"t\", \"dur\", \"estilo\": \"sticker\", \"contorno\", \"giro\"}]} (docs/recortes.md), \"look\": {\"lut\", \"curva_s\", \"balance\", \"saturacion\", \"vibrancia\", \"exposicion\", \"vineta\"}, \"grano\": 0..1, \"desenfoque_movimiento\": {\"subcuadros\": 4, \"solo_rapidos\": true}, \"fondo\": \"#RRGGBB\" (tomas negras), \"nitidez\": \"auto\", \"luz\": false}."
+        }
+      }
+    },
+    "toma": {"$ref": "#/$defs/tomaBase", "unevaluatedProperties": false},
+    "serie": {
+      "description": "Montaje: una toma por elemento de 'serie', todas con los mismos parámetros (dur/beats, zoom, shake...).",
+      "$ref": "#/$defs/tomaBase",
+      "required": ["serie"],
+      "properties": {
+        "serie": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              {
+                "type": "array",
+                "prefixItems": [{"type": "string"}, {"type": "number", "minimum": 0}],
+                "minItems": 2,
+                "maxItems": 2
+              },
+              {
+                "type": "object",
+                "required": ["fuente", "inicio"],
+                "properties": {"fuente": {"type": "string"}, "inicio": {"type": "number", "minimum": 0}},
+                "additionalProperties": false
+              }
+            ]
+          },
+          "description": "Lista de [alias, inicio] o {fuente, inicio}."
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "grupo": {
+      "type": "object",
+      "required": ["tomas"],
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "properties": {
+        "id": {"type": "string"},
+        "etiqueta": {"type": "string"},
+        "transicion": {
+          "description": "Transición DE ENTRADA desde el grupo anterior: null (corte), \"fade\" o {tipo, dur}. 'tipo' es cualquier transición de xfade de ffmpeg o una del catálogo: glitch, zoom_blur, spin, whip, destello_cromatico, light_leak, diamante, estrella, pixel_disolver, tinta.",
+          "oneOf": [
+            {"type": "null"},
+            {"type": "string"},
+            {
+              "type": "object",
+              "required": ["tipo"],
+              "additionalProperties": false,
+              "properties": {"tipo": {"type": "string"}, "dur": {"type": "number", "minimum": 0, "default": 0.4}}
+            }
+          ]
+        },
+        "tomas": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "description": "Una toma, o una 'serie' (montaje de una toma por beat con parámetros comunes).",
+            "type": "object",
+            "if": {"required": ["serie"]},
+            "then": {"$ref": "#/$defs/serie"},
+            "else": {"$ref": "#/$defs/toma"}
+          }
+        },
+        "efectos": {
+          "$ref": "#/$defs/listaEfectos",
+          "description": "Efectos que se aplican a CADA toma del grupo (tiempos locales a cada toma)."
+        }
+      }
+    },
+    "overlay": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "properties": {
+        "id": {"type": "string"},
+        "texto": {"type": "string"},
+        "imagen": {"type": "string", "description": "Alias en 'fuentes' o ruta a PNG."},
+        "resplandor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ancho": {"type": "integer", "default": 1700},
+            "alto": {"type": "integer", "default": 760},
+            "margen_x": {"type": "integer", "default": 200},
+            "margen_y": {"type": "integer", "default": 150},
+            "desenfoque": {"type": "number", "default": 120},
+            "opacidad": {"type": "number", "default": 0.85}
+          }
+        },
+        "escena": {
+          "type": ["object", "string"],
+          "description": "Escena animada (deveyes/escena@1, ver docs/animacion.md) o ruta a un .escena.json. Ocupa todo el cuadro de t_in a t_out; anim por defecto 'ninguna'.",
+          "properties": {
+            "formato": {"const": "deveyes/escena@1"},
+            "actores": {"type": "array", "items": {"type": "object", "required": ["tipo"]}}
+          }
+        },
+        "guion": {
+          "type": "object",
+          "description": "Guion de escena de alto nivel (docs/escenas-ia.md): la app lo compone en una 'escena' (fondo, personajes con huesos, globos con blips, efectos, cámara) con videostudio/animacion/compositor.py y agrega sus sonidos a 'sfx'."
+        },
+        "estilo": {"type": "string"},
+        "tamano": {"type": "integer", "minimum": 4},
+        "color": {"$ref": "#/$defs/color"},
+        "tipografia": {"type": "string"},
+        "ancho": {"type": "integer", "minimum": 1, "description": "Solo imagen: ancho en px (conserva proporción)."},
+        "t_in": {"type": "number", "minimum": 0},
+        "t_out": {"type": ["number", "string"], "description": "Segundo de salida, o \"fin\"."},
+        "anim": {
+          "enum": [
+            "fade",
+            "punch",
+            "slam",
+            "slide",
+            "ninguna",
+            "maquina",
+            "glitch_texto",
+            "contador",
+            "temblor",
+            "caida",
+            "subrayado",
+            "marco"
+          ],
+          "default": "fade"
+        },
+        "pos": {
+          "type": ["string", "number"],
+          "default": "centro",
+          "description": "Centro vertical: preset (centro, barra_inferior, barra_superior, arriba, abajo, tercio_inferior, tercio_superior, subtitulos; en vertical/cuadrado se reparten dentro del área segura de la plataforma) o Y en px."
+        },
+        "dy": {"type": "number", "default": 0},
+        "x": {"type": "number", "description": "Centro horizontal en px (por defecto, centrado)."},
+        "dx": {"type": "number", "default": 0},
+        "alinear": {"enum": ["izquierda", "centro", "derecha"], "default": "centro"},
+        "margen": {"type": "number", "default": 40},
+        "linea": {
+          "type": "string",
+          "description": "Overlays con el mismo valor se colocan juntos en una sola línea centrada, en orden."
+        },
+        "separacion": {
+          "type": "number",
+          "default": 0,
+          "description": "Separación horizontal entre las piezas de una 'linea' (negativa para compensar márgenes)."
+        },
+        "pista": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "description": "Capa (1 = V2, 2 = V3...). Se dibuja primero la pista 1 (en el orden de la lista), luego la 2..."
+        },
+        "escala": {"type": "number", "exclusiveMinimum": 0, "default": 1},
+        "opacidad": {"type": "number", "minimum": 0, "maximum": 1, "default": 1},
+        "rotacion": {"type": "number", "default": 0, "description": "Grados, sentido horario."},
+        "keyframes": {
+          "type": "array",
+          "description": "Animación libre: cada propiedad se interpola entre los keyframes que la definen.",
+          "items": {
+            "type": "object",
+            "required": ["t"],
+            "additionalProperties": false,
+            "patternProperties": {"^_": {}},
+            "properties": {
+              "t": {"type": "number", "minimum": 0, "description": "Segundos relativos a t_in."},
+              "dx": {"type": "number", "description": "Px de desplazamiento horizontal respecto de la posición base."},
+              "dy": {"type": "number", "description": "Px de desplazamiento vertical respecto de la posición base."},
+              "escala": {"type": "number", "exclusiveMinimum": 0},
+              "opacidad": {"type": "number", "minimum": 0, "maximum": 1},
+              "rotacion": {"type": "number"},
+              "ease": {"$ref": "#/$defs/ease"}
+            }
+          }
+        },
+        "resaltar": {
+          "type": ["integer", "object"],
+          "minimum": -1,
+          "additionalProperties": false,
+          "properties": {"palabra": {"type": "integer", "minimum": -1}, "color": {"$ref": "#/$defs/color"}},
+          "description": "Resalta la palabra activa (índice desde 0; -1 = ninguna, misma geometría) con otro color (defecto: acento). Texto tipo reels/subtítulos."
+        }
+      },
+      "required": ["t_in"],
+      "description": "Debe llevar exactamente uno de: texto, imagen, resplandor o escena (lo verifica el motor)."
+    },
+    "voz": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "description": "Voz del micrófono (narración o comentarios) sincronizada con el video. Ver docs/voz.md.",
+      "properties": {
+        "activa": {"type": "boolean", "default": true},
+        "sincronizada": {
+          "type": "boolean",
+          "default": true,
+          "description": "true: cada toma lleva la voz de su fuente en el mismo tramo [inicio, inicio+dur*velocidad], exactamente alineada con la imagen."
+        },
+        "velocidad": {
+          "enum": ["silenciar", "atempo"],
+          "default": "silenciar",
+          "description": "Qué hacer con la voz de tomas a velocidad distinta de 1: silenciar, o atempo (misma altura, otro ritmo). Las rampas y congelados siempre se silencian."
+        },
+        "volumen": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1.0,
+          "description": "Ganancia de la voz (ya normalizada a -16 LUFS)."
+        },
+        "fuentes": {
+          "type": "object",
+          "description": "Cómo obtener la voz de cada video (clave = alias de 'fuentes'). Si falta, se decide solo: varias pistas -> la del micro; una pista -> separar con Demucs.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {"^_": {}},
+            "properties": {
+              "pista": {"type": ["integer", "null"], "minimum": 0, "description": "Pista de audio con la voz (0 = primera)."},
+              "separar": {
+                "type": ["boolean", "null"],
+                "description": "true: aislar la voz (Demucs htdemucs); false: la pista ya es solo voz."
+              },
+              "externo": {
+                "type": "string",
+                "description": "Alias o ruta de un audio grabado aparte (celular, micro). Se sincroniza por correlación."
+              },
+              "pista_externo": {"type": "integer", "minimum": 0, "default": 0},
+              "desfase": {
+                "type": "number",
+                "description": "Segundo del video donde empieza el externo. Si falta, se calcula por correlación cruzada."
+              },
+              "limpiar": {
+                "enum": ["afftdn", "noisereduce", false],
+                "default": "afftdn",
+                "description": "Reducción de ruido de la voz."
+              },
+              "normalizar": {"type": "boolean", "default": true},
+              "compuerta": {
+                "type": "boolean",
+                "description": "Atenúa -40 dB fuera de los tramos con voz (defecto: true si se separó con Demucs)."
+              },
+              "modelo": {"type": "string", "default": "htdemucs"},
+              "dispositivo": {"enum": ["auto", "cpu", "cuda"], "default": "auto"}
+            }
+          }
+        },
+        "fuentes_solo_declaradas": {
+          "type": "boolean",
+          "default": false,
+          "description": "true: solo las fuentes listadas en voz.fuentes aportan voz."
+        },
+        "original": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "description": "Audio original del video bajo la voz. ninguno = se quita (defecto); resto = juego/música SIN la voz; completo = tal cual.",
+          "properties": {
+            "modo": {"enum": ["ninguno", "resto", "completo"], "default": "ninguno"},
+            "volumen": {"type": "number", "minimum": 0, "default": 0.7},
+            "ducking": {"type": "boolean", "description": "También bajarlo mientras hay voz (defecto: solo en modo completo)."}
+          }
+        },
+        "continua": {
+          "type": "array",
+          "description": "Voz en off: la narración de la fuente en [desde, hasta] (s de la FUENTE) se coloca desde 'en' (s de salida) sobre las tomas que haya. Donde se cruza, reemplaza a la voz sincronizada.",
+          "items": {
+            "type": "object",
+            "required": ["fuente", "desde", "hasta", "en"],
+            "additionalProperties": false,
+            "patternProperties": {"^_": {}},
+            "properties": {
+              "fuente": {"type": "string"},
+              "desde": {"type": "number", "minimum": 0},
+              "hasta": {"type": "number", "minimum": 0},
+              "en": {"type": "number", "minimum": 0},
+              "volumen": {"type": "number", "minimum": 0, "default": 1.0},
+              "fundido": {"type": "number", "minimum": 0, "default": 0.05},
+              "etiqueta": {"type": "string"}
+            }
+          }
+        },
+        "ducking": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "description": "Baja la música y los SFX mientras hay voz.",
+          "properties": {
+            "modo": {
+              "enum": ["tramos", "sidechain", "ninguno"],
+              "default": "tramos",
+              "description": "tramos = por los tramos del VAD con rampas (predecible); sidechain = sidechaincompress."
+            },
+            "reduccion_db": {"type": "number", "minimum": 0, "default": 12},
+            "rampa": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 0.25,
+              "description": "Segundos de bajada/subida (modo tramos)."
+            },
+            "margen": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.1,
+              "description": "Segundos antes/después de cada frase (modo tramos)."
+            },
+            "umbral_db": {"type": "number", "default": -30},
+            "ataque_ms": {"type": "number", "minimum": 0, "default": 20},
+            "liberacion_ms": {"type": "number", "minimum": 0, "default": 350}
+          }
+        }
+      }
+    },
+    "mezcla": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "properties": {
+        "lufs": {"type": "number", "default": -14},
+        "true_peak": {"type": "number", "default": -1.5},
+        "lra": {"type": "number", "default": 11},
+        "ganancia_final_db": {"type": "number", "default": -1.3, "description": "Ajuste después de loudnorm."},
+        "fundido_salida": {"type": "number", "minimum": 0, "default": 2.5}
+      }
+    },
+    "efecto": {
+      "description": "Un efecto del catálogo (docs/efectos.md): un nombre, {\"efecto\": nombre, ...parámetros} o {\"preset\": nombre}. Los parámetros de cada efecto los valida el motor.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "aberracion",
+            "bloom",
+            "boomerang",
+            "bounce",
+            "caleidoscopio",
+            "calor",
+            "camara_mano",
+            "chispas",
+            "color_pop",
+            "confeti",
+            "crash_zoom",
+            "crt",
+            "datamosh",
+            "dolly_zoom",
+            "duotono",
+            "dutch",
+            "eco",
+            "espejo",
+            "estrellas",
+            "flash",
+            "frame_skip",
+            "glitch",
+            "grano",
+            "halation",
+            "humo",
+            "impact_frame",
+            "invertir",
+            "ken_burns",
+            "lens_flare",
+            "light_leak",
+            "lluvia",
+            "lut",
+            "marco_manga",
+            "motion_blur",
+            "onda_expansiva",
+            "pantalla_dividida",
+            "parallax",
+            "pip",
+            "pixelar",
+            "polvo",
+            "posterizar",
+            "rack_focus",
+            "rafagas_luz",
+            "reencuadre",
+            "reversa",
+            "rgb_split",
+            "ripple",
+            "roll",
+            "seguir",
+            "shake_impacto",
+            "slowmo_suave",
+            "snap_zoom",
+            "speed_lines",
+            "strobe",
+            "stutter",
+            "tilt_shift",
+            "vhs",
+            "whip_pan",
+            "zoom_punto",
+            "zoom_radial",
+            "aberracion_cromatica",
+            "arcade",
+            "cuadro_impacto",
+            "destello",
+            "duotone",
+            "dutch_tilt",
+            "echo",
+            "en_dos",
+            "estela",
+            "estrobo",
+            "film_grain",
+            "flare",
+            "fuga_luz",
+            "glow",
+            "god_rays",
+            "gradacion",
+            "handheld",
+            "heat_haze",
+            "impacto_manga",
+            "kaleido",
+            "latigazo",
+            "lineas_velocidad",
+            "orbita",
+            "picture_in_picture",
+            "pixelado",
+            "pulso",
+            "radial_blur",
+            "reencuadre_9x16",
+            "repetir",
+            "reverse",
+            "rotacion",
+            "seguimiento",
+            "shake_dir",
+            "shockwave",
+            "slowmo",
+            "split_rgb",
+            "split_screen",
+            "vertigo",
+            "zoom_beat",
+            "zoom_blur",
+            "zoom_golpe",
+            "impacto",
+            "climax_gamer",
+            "intro_cinematica",
+            "cierre_epico",
+            "retro_arcade",
+            "golpe_manga",
+            "recuerdo_vhs",
+            "velocidad"
+          ]
+        },
+        {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*\\.[a-z0-9_.-]+(@[0-9]+\\.[0-9]+\\.[0-9]+)?$"},
+        {
+          "type": "object",
+          "required": ["efecto"],
+          "not": {"required": ["preset"]},
+          "properties": {
+            "efecto": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "aberracion",
+                    "bloom",
+                    "boomerang",
+                    "bounce",
+                    "caleidoscopio",
+                    "calor",
+                    "camara_mano",
+                    "chispas",
+                    "color_pop",
+                    "confeti",
+                    "crash_zoom",
+                    "crt",
+                    "datamosh",
+                    "dolly_zoom",
+                    "duotono",
+                    "dutch",
+                    "eco",
+                    "espejo",
+                    "estrellas",
+                    "flash",
+                    "frame_skip",
+                    "glitch",
+                    "grano",
+                    "halation",
+                    "humo",
+                    "impact_frame",
+                    "invertir",
+                    "ken_burns",
+                    "lens_flare",
+                    "light_leak",
+                    "lluvia",
+                    "lut",
+                    "marco_manga",
+                    "motion_blur",
+                    "onda_expansiva",
+                    "pantalla_dividida",
+                    "parallax",
+                    "pip",
+                    "pixelar",
+                    "polvo",
+                    "posterizar",
+                    "rack_focus",
+                    "rafagas_luz",
+                    "reencuadre",
+                    "reversa",
+                    "rgb_split",
+                    "ripple",
+                    "roll",
+                    "seguir",
+                    "shake_impacto",
+                    "slowmo_suave",
+                    "snap_zoom",
+                    "speed_lines",
+                    "strobe",
+                    "stutter",
+                    "tilt_shift",
+                    "vhs",
+                    "whip_pan",
+                    "zoom_punto",
+                    "zoom_radial",
+                    "aberracion_cromatica",
+                    "arcade",
+                    "cuadro_impacto",
+                    "destello",
+                    "duotone",
+                    "dutch_tilt",
+                    "echo",
+                    "en_dos",
+                    "estela",
+                    "estrobo",
+                    "film_grain",
+                    "flare",
+                    "fuga_luz",
+                    "glow",
+                    "god_rays",
+                    "gradacion",
+                    "handheld",
+                    "heat_haze",
+                    "impacto_manga",
+                    "kaleido",
+                    "latigazo",
+                    "lineas_velocidad",
+                    "orbita",
+                    "picture_in_picture",
+                    "pixelado",
+                    "pulso",
+                    "radial_blur",
+                    "reencuadre_9x16",
+                    "repetir",
+                    "reverse",
+                    "rotacion",
+                    "seguimiento",
+                    "shake_dir",
+                    "shockwave",
+                    "slowmo",
+                    "split_rgb",
+                    "split_screen",
+                    "vertigo",
+                    "zoom_beat",
+                    "zoom_blur",
+                    "zoom_golpe"
+                  ]
+                },
+                {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]*\\.[a-z0-9_.-]+(@[0-9]+\\.[0-9]+\\.[0-9]+)?$"}
+              ]
+            },
+            "desde": {"type": "number", "description": "Inicio (s). Local a la toma; de SALIDA si el efecto va en la raíz."},
+            "hasta": {"type": "number", "description": "Fin (s), misma referencia que 'desde'."},
+            "t": {"type": "number", "description": "Instante del golpe (efectos ⏱). Por defecto, el corte."},
+            "al_beat": {"type": "boolean", "description": "Repetir en cada beat (efectos ⏱)."},
+            "cada": {"type": "number", "exclusiveMinimum": 0, "description": "Con al_beat: cada cuántos beats."}
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": ["preset"],
+          "additionalProperties": false,
+          "patternProperties": {"^_": {}},
+          "properties": {
+            "preset": {
+              "enum": [
+                "impacto",
+                "climax_gamer",
+                "intro_cinematica",
+                "cierre_epico",
+                "retro_arcade",
+                "golpe_manga",
+                "recuerdo_vhs",
+                "velocidad"
+              ]
+            },
+            "desde": {"type": "number", "description": "Inicio (s). Local a la toma; de SALIDA si el efecto va en la raíz."},
+            "hasta": {"type": "number", "description": "Fin (s), misma referencia que 'desde'."},
+            "t": {"type": "number", "description": "Instante del golpe (efectos ⏱). Por defecto, el corte."},
+            "al_beat": {"type": "boolean", "description": "Repetir en cada beat (efectos ⏱)."},
+            "cada": {"type": "number", "exclusiveMinimum": 0, "description": "Con al_beat: cada cuántos beats."},
+            "intensidad": {"type": "number", "minimum": 0, "description": "Escala la fuerza de todos los componentes."}
+          }
+        }
+      ]
+    },
+    "listaEfectos": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/efecto"},
+      "description": "Efectos de cámara, tiempo, estilo, color, distorsión y partículas (docs/efectos.md)."
+    },
+    "ease": {
+      "enum": ["lineal", "entrada", "salida", "suave", "mantener"],
+      "default": "suave",
+      "description": "Curva del tramo que va de este keyframe al siguiente: lineal p; entrada p²; salida 1-(1-p)²; suave p²(3-2p); mantener = conserva el valor hasta el siguiente keyframe."
+    },
+    "clip": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "description": "Clip de una pista libre: video, imagen, audio, capa de ajuste o secuencia anidada.",
+      "properties": {
+        "id": {"type": "string"},
+        "tipo": {"enum": ["video", "imagen", "audio", "ajuste", "secuencia"], "default": "video"},
+        "pista": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Video: capa (1 = V2, 2 = V3…, igual que overlays.pista). Audio: A1, A2…"
+        },
+        "fuente": {"type": "string", "minLength": 1},
+        "secuencia": {"type": "string", "minLength": 1},
+        "inicio": {"type": "number", "minimum": 0, "description": "Segundo de la fuente donde empieza (entrada)."},
+        "en": {"type": "number", "minimum": 0, "description": "Segundo de SALIDA donde se coloca."},
+        "dur": {"type": "number", "exclusiveMinimum": 0},
+        "velocidad": {"type": "number", "exclusiveMinimum": 0},
+        "etiqueta": {"type": "string"},
+        "color": {"type": "string"},
+        "enlace": {"type": "string", "description": "Grupo de clips enlazados (video + audio)."},
+        "deshabilitado": {"type": "boolean"},
+        "opacidad": {"type": "number", "minimum": 0, "maximum": 1},
+        "opacidad_kf": {"type": "array", "items": {"$ref": "#/$defs/kfValor"}},
+        "fusion": {
+          "enum": [
+            "normal",
+            "multiplicar",
+            "pantalla",
+            "superponer",
+            "agregar",
+            "aclarar",
+            "oscurecer",
+            "diferencia",
+            "luz_suave",
+            "luz_fuerte",
+            "exclusion",
+            "sobreexponer",
+            "subexponer"
+          ]
+        },
+        "escala": {"type": "number", "exclusiveMinimum": 0, "description": "1 = ajustado al cuadro."},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "rotacion": {"type": "number"},
+        "mascaras": {"type": "array", "items": {"$ref": "#/$defs/mascara"}},
+        "mate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["clip"],
+          "properties": {"clip": {"type": "string"}, "tipo": {"enum": ["alfa", "luma"]}, "invertir": {"type": "boolean"}}
+        },
+        "ajuste": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contraste": {"type": "number"},
+            "saturacion": {"type": "number"},
+            "brillo": {"type": "number"},
+            "tono": {"type": "number"},
+            "desenfoque": {"type": "number", "minimum": 0},
+            "nitidez": {"type": "number"},
+            "byn": {"type": "boolean"},
+            "invertir": {"type": "boolean"},
+            "vineta": {"type": "boolean"}
+          }
+        },
+        "volumen": {"type": "number", "minimum": 0, "maximum": 4},
+        "volumen_kf": {"type": "array", "items": {"$ref": "#/$defs/kfValor"}},
+        "fade_in": {"type": "number", "minimum": 0},
+        "fade_out": {"type": "number", "minimum": 0},
+        "rol": {"type": "string"},
+        "estabilizado": {"type": "object", "description": "Informativo: de qué fuente y tramo sale la versión estabilizada."}
+      }
+    },
+    "kfValor": {
+      "type": "object",
+      "required": ["t", "v"],
+      "additionalProperties": false,
+      "properties": {"t": {"type": "number", "minimum": 0}, "v": {"type": "number"}, "ease": {"$ref": "#/$defs/ease"}}
+    },
+    "mascara": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "description": "Máscara del clip en coordenadas relativas (0-1) de su cuadro.",
+      "properties": {
+        "tipo": {"enum": ["rect", "elipse", "pluma"]},
+        "x": {"type": "number"},
+        "y": {"type": "number"},
+        "w": {"type": "number"},
+        "h": {"type": "number"},
+        "puntos": {"type": "array", "items": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}},
+        "suave": {"type": "boolean"},
+        "feather": {"type": "number", "minimum": 0},
+        "expansion": {"type": "number"},
+        "opacidad": {"type": "number", "minimum": 0, "maximum": 1},
+        "invertir": {"type": "boolean"},
+        "modo": {"enum": ["sumar", "restar", "intersectar"]},
+        "keyframes": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "marcador": {
+      "type": "object",
+      "required": ["t"],
+      "additionalProperties": false,
+      "patternProperties": {"^_": {}},
+      "properties": {
+        "t": {"type": "number", "minimum": 0},
+        "dur": {"type": "number", "minimum": 0},
+        "nombre": {"type": "string"},
+        "color": {"type": "string"},
+        "nota": {"type": "string"}
+      }
+    }
+  }
+}

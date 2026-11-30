@@ -1,0 +1,202 @@
+{
+  "formato": "defx/2",
+  "id": "de.texto_pop",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Texto pop",
+  "categoria": "Títulos",
+  "descripcion": "Texto corto que aparece con pop (rebote, gelatina que se asienta, giro leve) y se va hacia adentro. Contorno grueso y sombra dura, o estilo pastilla (píldora con borde y sombra desplazada). Para etiquetas, datos cortos y llamados (YA LLEGÓ, NUEVO).",
+  "origen": "pastilla() y textos de unos teasers del juego. Nunito-Black.ttf: Nunito (SIL Open Font License 1.1, ver OFL-Nunito.txt).",
+  "plano": "texto",
+  "duracion_sugerida": 1.6,
+  "zonas": {
+    "respeta_caras": true,
+    "respeta_texto": true
+  },
+  "parametros": [
+    {
+      "id": "texto",
+      "nombre": "Texto",
+      "tipo": "texto",
+      "defecto": "¡LISTO!"
+    },
+    {
+      "id": "estilo",
+      "nombre": "Estilo",
+      "tipo": "enum",
+      "opciones": [
+        "texto",
+        "pastilla"
+      ],
+      "defecto": "texto",
+      "animable": false
+    },
+    {
+      "id": "tamano",
+      "nombre": "Tamaño (px@1080)",
+      "tipo": "num",
+      "min": 30,
+      "max": 260,
+      "defecto": 120,
+      "animable": false
+    },
+    {
+      "id": "x",
+      "nombre": "Centro horizontal",
+      "tipo": "num",
+      "min": 0.05,
+      "max": 0.95,
+      "defecto": 0.47,
+      "animable": false
+    },
+    {
+      "id": "altura",
+      "nombre": "Altura del centro",
+      "tipo": "num",
+      "min": 0.03,
+      "max": 0.97,
+      "defecto": 0.62,
+      "animable": false
+    },
+    {
+      "id": "giro",
+      "nombre": "Giro (°)",
+      "tipo": "num",
+      "min": -25,
+      "max": 25,
+      "defecto": -4,
+      "animable": false
+    },
+    {
+      "id": "retraso",
+      "nombre": "Retraso de entrada (s)",
+      "tipo": "num",
+      "min": 0,
+      "max": 5,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "color_relleno",
+      "nombre": "Relleno (estilo texto)",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "color_relleno2",
+      "nombre": "Relleno abajo (degradado)",
+      "tipo": "color",
+      "defecto": "#DCE6FF",
+      "animable": false
+    },
+    {
+      "id": "color_contorno",
+      "nombre": "Contorno / borde",
+      "tipo": "color",
+      "defecto": "#0B1A54",
+      "animable": false
+    },
+    {
+      "id": "grosor",
+      "nombre": "Grosor del contorno",
+      "tipo": "num",
+      "min": 0.04,
+      "max": 0.2,
+      "defecto": 0.12,
+      "animable": false
+    },
+    {
+      "id": "color_fondo",
+      "nombre": "Fondo de la pastilla",
+      "tipo": "color",
+      "defecto": "#FFD23A",
+      "animable": false
+    },
+    {
+      "id": "color_texto_pastilla",
+      "nombre": "Texto de la pastilla",
+      "tipo": "color",
+      "defecto": "#0B1A54",
+      "animable": false
+    },
+    {
+      "id": "salida",
+      "nombre": "Salida",
+      "tipo": "enum",
+      "opciones": [
+        "pop",
+        "corte"
+      ],
+      "defecto": "pop",
+      "animable": false
+    },
+    {
+      "id": "mayusculas",
+      "nombre": "Todo en mayúsculas",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "tipografia",
+      "nombre": "Tipografía",
+      "tipo": "enum",
+      "opciones": [
+        "redonda",
+        "pesada"
+      ],
+      "defecto": "redonda",
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "de.sfx_pop@1.0.0",
+      "gan_db": -8
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {
+        "texto": "YA LLEGÓ",
+        "estilo": "pastilla",
+        "tamano": 76,
+        "altura": 0.6
+      },
+      "desc": "Fecha o llamado a la acción en píldora amarilla bajo el logo."
+    },
+    {
+      "params": {
+        "texto": "+50 PUNTOS",
+        "color_relleno": "#B6F58A",
+        "color_relleno2": "#25A447",
+        "giro": 6
+      },
+      "desc": "Dato que salta en verde."
+    },
+    {
+      "params": {
+        "texto": "¡ANDA SUELTO!",
+        "estilo": "pastilla",
+        "color_fondo": "#E1211C",
+        "color_texto_pastilla": "#FFFFFF"
+      },
+      "desc": "Alerta en píldora roja."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 9.1,
+    "ms_cuadro_p95": 55.6
+  },
+  "critica": {
+    "puntaje": 7.89,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

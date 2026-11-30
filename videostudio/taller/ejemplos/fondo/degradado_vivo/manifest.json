@@ -1,0 +1,11 @@
+{
+  "formato": "defx/2", "id": "usr.degradado_vivo", "version": "1.0.0", "nombre": "Degradado vivo",
+  "categoria": "Fondo", "tipo": "fondo", "motor": "glsl",
+  "descripcion": "Degradado radial de marca que deriva lento y se ilumina en cada golpe.",
+  "plano": "fondo", "zonas": {"respeta_caras": false, "respeta_texto": false},
+  "parametros": [
+    {"id": "color_a", "nombre": "Centro", "tipo": "color", "defecto": "#286EFA"},
+    {"id": "color_b", "nombre": "Orillas", "tipo": "color", "defecto": "#123CAF"}
+  ],
+  "ejemplos": [{"params": {}, "desc": "fondo azul de marca"}]
+}

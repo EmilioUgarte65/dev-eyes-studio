@@ -1,0 +1,1 @@
+eq=saturation='1+{saturacion}*{golpe}':brightness='{brillo}*{golpe}':eval=frame,vignette=angle='PI/7*{vineta}'

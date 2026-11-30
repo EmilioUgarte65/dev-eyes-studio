@@ -1,0 +1,36 @@
+{
+  "formato": "defx/1",
+  "id": "gl.gota",
+  "version": "1.0.0",
+  "nombre": "Gota de agua",
+  "categoria": "Deformación",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Una gota cae y abre ondas hacia la siguiente toma.",
+  "autor": "Paweł Płóciennik",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'WaterDrop' (https://gl-transitions.com/editor/WaterDrop), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "amplitude",
+      "nombre": "amplitude",
+      "tipo": "num",
+      "defecto": 30.0,
+      "min": 0.0,
+      "max": 120.0,
+      "animable": true
+    },
+    {
+      "id": "speed",
+      "nombre": "speed",
+      "tipo": "num",
+      "defecto": 30.0,
+      "min": 0.0,
+      "max": 120.0,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "6ab4409d7b7cdedc"
+}

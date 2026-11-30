@@ -1,0 +1,90 @@
+# Reglas de calidad de los videos
+
+Las lee el crítico (`critico/visual.py`). Una por línea; [G] = vale para cualquier video.
+
+- **R1 [G]** Teaser o pieza de campaña: máximo 15 s.
+- **R2 [G]** La duración depende del tipo de pieza:.
+- **R3 [G]** Sin tiempos muertos. Las pausas largas rompen el timing.
+- **R4 [G]** Mucha energía, que no aburra.
+- **R5 [G]** El final no se corta de golpe: hay que dejar que respire (unos 2 s más).
+- **R6 [G]** Movimiento constante.
+- **R7 [G]** Siempre hay gancho, y tiene que ser el mejor posible.
+- **R8 [G]** El gancho es urgente y enérgico. Al corregir un detalle no se aplana todo.
+- **R9 [G]** Los efectos del gancho no deben verse falsos.
+- **R10 [G]** Hay que buscar un gancho que sirva para toda la serie, no uno distinto por pieza.
+- **R12 [G]** Los teasers de expectativa insinúan pero no dicen qué es.
+- **R13 [G]** El misterio tiene que cuadrar con el calendario: no se esconde lo que ya se mostró.
+- **R14 [G]** La campaña se planea hacia atrás desde la fecha de lanzamiento.
+- **R15 [G]** El video tiene que motivar a entrar al producto y mostrar cómo cambia el trabajo diario.
+- **R16 [G]** El remate épico va al final.
+- **R17 [G]** Mostrar progresión o evolución sube la emoción.
+- **R18 [G]** Se usan los elementos reales del producto, no genéricos.
+- **R19 [G]** Primero se proponen varias ideas cortas con bocetos y el usuario elige.
+- **R20 [G]** Lo que no le encanta al usuario se repiensa, no se fuerza.
+- **R21 [G]** Los personajes hacen algo físico y con chiste.
+- **R22 [G]** El cuadro va lleno, sin fondo vacío.
+- **R23 [G]** Las referencias de género o de cine sirven, pero hay que hacerlas propias (S: sin assets de Nintendo).
+- **R27 [G]** Incluso lo formal lleva emoción.
+- **R28 [G]** Todo va en español, también las respuestas al usuario.
+- **R29 [G]** La letra tiene que verse bien; la del cierre se veía fea.
+- **R30 [G]** El texto no tapa lo importante: va más abajo.
+- **R31 [G]** Le gustó una frase clave grande, en amarillo y al centro.
+- **R32 [G]** El texto se adapta a cada formato.
+- **R33 [G]** El texto en pantalla no aparece antes de que la voz lo diga.
+- **R36 [G]** Hay que llevar registro de qué música y qué tipografía se usaron.
+- **R37 [G]** El cierre es el logo del producto.
+- **R40 [G]** El logo va con fondo transparente para que combine.
+- **R42 [G]** La voz es natural, fluida y con acentuación; nada robótico.
+- **R43 [G]** Se le dan muestras para que elija. Si ninguna le gusta, se buscan mejores.
+- **R45 [G]** La voz se usa con emociones por frase, igual que en Dexter mejorado.
+- **R46 [G]** Para la voz se usa el servicio que el usuario ya paga.
+- **R49 [G]** Hay que revisar sobre todo la última frase, el remate.
+- **R50 [G]** Si cambia un dato, se vuelve a grabar también la voz, no solo el texto.
+- **R51 [G]** Las voces deben sonar naturales también en las piezas cortas.
+- **R52 [G]** La música va en todo el video, sin huecos.
+- **R53 [G]** Sin cortes ni saltos raros de música o audio.
+- **R54 [G]** Se puede usar música de otros proyectos del usuario, o pedirle un estilo o un prompt para que él la genere.
+- **R55 [G]** La música épica se usa en las presentaciones de personajes.
+- **R57 [G]** Cada acción lleva su sonido: caídas, entradas, cambios.
+- **R58 [G]** Nada de campanitas al final.
+- **R59 [G]** Nada de latido, y el final suena limpio.
+- **R60 [G]** Funcionan las referencias sonoras de cine que todos reconocen.
+- **R61 [G]** En las piezas "producidas", el sonido es parte central.
+- **R63 [G]** Lo más vistoso y bonito posible. Si los borradores se ven pobres, se rehacen.
+- **R64 [G]** Nunca bajar la calidad.
+- **R65 [G]** Producción alta: cámara, luz y efectos.
+- **R66 [G]** Las tomas tienen que ser de cine; en el tráiler, eso era lo más flojo.
+- **R67 [G]** Fluido y real.
+- **R68 [G]** Los objetos tienen grosor y no se atraviesan.
+- **R69 [G]** Muchas animaciones, que se sienta vivo.
+- **R70 [G]** Lo importante se tiene que leer desde el ángulo de cámara.
+- **R71 [G]** Fiel al producto real. Si el video muestra un defecto, se arregla en la app.
+- **R72 [G]** Le encanta el estilo 2D que se ve como 3D.
+- **R73 [G]** Recortes y bordes limpios al animar: pelo, esquinas, ropa.
+- **R74 [G]** En stickers y recortes, fuera de la figura no hay nada: fondo transparente real.
+- **R75 [G]** Si un retoque masivo empeora las cosas, se regresa a lo anterior y se arregla una por una.
+- **R76 [G]** Si una animación se corta, se estira, no se recorta.
+- **R77 [G]** Primero se reusan los recursos que ya existen antes de inventar nuevos.
+- **R78 [G]** Se usan los recursos que entrega el usuario.
+- **R79 [G]** No se usa un personaje que representa otra cosa como relleno.
+- **R80 [G]** Los personajes nuevos siguen la misma temática que los existentes, no emojis.
+- **R92 [G]** El archivo tiene que abrir en cualquier reproductor.
+- **R93 [G]** Además del video se entrega la exportación editable para Premiere.
+- **R94 [G]** Se guarda cada versión y nunca se sobrescribe la buena.
+- **R95 [G]** Siempre se dice dónde está el archivo para revisarlo.
+- **R96 [G]** El material en bruto queda ordenado y fácil de encontrar.
+- **R97 [G]** Para stickers, se piensa en el teléfono del usuario (iOS) y se evitan apps de pago.
+- **R98 [G]** Exportar rápido.
+- **R99 [G]** Un agente por video, sobre todo si los públicos son distintos.
+- **R100 [G]** La PC renderiza un video a la vez.
+- **R101 [G]** Las piezas grandes se reparten por capas entre varios agentes, con un orquestador.
+- **R102 [G]** Si algo salió horrendo, se empieza de cero con agentes nuevos que lleven todo lo aprendido.
+- **R103 [G]** Con prisa, se entrega ya una versión que sirva y se sigue puliendo la buena.
+- **R104 [G]** Se corrige solo lo que se pidió.
+- **R105 [G]** Lo que pide a mitad de un trabajo se anota como pendiente y se hace en orden.
+- **R106 [G]** Se le informa el avance sin que tenga que preguntar. Él pregunta seguido: «¿Que le falta al video nuevo?» (23-oct 12:46), «¿que estas haciendo?» (03-nov 17:05), «¿falta mucho del video?» (06-nov 11:56) y «¿por que tarda tanto el de la ropa si era el mas sencillo?» (03-nov 17:36).
+- **R107 [G]** Se cancela o se pausa en cuanto lo pide.
+- **R108 [G]** Cuando dice que algo está mal, se le confirma que se está rehaciendo.
+- **R109 [G]** El usuario revisa los borradores y señala el segundo exacto, así que hay que medir audio y continuidad justo ahí.
+- **R110 [G]** Antes de entregar se revisan los cuadros buscando objetos encimados, siluetas y fantasmas.
+- **R111 [G]** Hay que estar seguro de verdad antes de decir que quedó.

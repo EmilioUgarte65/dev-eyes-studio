@@ -1,0 +1,38 @@
+{
+  "formato": "deveyes-plantilla/1",
+  "nombre": "Testimonio",
+  "descripcion": "Horizontal 16:9: apertura con imagen de apoyo, la persona contando su experiencia (con su voz) y cierre con el llamado a la acción.",
+  "icono": "message-square-quote",
+  "formato_video": {"ancho": 1920, "alto": 1080},
+  "duracion": 26,
+  "huecos": [
+    {"id": "APOYO", "tipo": "medio", "rol": "video", "titulo": "Toma de apoyo para abrir", "nota": "Producto, lugar o equipo; sin diálogo.", "dur": 3.0},
+    {"id": "PERSONA", "tipo": "video", "rol": "video", "titulo": "La persona hablando (testimonio)", "nota": "Video con su voz; se usan hasta 18 s desde el inicio (recórtalo después en el editor).", "dur": 18.0},
+    {"id": "CIERRE", "tipo": "medio", "rol": "imagen", "titulo": "Imagen de cierre", "nota": "Producto o logo grande para el final.", "dur": 4.5},
+    {"id": "MUSICA", "tipo": "audio", "rol": "musica", "titulo": "Música de fondo", "nota": "Suave; va bajita debajo de la voz.", "opcional": true}
+  ],
+  "textos": {"titulo": "LO QUE DICEN NUESTROS CLIENTES", "nombre": "Nombre Apellido", "cargo": "Cliente desde 2024", "frase": "«Nos cambió la forma de trabajar»", "cta": "Conócenos"},
+  "etiquetas_textos": {"titulo": "Título de apertura", "nombre": "Nombre de la persona", "cargo": "Cargo o relación", "frase": "Frase destacada", "cta": "Llamado a la acción"},
+  "cuestionario": {"tipo_video": "entrevista", "formato": "16:9", "duracion_s": 26, "estilo_texto": "oracion_limpio", "energia_musica": "corporativa", "letterbox": false},
+  "plan": {
+    "formato": "deveyes/plan@1",
+    "titulo": "Testimonio",
+    "proyecto": {"ancho": 1920, "alto": 1080, "fps": 30, "fundido_entrada": 0.3, "fundido_salida": 1.0,
+                 "look": {"contraste": 1.04, "saturacion": 1.06}},
+    "fuentes": {"APOYO": "{{hueco:APOYO}}", "PERSONA": "{{hueco:PERSONA}}", "CIERRE": "{{hueco:CIERRE}}", "musica": "{{hueco:MUSICA}}"},
+    "musica": {"fuente": "musica", "volumen": 0.25},
+    "voz": {"activa": true, "sincronizada": true},
+    "timeline": [
+      {"id": "g1", "etiqueta": "apertura", "transicion": null, "tomas": [{"fuente": "APOYO", "inicio": 0, "dur": 3.0, "zoom": [1.0, 1.08], "voz": false}]},
+      {"id": "g2", "etiqueta": "testimonio", "transicion": {"tipo": "fade", "dur": 0.4}, "tomas": [{"fuente": "PERSONA", "inicio": 0, "dur": 18.0}]},
+      {"id": "g3", "etiqueta": "cierre", "transicion": {"tipo": "fade", "dur": 0.5}, "tomas": [{"fuente": "CIERRE", "inicio": 0, "dur": 4.5, "zoom": [1.0, 1.1]}]}
+    ]
+  },
+  "overlays": [
+    {"grupo": "g1", "texto": "{{titulo}}", "estilo": "titulo", "pos": "centro", "anim": "fade", "t_in": 0.3, "t_out": "fin"},
+    {"grupo": "g2", "texto": "{{nombre}}", "estilo": "barra", "pos": "tercio_inferior", "anim": "slide", "t_in": 0.6, "t_out": 5.5},
+    {"grupo": "g2", "texto": "{{cargo}}", "estilo": "subtitulo", "pos": "barra_inferior", "anim": "fade", "t_in": 0.9, "t_out": 5.5},
+    {"grupo": "g2", "texto": "{{frase}}", "estilo": "frase", "pos": "tercio_superior", "anim": "fade", "t_in": 8.0, "t_out": 12.5},
+    {"grupo": "g3", "texto": "{{cta}}", "estilo": "cierre", "pos": "tercio_inferior", "anim": "punch", "t_in": 0.6, "t_out": "fin"}
+  ]
+}

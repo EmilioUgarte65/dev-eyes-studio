@@ -1,0 +1,13 @@
+{
+  "formato": "defx/2", "id": "usr.titulo_simple", "version": "1.0.0", "nombre": "Título simple",
+  "categoria": "Texto", "tipo": "grafico", "motor": "html",
+  "descripcion": "Título que entra grande con rebase y se asienta, con contorno grueso y sombra dura.",
+  "plano": "texto", "zonas": {"respeta_caras": true, "respeta_texto": true}, "duracion_sugerida": 2.0,
+  "eventos_sonido": [{"en": "evento", "sonido": "musica_original:golpe", "gan_db": -6}],
+  "parametros": [
+    {"id": "texto", "nombre": "Texto", "tipo": "texto", "defecto": "¡LISTO!"},
+    {"id": "color", "nombre": "Color", "tipo": "color", "defecto": "#FFD23F"},
+    {"id": "contorno", "nombre": "Contorno", "tipo": "color", "defecto": "#0B1A3A"}
+  ],
+  "ejemplos": [{"params": {"texto": "¡LISTO!"}, "desc": "remate de una frase"}]
+}

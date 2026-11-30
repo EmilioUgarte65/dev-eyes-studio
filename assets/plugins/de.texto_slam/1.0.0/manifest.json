@@ -1,0 +1,227 @@
+{
+  "formato": "defx/2",
+  "id": "de.texto_slam",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Texto slam",
+  "categoria": "Títulos",
+  "descripcion": "Título que llega grande y golpea, renglón por renglón (separa con |): contorno grueso doble, sombra dura, degradado amarillo-naranja en el renglón clave, inclinación de acción, sacudida al aterrizar, anillo de impacto y chispas. Para ganchos, preguntas y remates.",
+  "origen": "Textos de golpe de unos teasers del juego (texto() de la persecución v3) y el título del gancho de la entrevista v2. Nunito-Black.ttf: Nunito (SIL Open Font License 1.1, ver OFL-Nunito.txt).",
+  "plano": "texto",
+  "duracion_sugerida": 2.2,
+  "zonas": {
+    "respeta_caras": true,
+    "respeta_texto": true
+  },
+  "parametros": [
+    {
+      "id": "texto",
+      "nombre": "Texto (| = otro renglón)",
+      "tipo": "texto",
+      "defecto": "¡NO TE LO|PIERDAS!"
+    },
+    {
+      "id": "linea_clave",
+      "nombre": "Renglón clave (−1 = el último)",
+      "tipo": "int",
+      "min": -4,
+      "max": 3,
+      "defecto": -1,
+      "animable": false
+    },
+    {
+      "id": "tamano",
+      "nombre": "Tamaño del renglón clave (px@1080)",
+      "tipo": "num",
+      "min": 60,
+      "max": 320,
+      "defecto": 170,
+      "animable": false
+    },
+    {
+      "id": "altura",
+      "nombre": "Altura del centro (0 arriba, 1 abajo)",
+      "tipo": "num",
+      "min": 0.05,
+      "max": 0.95,
+      "defecto": 0.59,
+      "animable": false
+    },
+    {
+      "id": "x",
+      "nombre": "Centro horizontal",
+      "tipo": "num",
+      "min": 0.1,
+      "max": 0.9,
+      "defecto": 0.47,
+      "animable": false
+    },
+    {
+      "id": "giro",
+      "nombre": "Giro (°)",
+      "tipo": "num",
+      "min": -20,
+      "max": 20,
+      "defecto": -6,
+      "animable": false
+    },
+    {
+      "id": "inclinacion",
+      "nombre": "Inclinación de acción",
+      "tipo": "num",
+      "min": -0.4,
+      "max": 0.4,
+      "defecto": 0.15,
+      "animable": false
+    },
+    {
+      "id": "intervalo",
+      "nombre": "Tiempo entre renglones (s)",
+      "tipo": "num",
+      "min": 0.03,
+      "max": 0.5,
+      "defecto": 0.14,
+      "animable": false
+    },
+    {
+      "id": "color_a",
+      "nombre": "Clave: color de arriba",
+      "tipo": "color",
+      "defecto": "#FFF36A",
+      "animable": false
+    },
+    {
+      "id": "color_b",
+      "nombre": "Clave: color de abajo",
+      "tipo": "color",
+      "defecto": "#FF8A1A",
+      "animable": false
+    },
+    {
+      "id": "color_texto",
+      "nombre": "Color de los otros renglones",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "color_contorno",
+      "nombre": "Contorno",
+      "tipo": "color",
+      "defecto": "#0B1A54",
+      "animable": false
+    },
+    {
+      "id": "color_contorno2",
+      "nombre": "Segundo contorno (clave)",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "contorno_doble",
+      "nombre": "Segundo contorno en el renglón clave",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "impacto",
+      "nombre": "Anillo y chispas al aterrizar",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "sacudida",
+      "nombre": "Sacudida al aterrizar",
+      "tipo": "num",
+      "min": 0,
+      "max": 2,
+      "defecto": 1,
+      "animable": false
+    },
+    {
+      "id": "salida",
+      "nombre": "Salida",
+      "tipo": "enum",
+      "opciones": [
+        "encoger",
+        "barrido",
+        "corte"
+      ],
+      "defecto": "encoger",
+      "animable": false
+    },
+    {
+      "id": "mayusculas",
+      "nombre": "Todo en mayúsculas",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "tipografia",
+      "nombre": "Tipografía",
+      "tipo": "enum",
+      "opciones": [
+        "redonda",
+        "pesada"
+      ],
+      "defecto": "redonda",
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "de.sfx_whoosh@1.0.0",
+      "gan_db": -8
+    },
+    {
+      "en": "golpe",
+      "sonido": "de.sfx_golpe@1.0.0",
+      "gan_db": -3
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {
+        "texto": "¿YA VISTE|LO NUEVO|DE HOY?",
+        "linea_clave": 1
+      },
+      "desc": "Gancho en 3 renglones con la palabra clave en oro (la entrevista)."
+    },
+    {
+      "params": {
+        "texto": "¡ES TUYO!",
+        "giro": -8,
+        "tamano": 230
+      },
+      "desc": "Remate de un solo golpe, grande."
+    },
+    {
+      "params": {
+        "texto": "OFERTA|50%",
+        "color_a": "#FFFFFF",
+        "color_b": "#FFD0D4",
+        "color_contorno": "#7A0010",
+        "salida": "barrido"
+      },
+      "desc": "Promoción en rojo que se va con barrido."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 17.7,
+    "ms_cuadro_p95": 126.7
+  },
+  "critica": {
+    "puntaje": 7.93,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

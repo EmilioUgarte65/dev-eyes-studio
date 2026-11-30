@@ -1,0 +1,21 @@
+# Dev-eyes Studio - análisis local (videostudio/analysis) y cerebro (videostudio/brain)
+# Instalar:  python -m pip install -r requirements-analisis.txt
+# Externos (no pip): ffmpeg/ffprobe en el PATH (probado con 8.1) y Claude Code CLI con sesión iniciada.
+
+numpy>=1.26
+Pillow>=10.0            # mosaicos JPG
+jsonschema>=4.20        # validación del plan (draft 2020-12)
+jsonpatch>=1.33         # ajustes RFC 6902 (hay respaldo interno si falta)
+
+# Opcionales: si no están, se usan respaldos con numpy (mismo resultado en las pruebas)
+librosa>=0.10           # envolvente de onsets de la música (probado con 1.0.0)
+scenedetect>=0.6        # cortes de escena con ContentDetector (probado con 0.7.1)
+opencv-python>=4.8      # requerido por scenedetect
+
+# Análisis por TIPO DE VIDEO (analysis/perfiles; ver docs/analisis-y-cerebro.md §6). Sin ellos el perfil sigue
+# con lo que haya. Con GPU instalar primero torch/torchvision de CUDA para que pip no los cambie por los de CPU:
+#   python -m pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cu130
+open_clip_torch>=3.3    # CLIP ViT-B/32 LAION-2B (MIT) para etiquetar escenas (probado 3.3.0)
+rapidocr>=3.9           # OCR PP-OCR sobre torch/GPU (Apache 2.0) (probado 3.9.2)
+# rapidocr_onnxruntime  # respaldo del OCR en CPU (más lento)
+# faster-whisper        # voz (ya en requirements-voz.txt)

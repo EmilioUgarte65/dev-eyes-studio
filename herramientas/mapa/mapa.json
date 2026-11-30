@@ -1,0 +1,580 @@
+{
+ "proyecto": {
+  "nombre": "Dev-eyes Studio",
+  "clave": "deveyes",
+  "descripcion": "Editor de video local con un agente de IA que conversa, edita video crudo, crea desde cero y renderiza con HyperFrames y Remotion.",
+  "colores": {
+   "primario": "#0A0B0D",
+   "acento": "#2D5F99"
+  }
+ },
+ "inicio": {
+  "texto": "Dev-eyes Studio es una app local: le dices al agente qué video quieres (o le das un video crudo o la liga de un programa) y arma el plan, lo edita y lo renderiza. Este mapa dice qué archivo tocar para cada cambio.",
+  "nota": "Todo corre en tu PC con límites de CPU y memoria (prioridad baja, 2 trabajadores como máximo). Remotion es gratis solo hasta 3 empleados; HyperFrames es libre (Apache 2.0). `proyectos/` son tus videos: no se tocan al cambiar código."
+ },
+ "enlaces": [
+  {
+   "texto": "README",
+   "href": "README.md",
+   "ico": "📘"
+  }
+ ],
+ "buscador": {
+  "placeholder": "Buscar un archivo, flujo o cambio…",
+  "ejemplos": [
+   "hyperframes",
+   "remotion",
+   "claude desktop",
+   "migración",
+   "límites"
+  ]
+ },
+ "carpetas": [
+  {
+   "id": "logica",
+   "titulo": "Lógica",
+   "ico": "⚙️",
+   "desc": "Carpeta `videostudio/`."
+  },
+  {
+   "id": "pantalla",
+   "titulo": "Pantalla y puertas de entrada",
+   "ico": "🖥️",
+   "desc": "Interfaz local, API y conector MCP."
+  },
+  {
+   "id": "datos",
+   "titulo": "Datos y configuración",
+   "ico": "🗂️",
+   "desc": "Esquemas, instaladores y variables `DEVEYES_*`."
+  }
+ ],
+ "codigo": {
+  "texto": "El usuario habla con el agente (interfaz local o Claude Desktop por MCP) → el agente escribe un plan → el motor lo renderiza (FFmpeg, HyperFrames o Remotion) → se revisa con el crítico.",
+  "tituloRecorrido": "Cómo viaja un video",
+  "tituloSoporte": "Partes que sostienen todo"
+ },
+ "areas": [
+  {
+   "id": "agente",
+   "orden": 1,
+   "ico": "💬",
+   "titulo": "Agente conversacional",
+   "corto": "Entiende lo que quieres y arma el plan",
+   "desc": "El agente conversa, hace entrevista, edita el plan y lanza el render.",
+   "archivos": {
+    "logica": [
+     {
+      "ruta": "videostudio/chat/conversacion.py",
+      "que": "Turnos de la conversación, ligas de programas y resumen de capas."
+     },
+     {
+      "ruta": "videostudio/brain/",
+      "que": "Prompts y sesión de Claude Code que piensa el plan."
+     }
+    ],
+    "pantalla": [
+     {
+      "ruta": "videostudio/app/server.py#@app.post(\"/api/proyectos/{pid}/chat\")",
+      "que": "Endpoint del chat de cada proyecto."
+     }
+    ],
+    "datos": [
+     {
+      "ruta": "videostudio/schema/",
+      "que": "Esquema JSON del plan (`deveyes/plan@1`)."
+     }
+    ]
+   }
+  },
+  {
+   "id": "edicion",
+   "orden": 2,
+   "ico": "🎞️",
+   "titulo": "Edición y creación",
+   "corto": "Video crudo, cámara, recortes y taller",
+   "desc": "Editor por cuadro, cámara inteligente, edición por palabra, recortes de personas y taller de efectos.",
+   "archivos": {
+    "logica": [
+     {
+      "ruta": "videostudio/engine/",
+      "que": "Plan, FFmpeg, procesos y render."
+     },
+     {
+      "ruta": "videostudio/cuadro/",
+      "que": "Compositor por cuadro."
+     },
+     {
+      "ruta": "videostudio/camara/",
+      "que": "Cámara inteligente."
+     },
+     {
+      "ruta": "videostudio/edicion/",
+      "que": "Edición por palabra."
+     },
+     {
+      "ruta": "videostudio/recortes/",
+      "que": "Recortes de personas."
+     },
+     {
+      "ruta": "videostudio/taller/",
+      "que": "Taller de creación de efectos y escenas."
+     },
+     {
+      "ruta": "videostudio/critico/",
+      "que": "Crítico que revisa antes de entregar."
+     }
+    ],
+    "pantalla": [],
+    "datos": [
+     {
+      "ruta": "videostudio/plugins/",
+      "que": "Plugins y biblioteca semilla."
+     }
+    ]
+   }
+  },
+  {
+   "id": "movimiento",
+   "orden": 3,
+   "ico": "✨",
+   "titulo": "Motor de movimiento y vista previa",
+   "corto": "14 estilos animados con previa al instante",
+   "desc": "Piezas animadas escritas por la IA: previa en vivo (chat y Claude) y render propio.",
+   "archivos": {
+    "logica": [
+     {
+      "ruta": "videostudio/movimiento/__init__.py",
+      "que": "API: estilos, validar, previas, renderizar."
+     },
+     {
+      "ruta": "videostudio/chat/api.py",
+      "que": "Acción «movimiento» del chat."
+     }
+    ],
+    "pantalla": [
+     {
+      "ruta": "videostudio/movimiento/web/",
+      "que": "Reproductor y estilos."
+     },
+     {
+      "ruta": "videostudio/mcp_server.py",
+      "que": "Herramientas guia_de_video, vista_previa y crear_video."
+     }
+    ],
+    "datos": [
+     {
+      "ruta": "docs/movimiento.md",
+      "que": "Guía."
+     }
+    ]
+   }
+  },
+  {
+   "id": "motores",
+   "orden": 3,
+   "ico": "🚀",
+   "titulo": "Motores externos",
+   "corto": "HyperFrames y Remotion",
+   "desc": "HTML/GSAP y React a MP4, instalados bajo demanda y con límites para que la PC no batalle.",
+   "archivos": {
+    "logica": [
+     {
+      "ruta": "videostudio/motores_externos/hyperframes.py",
+      "que": "Render HTML/CSS/JS/canvas a MP4 sin instalar nada extra.",
+      "editar": [
+       "Plantilla de título: `plantilla_titulo_hf`"
+      ]
+     },
+     {
+      "ruta": "videostudio/motores_externos/remotion.py",
+      "que": "Render React/TSX con runtime compartido en `%LOCALAPPDATA%\\DevEyesStudio\\runtimes`.",
+      "editar": [
+       "Plantilla: `plantilla_tsx`"
+      ]
+     },
+     {
+      "ruta": "videostudio/motores_externos/recursos.py",
+      "que": "Perfiles ligero/final, prioridad baja, tope de RAM de Node y guardián de disco.",
+      "editar": [
+       "Tope de trabajadores: `max_concurrencia`",
+       "Licencias: `LICENCIAS`"
+      ]
+     }
+    ],
+    "pantalla": [
+     {
+      "ruta": "videostudio/motores_externos/api.py",
+      "que": "API `/api/motores`."
+     }
+    ],
+    "datos": [
+     {
+      "ruta": "docs/motores-externos.md",
+      "que": "Guía de motores, límites y licencias."
+     }
+    ]
+   }
+  },
+  {
+   "id": "mcp",
+   "orden": 4,
+   "ico": "🔌",
+   "titulo": "Conector para Claude",
+   "corto": "Claude Desktop y Claude Code",
+   "desc": "Servidor MCP local por stdio con herramientas para pedir videos desde la app de Claude.",
+   "archivos": {
+    "logica": [
+     {
+      "ruta": "videostudio/mcp_server.py",
+      "que": "Servidor MCP sin dependencias.",
+      "editar": [
+       "Herramientas: `HERRAMIENTAS`"
+      ]
+     }
+    ],
+    "pantalla": [],
+    "datos": [
+     {
+      "ruta": "scripts/instalar_claude_mcp.ps1",
+      "que": "Registra el conector en Claude Desktop (con respaldo) y Claude Code."
+     }
+    ]
+   }
+  },
+  {
+   "id": "marca",
+   "ico": "🏷️",
+   "titulo": "Marca y compatibilidad",
+   "corto": "Nombre, migración y formatos viejos",
+   "desc": "La app se llama Dev-eyes Studio. Lee con alias los planes, plugins y carpetas del nombre anterior.",
+   "archivos": {
+    "logica": [
+     {
+      "ruta": "videostudio/legado.py",
+      "que": "Alias de formatos, plugins, gustos y migración de `%APPDATA%`."
+     }
+    ],
+    "pantalla": [],
+    "datos": [
+     {
+      "ruta": "scripts/instalar.ps1",
+      "que": "Instalación en otra PC."
+     },
+     {
+      "ruta": "iniciar.bat",
+      "que": "Arranca la interfaz local."
+     }
+    ]
+   }
+  },
+  {
+   "id": "simple",
+   "orden": 6,
+   "ico": "✂️",
+   "titulo": "Modo Simple",
+   "corto": "Editar en pocos pasos",
+   "desc": "La cara sencilla del mismo editor: video grande, tira de clips y seis botones. No guarda nada aparte: usa el estado, las operaciones, el deshacer y la exportación de editor.js.",
+   "archivos": {
+    "logica": [
+     {
+      "ruta": "videostudio/app/static/editor_simple.js",
+      "que": "Todo el modo Simple: clips, textos, música, filtros, formato, tira, teclado y descarga."
+     },
+     {
+      "ruta": "videostudio/app/static/editor.js#const enSimple",
+      "que": "Enganches: en Simple pinta la tira en lugar de la línea de tiempo y el inspector."
+     },
+     {
+      "ruta": "videostudio/app/static/editor_player.js#const esFoto",
+      "que": "Fotos como clip, volumen y sonido a otra velocidad en el visor."
+     },
+     {
+      "ruta": "videostudio/app/server.py#def simple_inicio",
+      "que": "Primer corte sin IA y medidas de los archivos (/api/proyectos/{pid}/simple/…)."
+     }
+    ],
+    "pantalla": [
+     {
+      "ruta": "videostudio/app/static/simple.css",
+      "que": "Diseño del modo Simple y del cuadro «¿Cómo quieres editar?»; solo usa tokens."
+     },
+     {
+      "ruta": "videostudio/app/static/index.html#dlg-modo",
+      "que": "Cuadro de la primera vez: Simple o Avanzado."
+     },
+     {
+      "ruta": "videostudio/app/static/app.js#function ponerModo",
+      "que": "Guarda y cambia el modo (localStorage «deveyes-modo»)."
+     }
+    ],
+    "datos": [
+     {
+      "ruta": "videostudio/app/tests/test_simple.py",
+      "que": "Pruebas: primer corte, medidas y operaciones que usa Simple."
+     }
+    ]
+   }
+  },
+  {
+   "id": "instalador",
+   "orden": 9,
+   "ico": "📦",
+   "titulo": "Instalador de doble clic",
+   "corto": "El .exe para usuarios",
+   "desc": "Arma e instala la app con su propio Python y ffmpeg.",
+   "archivos": {
+    "logica": [
+     {
+      "ruta": "scripts/preparar.ps1",
+      "que": "Instala o repara todo dentro de la carpeta."
+     },
+     {
+      "ruta": "scripts/lanzador.pyw",
+      "que": "Ícono de abrir y cerrar."
+     },
+     {
+      "ruta": "videostudio/instalado.py",
+      "que": "Rutas de la versión instalada."
+     }
+    ],
+    "pantalla": [],
+    "datos": [
+     {
+      "ruta": "herramientas/instalador/deveyes.iss",
+      "que": "Guion de Inno Setup."
+     },
+     {
+      "ruta": "herramientas/instalador/armar.ps1",
+      "que": "Arma el .exe en salidas/instalador."
+     }
+    ]
+   }
+  }
+ ],
+ "recetas": [
+  {
+   "titulo": "Cambiar el límite de trabajadores o de memoria al renderizar",
+   "area": "motores",
+   "donde": "Variable `DEVEYES_MAX_CONCURRENCIA` (1 a 4) o la constante `MAX_HEAP_NODE_MB`.",
+   "archivos": [
+    "videostudio/motores_externos/recursos.py#def max_concurrencia",
+    "videostudio/motores_externos/recursos.py#MAX_HEAP_NODE_MB"
+   ],
+   "despues": "Reinicia la app (`iniciar.bat`)."
+  },
+  {
+   "titulo": "Cambiar la calidad de la vista previa ligera o del render final",
+   "area": "motores",
+   "donde": "La función `perfil_render`.",
+   "archivos": [
+    "videostudio/motores_externos/recursos.py#def perfil_render"
+   ],
+   "despues": "Corre las pruebas de motores."
+  },
+  {
+   "titulo": "Cambiar la plantilla de título de HyperFrames o de Remotion",
+   "area": "motores",
+   "donde": "Las funciones de plantilla.",
+   "archivos": [
+    "videostudio/motores_externos/hyperframes.py#def plantilla_titulo_hf",
+    "videostudio/motores_externos/remotion.py#def plantilla_tsx"
+   ],
+   "despues": "Haz un render ligero de prueba."
+  },
+  {
+   "titulo": "Agregar o quitar una herramienta del conector de Claude",
+   "area": "mcp",
+   "donde": "El diccionario `HERRAMIENTAS` y la función `llamar_herramienta`.",
+   "archivos": [
+    "videostudio/mcp_server.py#HERRAMIENTAS =",
+    "videostudio/mcp_server.py#def llamar_herramienta"
+   ],
+   "despues": "Vuelve a correr `scripts/instalar_claude_mcp.ps1` y reinicia Claude Desktop."
+  },
+  {
+   "titulo": "Cambiar lo que le dice el agente al usuario o cómo conversa",
+   "area": "agente",
+   "donde": "Los turnos de conversación y los prompts del cerebro.",
+   "archivos": [
+    "videostudio/chat/conversacion.py",
+    "videostudio/brain/"
+   ],
+   "despues": "Las sesiones nuevas toman el cambio; las abiertas, no."
+  },
+  {
+   "titulo": "Aceptar un formato o nombre viejo de plan, plugin o carpeta",
+   "area": "marca",
+   "donde": "Los alias de `legado.py`.",
+   "archivos": [
+    "videostudio/legado.py"
+   ],
+   "despues": "Corre `videostudio/tests/test_legado.py`."
+  },
+  {
+   "titulo": "Cambiar los filtros, estilos de texto, colores, entradas o formatos del modo Simple",
+   "area": "simple",
+   "donde": "Las listas `LOOKS`, `ESTILOS`, `COLORES`, `TRANS` y `FORMATOS`.",
+   "archivos": [
+    "videostudio/app/static/editor_simple.js#const LOOKS",
+    "videostudio/app/static/editor_simple.js#const ESTILOS",
+    "videostudio/app/static/editor_simple.js#const TRANS"
+   ],
+   "despues": "Recarga la página."
+  },
+  {
+   "titulo": "Agregar un botón o panel al modo Simple",
+   "area": "simple",
+   "donde": "Agrega su renglón en `HERR`, su título en `TITULO` y su función en `PANEL`. Los cambios al video van siempre por `hacer` o `cambiar`.",
+   "archivos": [
+    "videostudio/app/static/editor_simple.js#const HERR",
+    "videostudio/app/static/editor_simple.js#const PANEL"
+   ],
+   "despues": "Recarga la página y corre las pruebas."
+  }
+ ],
+ "flujos": [
+  {
+   "id": "video",
+   "titulo": "Pedirle un video al agente",
+   "descripcion": "Del mensaje al MP4.",
+   "claves": [
+    "claude",
+    "mcp",
+    "render"
+   ],
+   "carriles": [
+    {
+     "id": "usuario",
+     "titulo": "Tú (app o Claude Desktop)"
+    },
+    {
+     "id": "app",
+     "titulo": "Dev-eyes Studio"
+    },
+    {
+     "id": "motor",
+     "titulo": "Motor de render"
+    },
+    {
+     "id": "mal",
+     "titulo": "Si algo sale mal"
+    }
+   ],
+   "pasos": [
+    {
+     "id": "pide",
+     "carril": "usuario",
+     "tipo": "pantalla",
+     "titulo": "Dices qué video quieres",
+     "fuentes": [
+      "videostudio/mcp_server.py#def llamar_herramienta"
+     ]
+    },
+    {
+     "id": "agente",
+     "carril": "app",
+     "tipo": "servidor",
+     "titulo": "El agente arma el plan",
+     "fuentes": [
+      "videostudio/chat/conversacion.py"
+     ]
+    },
+    {
+     "id": "render",
+     "carril": "motor",
+     "tipo": "servidor",
+     "titulo": "FFmpeg, HyperFrames o Remotion renderizan",
+     "sub": "prioridad baja",
+     "fuentes": [
+      "videostudio/motores_externos/recursos.py#def perfil_render"
+     ]
+    },
+    {
+     "id": "critico",
+     "carril": "app",
+     "tipo": "servidor",
+     "titulo": "El crítico revisa",
+     "fuentes": [
+      "videostudio/critico/"
+     ]
+    },
+    {
+     "id": "mp4",
+     "carril": "usuario",
+     "tipo": "datos",
+     "titulo": "Recibes el MP4"
+    },
+    {
+     "id": "disco",
+     "carril": "mal",
+     "tipo": "error",
+     "titulo": "Poco espacio en disco",
+     "sub": "no instala runtimes",
+     "fuentes": [
+      "videostudio/motores_externos/recursos.py#def verificar_espacio_instalacion"
+     ]
+    }
+   ],
+   "flechas": [
+    {
+     "de": "pide",
+     "a": "agente"
+    },
+    {
+     "de": "agente",
+     "a": "render"
+    },
+    {
+     "de": "render",
+     "a": "critico"
+    },
+    {
+     "de": "critico",
+     "a": "mp4"
+    },
+    {
+     "de": "render",
+     "a": "disco",
+     "tipo": "error"
+    }
+   ],
+   "camino": [
+    "pide",
+    "agente",
+    "render",
+    "critico",
+    "mp4"
+   ]
+  }
+ ],
+ "pantallas": [],
+ "despues": {
+  "texto": "Abre la terminal en la carpeta del proyecto.",
+  "tarjetas": [
+   {
+    "titulo": "Cambié código de `videostudio/`",
+    "pasos": [
+     {
+      "texto": "Corre las pruebas:",
+      "comando": "python -m unittest discover -s videostudio/tests -t ."
+     },
+     {
+      "texto": "Arranca la app:",
+      "comando": "iniciar.bat"
+     }
+    ]
+   },
+   {
+    "titulo": "Cambié el conector de Claude",
+    "pasos": [
+     {
+      "texto": "Vuelve a registrarlo:",
+      "comando": "powershell -ExecutionPolicy Bypass -File scripts\\instalar_claude_mcp.ps1"
+     }
+    ]
+   }
+  ],
+  "nota": "No toques `proyectos/` (tus videos). Remotion es gratis solo hasta 3 empleados."
+ }
+}

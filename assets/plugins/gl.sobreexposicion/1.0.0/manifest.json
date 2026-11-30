@@ -1,0 +1,27 @@
+{
+  "formato": "defx/1",
+  "id": "gl.sobreexposicion",
+  "version": "1.0.0",
+  "nombre": "Sobreexposición",
+  "categoria": "Luz",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Se quema a blanco y aparece la siguiente.",
+  "autor": "Ben Zhang",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'Overexposure' (https://gl-transitions.com/editor/Overexposure), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "strength",
+      "nombre": "strength",
+      "tipo": "num",
+      "defecto": 0.6,
+      "min": 0.0,
+      "max": 2.4,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "ee2351adc4a1aa10"
+}

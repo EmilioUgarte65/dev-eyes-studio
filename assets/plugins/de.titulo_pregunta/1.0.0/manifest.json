@@ -1,0 +1,191 @@
+{
+  "formato": "defx/2",
+  "id": "de.titulo_pregunta",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Título pregunta",
+  "categoria": "Títulos",
+  "descripcion": "Título grande para una pregunta o un remate: una banda diagonal de color entra disparada (medio tono, rayas que corren, orillas blancas) y encima caen las palabras una por una con rebote; la palabra clave va en oro, más grande, y tiembla. Se va barriendo.",
+  "origen": "banda() de la persecución v3 + títulos de pregunta y remate de una entrevista. Nunito-Black.ttf: Nunito (SIL Open Font License 1.1, ver OFL-Nunito.txt).",
+  "plano": "detras_persona",
+  "duracion_sugerida": 2.4,
+  "zonas": {
+    "respeta_caras": true,
+    "respeta_texto": true
+  },
+  "parametros": [
+    {
+      "id": "texto",
+      "nombre": "Pregunta o remate",
+      "tipo": "texto",
+      "defecto": "¿Y AHORA QUÉ?"
+    },
+    {
+      "id": "palabra_clave",
+      "nombre": "Palabra clave (vacío = la última)",
+      "tipo": "texto",
+      "defecto": ""
+    },
+    {
+      "id": "tamano",
+      "nombre": "Tamaño (px@1080)",
+      "tipo": "num",
+      "min": 60,
+      "max": 260,
+      "defecto": 110,
+      "animable": false
+    },
+    {
+      "id": "altura",
+      "nombre": "Altura del centro",
+      "tipo": "num",
+      "min": 0.08,
+      "max": 0.92,
+      "defecto": 0.61,
+      "animable": false
+    },
+    {
+      "id": "giro",
+      "nombre": "Giro (°)",
+      "tipo": "num",
+      "min": -20,
+      "max": 20,
+      "defecto": -7,
+      "animable": false
+    },
+    {
+      "id": "intervalo",
+      "nombre": "Tiempo entre palabras (s)",
+      "tipo": "num",
+      "min": 0.02,
+      "max": 0.3,
+      "defecto": 0.07,
+      "animable": false
+    },
+    {
+      "id": "banda",
+      "nombre": "Banda diagonal detrás",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "color_banda_a",
+      "nombre": "Banda arriba",
+      "tipo": "color",
+      "defecto": "#FF7A1A",
+      "animable": false
+    },
+    {
+      "id": "color_banda_b",
+      "nombre": "Banda abajo",
+      "tipo": "color",
+      "defecto": "#D71E19",
+      "animable": false
+    },
+    {
+      "id": "color_orilla",
+      "nombre": "Orillas de la banda",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "color_a",
+      "nombre": "Clave: color de arriba",
+      "tipo": "color",
+      "defecto": "#FFF36A",
+      "animable": false
+    },
+    {
+      "id": "color_b",
+      "nombre": "Clave: color de abajo",
+      "tipo": "color",
+      "defecto": "#FF8A1A",
+      "animable": false
+    },
+    {
+      "id": "color_texto",
+      "nombre": "Color de las otras palabras",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "color_contorno",
+      "nombre": "Contorno",
+      "tipo": "color",
+      "defecto": "#0B1A54",
+      "animable": false
+    },
+    {
+      "id": "mayusculas",
+      "nombre": "Todo en mayúsculas",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "tipografia",
+      "nombre": "Tipografía",
+      "tipo": "enum",
+      "opciones": [
+        "redonda",
+        "pesada"
+      ],
+      "defecto": "redonda",
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "de.sfx_whoosh@1.0.0",
+      "gan_db": -8
+    },
+    {
+      "en": "golpe",
+      "sonido": "de.sfx_golpe@1.0.0",
+      "gan_db": -5
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {
+        "texto": "¿YA VISTE LO NUEVO?",
+        "palabra_clave": "NUEVO"
+      },
+      "desc": "Pregunta con la palabra clave en oro."
+    },
+    {
+      "params": {
+        "texto": "NO, CLARO QUE NO",
+        "color_banda_a": "#2BB673",
+        "color_banda_b": "#0B7A4B",
+        "giro": 6
+      },
+      "desc": "Remate en banda verde."
+    },
+    {
+      "params": {
+        "texto": "¿CUÁNTO TARDA?",
+        "banda": false,
+        "altura": 0.22
+      },
+      "desc": "Solo las palabras, sin banda, arriba."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 17.0,
+    "ms_cuadro_p95": 107.9
+  },
+  "critica": {
+    "puntaje": 7.04,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

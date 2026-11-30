@@ -1,0 +1,14 @@
+{
+ "tipo_video": "epico",
+ "formato": "16:9",
+ "duracion_s": 30,
+ "nombre": "Obra Maestra",
+ "mensajes_clave": ["CONSTRUYE", "CADA NIVEL ES ÚNICO", "NUNCA JUGARÁS DOS VECES"],
+ "texto_cierre": "MUY PRONTO",
+ "estilo_texto": "mayusculas_impacto",
+ "color_principal": "#FFD23F",
+ "tipografia": "seguibl.ttf",
+ "logo": "C:/Users/carlo/Downloads/logo.png",
+ "energia_musica": "epica",
+ "tomas_evitar": ["menús de pausa", "mapa de niveles"]
+}

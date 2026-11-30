@@ -1,0 +1,26 @@
+{
+  "formato": "defx/2",
+  "id": "de.sfx_pop",
+  "version": "1.0.0",
+  "nombre": "Pop",
+  "categoria": "Sonido",
+  "tipo": "sonido",
+  "motor": "audio",
+  "descripcion": "Pop de burbuja corto (tono que cae + clic). Para algo que aparece: etiquetas, stickers, palabras del karaoke, notificaciones.",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "origen": "Sintetizado en código con videostudio.musica_original (recetas de unos teasers del juego: soplo, golpe_seco, chasquidos); nada descargado.",
+  "codigo": "receta.json",
+  "parametros": [],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "En cada aparición de un texto pop o un sticker (−8 a −12 dB)."
+    }
+  ],
+  "critica": {
+    "puntaje": 7.33,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

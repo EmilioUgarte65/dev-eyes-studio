@@ -1,0 +1,206 @@
+{
+  "formato": "defx/2",
+  "id": "de.logo_aterriza",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Logo aterriza",
+  "categoria": "Logo",
+  "descripcion": "El logo cae, se aplasta y se asienta: estirado al caer con desenfoque, aplastamiento con rebote, sombra azul marino, anillo de impacto, polvo de estrellas, halo, sacudida, chispitas y un destello que barre el logo recortado a su forma (o a un símbolo). Nunca agranda el logo.",
+  "origen": "seccion_logo() de la persecución v3 y la firma de unos teasers del juego (destello del símbolo). Nunito-Black.ttf: Nunito (SIL Open Font License 1.1, ver OFL-Nunito.txt).",
+  "plano": "delante",
+  "duracion_sugerida": 2.8,
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": true
+  },
+  "parametros": [
+    {
+      "id": "logo",
+      "nombre": "Logo (PNG con transparencia)",
+      "tipo": "imagen",
+      "defecto": null
+    },
+    {
+      "id": "ancho",
+      "nombre": "Ancho máximo (px@1080; nunca más que el nativo)",
+      "tipo": "num",
+      "min": 80,
+      "max": 1000,
+      "defecto": 440,
+      "animable": false
+    },
+    {
+      "id": "x",
+      "nombre": "Centro x",
+      "tipo": "num",
+      "min": 0.1,
+      "max": 0.9,
+      "defecto": 0.47,
+      "animable": false
+    },
+    {
+      "id": "altura",
+      "nombre": "Altura del centro",
+      "tipo": "num",
+      "min": 0.1,
+      "max": 0.9,
+      "defecto": 0.59,
+      "animable": false
+    },
+    {
+      "id": "retraso",
+      "nombre": "Retraso (s)",
+      "tipo": "num",
+      "min": 0,
+      "max": 5,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "t_destello",
+      "nombre": "Momento del destello (s; −1 = 0.55 s tras aterrizar)",
+      "tipo": "num",
+      "min": -1,
+      "max": 30,
+      "defecto": -1,
+      "animable": false
+    },
+    {
+      "id": "destello_x",
+      "nombre": "Destello: centro x del símbolo (0-1; −1 = todo el logo)",
+      "tipo": "num",
+      "min": -1,
+      "max": 1,
+      "defecto": -1,
+      "animable": false
+    },
+    {
+      "id": "destello_y",
+      "nombre": "Destello: centro y del símbolo (0-1)",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "destello_r",
+      "nombre": "Destello: radio del símbolo (fracción del ancho)",
+      "tipo": "num",
+      "min": 0.03,
+      "max": 0.6,
+      "defecto": 0.12,
+      "animable": false
+    },
+    {
+      "id": "t_golpe_final",
+      "nombre": "Golpe final de la música (s; −1 = no)",
+      "tipo": "num",
+      "min": -1,
+      "max": 60,
+      "defecto": -1,
+      "animable": false
+    },
+    {
+      "id": "destello",
+      "nombre": "Destello",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "halo",
+      "nombre": "Halo detrás",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "chispitas",
+      "nombre": "Chispitas alrededor",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "color_sombra",
+      "nombre": "Color de la sombra",
+      "tipo": "color",
+      "defecto": "#050C32",
+      "animable": false
+    },
+    {
+      "id": "color_halo",
+      "nombre": "Color del halo",
+      "tipo": "color",
+      "defecto": "#FFE08A",
+      "animable": false
+    },
+    {
+      "id": "texto_muestra",
+      "nombre": "Texto del emblema de muestra (sin logo)",
+      "tipo": "texto",
+      "defecto": "LOGO"
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "de.sfx_whoosh@1.0.0",
+      "gan_db": -9
+    },
+    {
+      "en": "golpe",
+      "sonido": "de.sfx_golpe@1.0.0",
+      "gan_db": -2
+    },
+    {
+      "en": "evento",
+      "tipo": "destello",
+      "sonido": "de.sfx_brillo@1.0.0",
+      "gan_db": -8
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Sin logo: emblema de muestra (para probar la animación)."
+    },
+    {
+      "params": {
+        "logo": "media/logo.png"
+      },
+      "desc": "Firma: el logo cae y brilla (golpe + soplo, sin campanitas)."
+    },
+    {
+      "params": {
+        "logo": "media/logo.png",
+        "destello_x": 0.74,
+        "destello_y": 0.78,
+        "destello_r": 0.07
+      },
+      "desc": "El destello barre solo el símbolo del logo."
+    },
+    {
+      "params": {
+        "logo": "media/logo.png",
+        "t_golpe_final": 2.4,
+        "ancho": 480
+      },
+      "desc": "Late con el golpe final de la música."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 16.7,
+    "ms_cuadro_p95": 59.2
+  },
+  "critica": {
+    "puntaje": 7.01,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

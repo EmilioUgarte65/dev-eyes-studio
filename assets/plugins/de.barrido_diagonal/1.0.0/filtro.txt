@@ -1,0 +1,1 @@
+A+(B-A)*clip(({progreso}*(1+{suavidad})*2-(X/W+Y/H))/{suavidad}/2+0.5,0,1)

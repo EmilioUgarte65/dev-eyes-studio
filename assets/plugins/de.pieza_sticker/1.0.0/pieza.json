@@ -1,0 +1,66 @@
+{
+  "elementos": [
+    {
+      "ref": "de.lineas_velocidad@1.0.0",
+      "plano": "detras_persona",
+      "desfase": 0.0,
+      "dur": 0.6,
+      "params": {
+        "alfa": 0.32,
+        "cantidad": 70
+      }
+    },
+    {
+      "ref": "de.destellos@1.0.0",
+      "plano": "delante",
+      "desfase": 0.02,
+      "dur": 0.8,
+      "params": {
+        "cantidad": 12,
+        "radio": 380,
+        "y": 0.4
+      }
+    },
+    {
+      "ref": "de.texto_pop@1.0.0",
+      "plano": "texto",
+      "desfase": 0.08,
+      "dur": 1.2,
+      "zona": "abajo",
+      "params": {
+        "texto": "$texto",
+        "estilo": "pastilla",
+        "tamano": 70,
+        "altura": 0.74,
+        "color_fondo": "$color_fondo"
+      }
+    }
+  ],
+  "luz": [
+    {
+      "efecto": "flash",
+      "fuerza": 2,
+      "dur": 0.1,
+      "desfase": 0.0
+    }
+  ],
+  "sonidos": [
+    {
+      "sonido": "de.sfx_whoosh@1.0.0",
+      "desfase": -0.05,
+      "gan_db": -6,
+      "tipo": "whoosh"
+    },
+    {
+      "sonido": "de.sfx_golpe@1.0.0",
+      "desfase": 0.0,
+      "gan_db": -6,
+      "tipo": "golpe"
+    }
+  ],
+  "expone": [
+    "texto",
+    "color_fondo"
+  ],
+  "nota": "El congelado en sí lo hace el compositor (toma.cuadro.persona.freeze en el mismo cue)."
+}

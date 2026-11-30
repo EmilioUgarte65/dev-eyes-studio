@@ -1,0 +1,7 @@
+{"formato": "defx/1", "id": "de.lente_crt", "version": "1.0.0", "nombre": "Lente CRT", "categoria": "Retro",
+ "tipo": "efecto", "motor": "glsl", "descripcion": "Pantalla curva con líneas y aberración que late al beat.",
+ "autor": "Dev-eyes Studio", "licencia": "MIT",
+ "parametros": [
+  {"id": "curva", "nombre": "Curvatura", "tipo": "num", "min": 0, "max": 0.5, "defecto": 0.18},
+  {"id": "lineas", "nombre": "Líneas", "tipo": "num", "min": 0, "max": 1, "defecto": 0.35},
+  {"id": "aberracion", "nombre": "Aberración", "tipo": "num", "min": 0, "max": 0.02, "defecto": 0.006}]}

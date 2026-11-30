@@ -1,0 +1,26 @@
+{
+  "formato": "defx/2",
+  "id": "de.sfx_brillo",
+  "version": "1.0.0",
+  "nombre": "Brillo (soplo que sube)",
+  "categoria": "Sonido",
+  "tipo": "sonido",
+  "motor": "audio",
+  "descripcion": "Soplo de aire que sube (700→5200 Hz) con un velo muy leve de granitos: el sonido del destello que barre un logo o de chispas. NO es una campanita: sirve también al final.",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "origen": "Sintetizado en código con videostudio.musica_original (recetas de unos teasers del juego: soplo, golpe_seco, chasquidos); nada descargado.",
+  "codigo": "receta.json",
+  "parametros": [],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "En el destello del logo (de.logo_aterriza lo pide en su evento 'destello')."
+    }
+  ],
+  "critica": {
+    "puntaje": 7.52,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

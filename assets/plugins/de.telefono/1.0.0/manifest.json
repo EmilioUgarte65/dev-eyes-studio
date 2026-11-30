@@ -1,0 +1,201 @@
+{
+  "formato": "defx/2",
+  "id": "de.telefono",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Teléfono",
+  "categoria": "Maquetas",
+  "descripcion": "Maqueta de teléfono flotante con pantallas capturadas: marco con bisel e isla, giro 3D con perspectiva que se asienta, flotación, reflejo de vidrio, sombra, cambio a una segunda pantalla con barrido y acercamiento a un punto. Sin captura usa una pantalla de muestra genérica.",
+  "origen": "Teléfono en perspectiva del tráiler de una app (macro, reflejo, sombra) y una entrevista.",
+  "plano": "delante",
+  "duracion_sugerida": 3.0,
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": true
+  },
+  "parametros": [
+    {
+      "id": "pantalla",
+      "nombre": "Captura de pantalla",
+      "tipo": "imagen",
+      "defecto": null
+    },
+    {
+      "id": "pantalla2",
+      "nombre": "Segunda captura (opcional)",
+      "tipo": "imagen",
+      "defecto": null
+    },
+    {
+      "id": "t_cambio",
+      "nombre": "Cambio a la segunda (s)",
+      "tipo": "num",
+      "min": 0,
+      "max": 30,
+      "defecto": 1.2,
+      "animable": false
+    },
+    {
+      "id": "alto",
+      "nombre": "Alto del teléfono (px@1080)",
+      "tipo": "num",
+      "min": 400,
+      "max": 1700,
+      "defecto": 600,
+      "animable": false
+    },
+    {
+      "id": "x",
+      "nombre": "Centro x",
+      "tipo": "num",
+      "min": 0.1,
+      "max": 0.9,
+      "defecto": 0.74,
+      "animable": false
+    },
+    {
+      "id": "altura",
+      "nombre": "Centro y",
+      "tipo": "num",
+      "min": 0.1,
+      "max": 0.9,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "giro",
+      "nombre": "Giro en el plano (°)",
+      "tipo": "num",
+      "min": -20,
+      "max": 20,
+      "defecto": -3,
+      "animable": false
+    },
+    {
+      "id": "giro3d",
+      "nombre": "Giro 3D (radianes)",
+      "tipo": "num",
+      "min": -0.6,
+      "max": 0.6,
+      "defecto": -0.2,
+      "animable": false
+    },
+    {
+      "id": "entrada",
+      "nombre": "Entrada",
+      "tipo": "enum",
+      "opciones": [
+        "pop",
+        "sube",
+        "cae",
+        "ninguna"
+      ],
+      "defecto": "pop",
+      "animable": false
+    },
+    {
+      "id": "salida",
+      "nombre": "Salida",
+      "tipo": "enum",
+      "opciones": [
+        "pop",
+        "baja",
+        "corte"
+      ],
+      "defecto": "pop",
+      "animable": false
+    },
+    {
+      "id": "acercar",
+      "nombre": "Acercamiento (0 = no)",
+      "tipo": "num",
+      "min": 0,
+      "max": 2,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "t_acercar",
+      "nombre": "Inicio del acercamiento (s)",
+      "tipo": "num",
+      "min": 0,
+      "max": 30,
+      "defecto": 0.9,
+      "animable": false
+    },
+    {
+      "id": "foco_x",
+      "nombre": "Punto a acercar x (0-1 de la pantalla)",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "foco_y",
+      "nombre": "Punto a acercar y (0-1 de la pantalla)",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.4,
+      "animable": false
+    },
+    {
+      "id": "color_marco",
+      "nombre": "Color del marco",
+      "tipo": "color",
+      "defecto": "#15171C",
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "de.sfx_whoosh@1.0.0",
+      "gan_db": -10
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Sin captura: pantalla de muestra genérica (para probar la animación)."
+    },
+    {
+      "params": {
+        "pantalla": "programa/captura_1.png"
+      },
+      "desc": "Teléfono que sube con la captura del programa."
+    },
+    {
+      "params": {
+        "pantalla": "programa/captura_1.png",
+        "pantalla2": "programa/captura_2.png",
+        "t_cambio": 1.4
+      },
+      "desc": "Cambia a la siguiente pantalla con barrido."
+    },
+    {
+      "params": {
+        "pantalla": "programa/captura_1.png",
+        "acercar": 0.8,
+        "foco_x": 0.5,
+        "foco_y": 0.62
+      },
+      "desc": "Acerca al botón importante (macro)."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 10.4,
+    "ms_cuadro_p95": 36.5
+  },
+  "critica": {
+    "puntaje": 6.38,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

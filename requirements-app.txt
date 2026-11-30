@@ -1,0 +1,6 @@
+# Dev-eyes Studio - interfaz web local (videostudio/app) y pipeline (videostudio/pipeline)
+# Instalar todo:
+#   python -m pip install -r requirements.txt -r requirements-analisis.txt -r requirements-app.txt
+fastapi>=0.110
+uvicorn>=0.30
+python-multipart>=0.0.9   # subida de archivos desde el navegador

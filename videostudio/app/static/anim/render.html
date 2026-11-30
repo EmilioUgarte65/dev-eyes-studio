@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>render de escena</title>
+<style>html,body{margin:0;background:transparent}</style></head>
+<body>
+<script type="module">
+// Página que usa videostudio/animacion/render.py: pide /cfg, dibuja los cuadros de su tramo y los sube como PNG.
+import { cargarEscena } from "./core/motor.js";
+const q = new URLSearchParams(location.search);
+const w = q.get("w") || "0";
+const post = (ruta, cuerpo, tipo = "application/json") => fetch(ruta, { method: "POST", body: cuerpo, headers: { "Content-Type": tipo } });
+try {
+  const cfg = await (await fetch("/cfg?w=" + w)).json();
+  // OffscreenCanvas + convertToBlob: la codificación PNG no depende de tareas "idle" (toBlob se atoraba con
+  // varios navegadores headless a la vez).
+  const cv = new OffscreenCanvas(cfg.ancho, cfg.alto);
+  const ctx = cv.getContext("2d", { alpha: true });
+  const t0 = performance.now();
+  const esc = await cargarEscena(cfg.escena, { urlArchivo: (r) => "/r?ruta=" + encodeURIComponent(r) });
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const tCarga = performance.now() - t0;
+  const enVuelo = new Set();
+  for (const i of cfg.cuadros) {
+    const t = cfg.desde + i / cfg.fps;
+    esc.dibujar(ctx, t);
+    const blob = await cv.convertToBlob({ type: "image/png" });
+    const p = post("/cuadro/" + i, blob, "image/png").then(() => enVuelo.delete(p));
+    enVuelo.add(p);
+    if (enVuelo.size >= 6) await Promise.race(enVuelo);
+  }
+  await Promise.all(enVuelo);
+  await post("/fin?w=" + w, JSON.stringify({ errores: esc.errores, ms_carga: tCarga, ms_total: performance.now() - t0 }));
+} catch (e) {
+  await post("/fin?w=" + w, JSON.stringify({ fatal: String(e && e.stack || e) }));
+}
+</script>
+</body></html>

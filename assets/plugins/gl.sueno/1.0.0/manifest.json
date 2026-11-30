@@ -1,0 +1,17 @@
+{
+  "formato": "defx/1",
+  "id": "gl.sueno",
+  "version": "1.0.0",
+  "nombre": "Sueño",
+  "categoria": "Suaves",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Ondulación suave tipo recuerdo o sueño.",
+  "autor": "mikolalysenko",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'Dreamy' (https://gl-transitions.com/editor/Dreamy), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "e1f4e87b7f08e2d9"
+}

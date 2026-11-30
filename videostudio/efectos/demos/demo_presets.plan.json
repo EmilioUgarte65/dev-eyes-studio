@@ -1,0 +1,321 @@
+{
+ "formato": "deveyes/plan@1",
+ "proyecto": {
+  "ancho": 1920,
+  "alto": 1080,
+  "fps": 30,
+  "letterbox": {
+   "alto_imagen": 780
+  },
+  "look": {
+   "contraste": 1.06,
+   "saturacion": 1.12,
+   "vineta": "PI/5"
+  },
+  "fundido_entrada": 0.3,
+  "fundido_salida": 1.5,
+  "posiciones": {
+   "barra_inferior": 1008
+  },
+  "codificacion": {
+   "codec": "auto",
+   "calidad": 18
+  },
+  "duracion": 30.0
+ },
+ "fuentes": {
+  "B": {
+   "ruta": "C:/Users/carlo/Videos/Grabaciones de pantalla/Grabación de pantalla 2026-09-29 104051.mp4",
+   "recorte": 4
+  },
+  "musica": "C:/Users/carlo/Downloads/musica_ejemplo.wav"
+ },
+ "colores": {
+  "amarillo": "#FFD23F",
+  "gris": "#9AA3B5"
+ },
+ "tipografias": {
+  "titulo": "C:/Windows/Fonts/seguibl.ttf"
+ },
+ "estilos": {
+  "rotulo": {
+   "tipografia": "titulo",
+   "tamano": 64,
+   "color": "blanco",
+   "borde": 4
+  },
+  "cat": {
+   "tipografia": "titulo",
+   "tamano": 40,
+   "color": "amarillo",
+   "borde": 3
+  },
+  "titulo": {
+   "tipografia": "titulo",
+   "tamano": 150,
+   "color": "blanco"
+  },
+  "grande": {
+   "tipografia": "titulo",
+   "tamano": 120,
+   "color": "amarillo"
+  }
+ },
+ "titulo": "Demo de presets",
+ "timeline": [
+  {
+   "id": "intro_cinematica",
+   "tomas": [
+    {
+     "fuente": "B",
+     "inicio": 176.0,
+     "beats": 8
+    }
+   ],
+   "efectos": [
+    "intro_cinematica"
+   ]
+  },
+  {
+   "id": "impacto",
+   "tomas": [
+    {
+     "fuente": "B",
+     "inicio": 214,
+     "beats": 2
+    },
+    {
+     "fuente": "B",
+     "inicio": 280,
+     "beats": 2
+    },
+    {
+     "fuente": "B",
+     "inicio": 176,
+     "beats": 2
+    },
+    {
+     "fuente": "B",
+     "inicio": 238,
+     "beats": 2
+    }
+   ],
+   "efectos": [
+    "impacto"
+   ]
+  },
+  {
+   "id": "climax_gamer",
+   "tomas": [
+    {
+     "fuente": "B",
+     "inicio": 250,
+     "beats": 4
+    },
+    {
+     "fuente": "B",
+     "inicio": 225,
+     "beats": 4
+    },
+    {
+     "fuente": "B",
+     "inicio": 238,
+     "beats": 4
+    }
+   ],
+   "efectos": [
+    "climax_gamer"
+   ],
+   "transicion": {
+    "tipo": "zoom_blur",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "golpe_manga",
+   "tomas": [
+    {
+     "fuente": "B",
+     "inicio": 152,
+     "beats": 2
+    },
+    {
+     "fuente": "B",
+     "inicio": 186,
+     "beats": 2
+    }
+   ],
+   "efectos": [
+    "golpe_manga"
+   ],
+   "transicion": {
+    "tipo": "destello_cromatico",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "retro_arcade",
+   "tomas": [
+    {
+     "fuente": "B",
+     "inicio": 128.5,
+     "beats": 6
+    }
+   ],
+   "efectos": [
+    "retro_arcade"
+   ],
+   "transicion": {
+    "tipo": "pixel_disolver",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "velocidad",
+   "tomas": [
+    {
+     "fuente": "B",
+     "inicio": 284,
+     "beats": 6
+    }
+   ],
+   "efectos": [
+    "velocidad"
+   ],
+   "transicion": {
+    "tipo": "whip",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "recuerdo_vhs",
+   "tomas": [
+    {
+     "fuente": "B",
+     "inicio": 66,
+     "beats": 4
+    }
+   ],
+   "efectos": [
+    "recuerdo_vhs"
+   ],
+   "transicion": {
+    "tipo": "glitch",
+    "dur": 0.5
+   }
+  },
+  {
+   "id": "cierre_epico",
+   "tomas": [
+    {
+     "fuente": "B",
+     "inicio": 100.3,
+     "beats": 12
+    }
+   ],
+   "efectos": [
+    "cierre_epico"
+   ],
+   "transicion": {
+    "tipo": "light_leak",
+    "dur": 0.5
+   }
+  }
+ ],
+ "overlays": [
+  {
+   "texto": "preset  intro_cinematica",
+   "estilo": "rotulo",
+   "t_in": 0.0,
+   "t_out": 4.0,
+   "anim": "punch",
+   "pos": "barra_inferior"
+  },
+  {
+   "texto": "preset  impacto",
+   "estilo": "rotulo",
+   "t_in": 4.0,
+   "t_out": 8.0,
+   "anim": "punch",
+   "pos": "barra_inferior"
+  },
+  {
+   "texto": "preset  climax_gamer",
+   "estilo": "rotulo",
+   "t_in": 8.0,
+   "t_out": 14.0,
+   "anim": "punch",
+   "pos": "barra_inferior"
+  },
+  {
+   "texto": "preset  golpe_manga",
+   "estilo": "rotulo",
+   "t_in": 14.0,
+   "t_out": 16.0,
+   "anim": "punch",
+   "pos": "barra_inferior"
+  },
+  {
+   "texto": "preset  retro_arcade",
+   "estilo": "rotulo",
+   "t_in": 16.0,
+   "t_out": 19.0,
+   "anim": "punch",
+   "pos": "barra_inferior"
+  },
+  {
+   "texto": "preset  velocidad",
+   "estilo": "rotulo",
+   "t_in": 19.0,
+   "t_out": 22.0,
+   "anim": "punch",
+   "pos": "barra_inferior"
+  },
+  {
+   "texto": "preset  recuerdo_vhs",
+   "estilo": "rotulo",
+   "t_in": 22.0,
+   "t_out": 24.0,
+   "anim": "punch",
+   "pos": "barra_inferior"
+  },
+  {
+   "texto": "preset  cierre_epico",
+   "estilo": "rotulo",
+   "t_in": 24.0,
+   "t_out": 30.0,
+   "anim": "punch",
+   "pos": "barra_inferior"
+  },
+  {
+   "texto": "OBRA MAESTRA",
+   "estilo": "titulo",
+   "t_in": 26.4,
+   "t_out": 30.0,
+   "anim": "caida",
+   "pos": "centro"
+  },
+  {
+   "texto": "+2,500 PTS",
+   "estilo": "grande",
+   "tamano": 90,
+   "t_in": 8.2,
+   "t_out": 11.9,
+   "anim": "contador",
+   "pos": "arriba"
+  }
+ ],
+ "musica": {
+  "fuente": "musica",
+  "bpm": 120,
+  "primer_beat": 0.05,
+  "beats_por_compas": 4,
+  "tramos": [
+   {
+    "compas_desde": 20,
+    "compas_hasta": 35.0,
+    "en": 0.0
+   }
+  ]
+ }
+}

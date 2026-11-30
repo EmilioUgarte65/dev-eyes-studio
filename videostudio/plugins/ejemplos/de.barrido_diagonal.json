@@ -1,0 +1,4 @@
+{"formato": "defx/1", "id": "de.barrido_diagonal", "version": "1.0.0", "nombre": "Barrido diagonal", "categoria": "Barridos",
+ "tipo": "transicion", "motor": "ffmpeg", "descripcion": "Barrido diagonal con borde suave (expresión de xfade).",
+ "autor": "Dev-eyes Studio", "licencia": "MIT", "duracion_sugerida": 0.5,
+ "parametros": [{"id": "suavidad", "nombre": "Suavidad del borde", "tipo": "num", "min": 0.01, "max": 0.5, "defecto": 0.08}]}

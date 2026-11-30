@@ -1,0 +1,8 @@
+{
+  "formato": "defx/2", "id": "usr.aberracion_golpe", "version": "1.0.0", "nombre": "Aberración al golpe",
+  "categoria": "Glitch", "tipo": "efecto", "motor": "glsl",
+  "descripcion": "Separa los canales RGB hacia afuera en cada golpe y vuelve en 3-5 cuadros.",
+  "plano": "post", "zonas": {"respeta_caras": false, "respeta_texto": false}, "duracion_sugerida": 0.3,
+  "parametros": [{"id": "fuerza", "nombre": "Fuerza", "tipo": "num", "min": 0, "max": 1, "defecto": 0.6}],
+  "ejemplos": [{"params": {"fuerza": 0.7}, "desc": "golpe de glitch"}]
+}

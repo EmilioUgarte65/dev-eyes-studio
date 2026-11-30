@@ -1,0 +1,62 @@
+{
+  "formato": "defx/2",
+  "id": "de.pieza_golpe_titulo",
+  "version": "1.0.0",
+  "tipo": "pieza",
+  "motor": "pieza",
+  "codigo": "pieza.json",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "origen": "Recetas de una entrevista v2 (cues con golpe, flash y sonido) y la firma de unos teasers.",
+  "nombre": "Golpe de título",
+  "categoria": "Piezas",
+  "descripcion": "Receta lista: título slam que ATERRIZA en el cue (palabra o golpe) + flash de corte + golpe grave con retumbe. Para ganchos, preguntas y remates.",
+  "parametros": [
+    {
+      "id": "texto",
+      "nombre": "Texto (| = otro renglón)",
+      "tipo": "texto",
+      "defecto": "¡NO TE LO|PIERDAS!"
+    },
+    {
+      "id": "linea_clave",
+      "nombre": "Renglón clave",
+      "tipo": "int",
+      "min": -4,
+      "max": 3,
+      "defecto": -1,
+      "animable": false
+    },
+    {
+      "id": "color_a",
+      "nombre": "Clave: color de arriba",
+      "tipo": "color",
+      "defecto": "#FFF36A",
+      "animable": false
+    },
+    {
+      "id": "color_b",
+      "nombre": "Clave: color de abajo",
+      "tipo": "color",
+      "defecto": "#FF8A1A",
+      "animable": false
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {
+        "texto": "¿YA VISTE|LO NUEVO|DE HOY?",
+        "linea_clave": 1
+      },
+      "desc": "En el plan: {\"elemento\": \"de.pieza_golpe_titulo@1.0.0\", \"cue\": \"c_gancho\", \"params\": {...}} — el renglón clave cae justo en el cue."
+    }
+  ],
+  "requiere": [
+    "de.texto_slam@1.0.0"
+  ],
+  "critica": {
+    "puntaje": 10.0,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

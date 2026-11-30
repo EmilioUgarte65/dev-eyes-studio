@@ -1,0 +1,17 @@
+{
+  "formato": "defx/1",
+  "id": "gl.quemado",
+  "version": "1.0.0",
+  "nombre": "Quemado",
+  "categoria": "Luz",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Destello cálido que quema la imagen.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'burn' (https://gl-transitions.com/editor/burn), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "818f96728f601d83"
+}

@@ -1,0 +1,47 @@
+{
+  "formato": "defx/1",
+  "id": "gl.cuadros_barrido",
+  "version": "1.0.0",
+  "nombre": "Barrido de cuadros",
+  "categoria": "Retro",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Barrido diagonal por cuadros.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'squareswire' (https://gl-transitions.com/editor/squareswire), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "squares",
+      "nombre": "squares",
+      "tipo": "vec2",
+      "defecto": [
+        10.0,
+        10.0
+      ],
+      "animable": false
+    },
+    {
+      "id": "direction",
+      "nombre": "direction",
+      "tipo": "vec2",
+      "defecto": [
+        1.0,
+        -0.5
+      ],
+      "animable": false
+    },
+    {
+      "id": "smoothness",
+      "nombre": "smoothness",
+      "tipo": "num",
+      "defecto": 1.6,
+      "min": 0.0,
+      "max": 6.4,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "e462476a9dc52886"
+}

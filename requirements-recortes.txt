@@ -1,0 +1,22 @@
+# Dev-eyes Studio - recortes de persona (videostudio/recortes): texto detrás de la persona, freeze tipo sticker y PiP.
+# Opcional: sin esto, los recortes caen al comportamiento neutro (detras_persona se ve como delante; freeze sin recorte).
+# Probado el 9-nov-2026 con Python 3.12.10, mediapipe 1.0.1, pymatting 1.1.16, OpenCV 5.0.0 en Windows 11 (solo CPU).
+#
+# mediapipe va SIN dependencias (igual que requirements-caras.txt) para que pip no meta opencv-contrib-python:
+#   python -m pip install --no-deps mediapipe==1.0.1 absl-py
+#   python -m pip install -r requirements-recortes.txt
+#
+# Modelos (no pip): se bajan solos al primer uso de la URL versionada de Google a %LOCALAPPDATA%\DevEyesStudio\modelos
+# y se comprueba su sha256 (videostudio/recortes/modelos.py):
+#   selfie_segmenter.tflite           244 KB  (video: ~14 ms por cuadro en CPU)
+#   selfie_multiclass_256x256.tflite   16 MB  (freeze en alta: fondo/pelo/piel/ropa, ~210 ms por llamada)
+# NO se usa rembg u2net_human_seg (168 MB): ver docs/recortes.md §5 (no mejoraba lo bastante para su peso).
+
+mediapipe==1.0.1        # Apache-2.0. Segmentador de selfie (Tasks ImageSegmenter). Instalar con --no-deps (arriba)
+absl-py>=2.1            # lo pide mediapipe
+opencv-python>=4.8      # ya en requirements-analisis.txt: guided filter, flujo DIS, distancias
+numpy>=1.26
+
+# --- opcional: matting closed-form del freeze (solo con DEVEYES_RECORTES_MATTING=1; apagado por defecto porque casi no
+# se nota bajo el contorno blanco y tarda 23–256 s por cuadro, medido el 9-nov) ---
+# pymatting>=1.1.16     # MIT. Levin closed-form; usa numba (caché en <caché>\numba) y scipy (ya instalados aquí)

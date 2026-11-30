@@ -1,0 +1,6 @@
+{
+  "formato": "defx/2", "id": "usr.caja_monedas", "version": "1.0.0", "nombre": "Caja de monedas",
+  "categoria": "SFX", "tipo": "sonido", "motor": "audio",
+  "descripcion": "Clic seco de cajón + tintineo de monedas (cristal granulado) con un golpe grave corto; sin campanitas.",
+  "parametros": []
+}

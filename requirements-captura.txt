@@ -1,0 +1,12 @@
+# Dev-eyes Studio - captura de programas (videostudio/programa): pegar la liga de una web app o de un repo de GitHub
+# Instalar:  python -m pip install -r requirements-captura.txt
+# Probado el 9-nov-2026 con Python 3.12.10, Playwright 1.63.0, Edge 157 y ffmpeg 8.1 en Windows 11.
+#
+# NO hace falta `playwright install`: la captura usa el Edge (o Chrome) que ya trae Windows, el mismo que encuentra
+# videostudio.animacion.render.buscar_navegador() ($DEVEYES_NAVEGADOR para otro). Los navegadores que descarga
+# Playwright no se usan (pesan ~500 MB y su versión casi nunca coincide).
+# Base ya instalada por otros requirements: Pillow, numpy, fastapi. Externo: ffmpeg/ffprobe en el PATH.
+
+playwright==1.63.0      # Apache-2.0. Maneja el Edge del sistema por CDP (navegador.py)
+httpx>=0.27             # descargas chicas (manifest, logos, API de GitHub) con topes; probado 0.28.1
+lxml>=5.0               # leer el HTML cuando no hay navegador (respaldo); probado 6.1.3

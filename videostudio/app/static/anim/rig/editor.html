@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor de huesos · Dev-eyes Studio</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="editor.css">
+<script src="../../vendor/lucide/lucide.js"></script>
+</head>
+<body>
+<header class="barra-rig">
+  <button id="b-volver" class="btn chico" title="Volver al editor (Esc)"><span data-ico="chevron-left"></span> Volver al editor</button>
+  <nav class="migaja" aria-label="Ubicación"><span id="mg-proy">Proyecto</span><span data-ico="chevron-right" data-tam="12"></span><span id="mg-vista">Rig</span><span data-ico="chevron-right" data-tam="12"></span><span>Personaje: <select id="lista" title="Personaje (rig) que editas" aria-label="Personaje"></select></span></nav>
+  <div class="segmentado" role="tablist" aria-label="Modo del editor">
+    <button id="tab-huesos" role="tab" aria-pressed="true" data-pestana="huesos" title="Huesos, malla y pesos del personaje">Rig</button>
+    <button id="tab-animar" role="tab" aria-pressed="false" data-pestana="animar" title="Animaciones: biblioteca, keyframes, títere, video e IA">Animar</button>
+  </div>
+  <span class="solo-huesos grupo">
+    <button id="b-nuevo" class="btn chico" title="Crear un personaje (rig) desde una imagen"><span data-ico="image"></span> Nuevo desde imagen…</button>
+    <button id="b-pesos" class="btn chico" title="Recalcular pesos con los huesos actuales (difusión de calor)">Recalcular pesos</button>
+    <button id="b-remallar" class="btn chico" title="Rehacer malla y pesos (si agregaste huesos fuera de la figura)">Remallar</button>
+  </span>
+  <span class="solo-animar grupo">
+    <button id="an-nueva" class="btn chico" title="Animación nueva vacía: poses con keyframes (N)"><span data-ico="plus"></span> Nueva</button>
+    <button id="an-video" class="btn chico" title="Captura de movimiento desde un video de referencia"><span data-ico="video"></span> Desde video…</button>
+    <button id="an-ia" class="btn chico" title="Describe el movimiento y la IA lo anima"><span data-ico="sparkles"></span> Con IA…</button>
+    <button id="an-combinar" class="btn chico" title="Encadenar clips, capas con máscara y velocidad"><span data-ico="layers"></span> Combinar…</button>
+  </span>
+  <span id="estado" class="estado" aria-live="polite"></span>
+  <span id="semaforo" class="chip" hidden title="Calidad del rig"></span>
+  <button id="b-deshacer" class="icono-btn" title="Deshacer (Ctrl+Z)"><span data-ico="undo-2"></span></button>
+  <button id="b-ayuda" class="icono-btn" title="Ayuda y atajos (?)"><span data-ico="circle-help"></span></button>
+  <button id="b-guardar" class="btn primario chico" title="Guardar (Ctrl+S)"><span data-ico="check"></span> Guardar</button>
+</header>
+
+<main class="cuerpo-rig">
+  <nav class="herramientas" aria-label="Herramientas">
+    <div class="solo-huesos col">
+      <button class="herr activo" data-modo="mover" title="Mover: arrastra las articulaciones para ubicar los huesos sobre el dibujo (V). Mayús: solo ese extremo"><span data-ico="mouse-pointer-2"></span><span>Mover</span></button>
+      <button class="herr" data-modo="agregar" title="Agregar: arrastra desde un extremo para crear un hueso hijo (A)"><span data-ico="plus"></span><span>Agregar</span></button>
+      <button class="herr" data-modo="borrar" title="Borrar: toca un hueso; sus hijos y pesos pasan a su padre (X)"><span data-ico="trash-2"></span><span>Borrar</span></button>
+      <button class="herr" data-modo="pintar" title="Pincel: pinta cuánto mueve el hueso seleccionado a la malla (B). Alt o clic derecho: restar"><span data-ico="pencil"></span><span>Pincel</span></button>
+      <button class="herr" data-modo="ik" title="IK: el extremo del hueso seleccionado sigue al puntero, para probar cómo se dobla (I)"><span data-ico="crosshair"></span><span>IK</span></button>
+    </div>
+    <div class="solo-animar col">
+      <button class="herr activo" data-amodo="rotar" title="Rotar: arrastra un hueso para girarlo; crea un keyframe en el cabezal (R)"><span data-ico="rotate-ccw"></span><span>Rotar</span></button>
+      <button class="herr" data-amodo="ik" title="Manos y pies: arrástralos y el brazo o la pierna se doblan solos (IK) (I)"><span data-ico="crosshair"></span><span>Manos/pies</span></button>
+      <button class="herr" data-amodo="raiz" title="Raíz: mueve todo el cuerpo (subir, bajar, avanzar) (G)"><span data-ico="move-vertical"></span><span>Raíz</span></button>
+      <button class="herr" data-amodo="titere" title="Títere: arrastra manos y pies mientras corre el tiempo y se graba el movimiento (T)"><span data-ico="person-standing"></span><span>Títere</span></button>
+    </div>
+    <hr>
+    <label class="chk" title="Ver la malla de triángulos"><input type="checkbox" id="v-malla" checked> Malla</label>
+    <label class="chk solo-huesos" title="Ver el peso del hueso seleccionado"><input type="checkbox" id="v-pesos" checked> Pesos</label>
+    <label class="chk" title="Ver los huesos"><input type="checkbox" id="v-huesos" checked> Huesos</label>
+    <label class="chk solo-animar" title="Papel cebolla: fantasmas de las poses anterior y siguiente"><input type="checkbox" id="v-cebolla" checked> Cebolla</label>
+  </nav>
+
+  <section class="lienzo-caja">
+    <canvas id="lienzo" aria-label="Lienzo del personaje"></canvas>
+    <div class="ayuda" id="ayuda">Rueda: zoom · Botón central o Espacio: mover vista · Doble clic: encuadrar</div>
+    <div class="grabando" id="grabando" hidden><span class="punto"></span> Grabando títere: arrastra una mano o un pie</div>
+  </section>
+
+  <aside class="panel">
+    <div class="solo-huesos">
+      <h3>Hueso</h3>
+      <div class="fila"><label for="h-nombre">Nombre</label><input id="h-nombre" type="text"></div>
+      <div class="fila"><label for="h-padre">Padre</label><select id="h-padre"></select></div>
+      <div class="fila"><label for="h-z">Capa (z)</label><input id="h-z" type="number" step="1" placeholder="auto"></div>
+      <ul id="arbol" class="arbol"></ul>
+      <h3>Pose de reposo</h3>
+      <div class="fila"><label for="r-reposo">Brazos</label><select id="r-reposo" title="Cómo está dibujado el personaje en reposo. Las animaciones se aplican contra una pose canónica (brazos abajo) sumando esta diferencia, con el espejo correcto de cada lado.">
+        <option value="auto">Automática</option><option value="abajo">Brazos abajo</option><option value="A">Pose en A</option><option value="T">Pose en T</option></select></div>
+      <p class="nota" id="r-reposo-info"></p>
+      <h3>Pincel</h3>
+      <div class="fila"><label for="p-radio">Radio</label><input id="p-radio" type="range" min="4" max="160" value="40"><span id="p-radio-v" class="num">40</span></div>
+      <div class="fila"><label for="p-fuerza">Fuerza</label><input id="p-fuerza" type="range" min="1" max="100" value="25"><span id="p-fuerza-v" class="num">25</span></div>
+      <h3>Probar animación procedural</h3>
+      <div class="fila"><label for="a-nombre">Animación</label><select id="a-nombre"></select></div>
+      <div class="fila"><label for="a-vel">Velocidad</label><input id="a-vel" type="range" min="0.1" max="3" step="0.1" value="1"><span id="a-vel-v" class="num">1</span></div>
+      <div class="fila"><label for="a-amp">Amplitud</label><input id="a-amp" type="range" min="0" max="2" step="0.05" value="1"><span id="a-amp-v" class="num">1</span></div>
+      <div class="fila"><label for="a-bpm">BPM</label><input id="a-bpm" type="number" min="40" max="220" value="120"></div>
+      <div class="fila"><button id="a-play" class="btn chico"><span data-ico="play"></span> Reproducir</button><button id="a-reposo" class="btn chico fantasma">Reposo</button></div>
+      <p class="nota" id="info"></p>
+    </div>
+
+    <div class="solo-animar">
+      <h3>Biblioteca</h3>
+      <div class="fila"><input id="bib-buscar" type="search" placeholder="Buscar animación…" aria-label="Buscar animación"></div>
+      <ul id="bib" class="bib" aria-label="Animaciones"></ul>
+      <div class="fila acciones-bib">
+        <button id="bib-dup" class="btn chico" title="Duplicar la animación seleccionada"><span data-ico="copy"></span> Duplicar</button>
+        <button id="bib-ren" class="btn chico" title="Renombrar la animación"><span data-ico="pencil"></span> Renombrar</button>
+        <button id="bib-borrar" class="icono-btn" title="Borrar la animación"><span data-ico="trash-2"></span></button>
+      </div>
+      <h3>Clip</h3>
+      <div class="fila"><label for="c-nombre">Nombre</label><input id="c-nombre" type="text"></div>
+      <div class="fila"><label for="c-dur">Duración</label><input id="c-dur" type="number" min="0.1" max="60" step="0.05" title="Al cambiarla, los keyframes se escalan"><span class="muy-tenue">s</span></div>
+      <div class="fila"><label for="c-bucle">Bucle</label><label class="interruptor" title="Se repite en ciclo"><input id="c-bucle" type="checkbox"></label>
+        <label for="c-vel" class="corta">Vista</label><input id="c-vel" type="number" min="0.1" max="4" step="0.1" value="1" title="Velocidad de la vista previa (no cambia el clip)"></div>
+      <div class="fila"><label for="c-ease">Curvas</label><select id="c-ease" title="Easing por defecto entre keyframes"></select></div>
+      <div class="fila"><label for="c-ambito">Guardar en</label><select id="c-ambito" title="Biblioteca global o solo este proyecto"><option value="">Biblioteca global</option></select></div>
+      <h3>Keyframe</h3>
+      <div class="fila"><label for="k-ease">Easing</label><select id="k-ease" title="Curva del tramo que sale del keyframe seleccionado"></select></div>
+      <div class="rejilla-bt">
+        <button id="k-copiar" class="btn chico" title="Copiar la pose del cabezal (Ctrl+C)"><span data-ico="copy"></span> Copiar pose</button>
+        <button id="k-pegar" class="btn chico" title="Pegar la pose en el cabezal (Ctrl+V)">Pegar pose</button>
+        <button id="k-espejo" class="btn chico" title="Espejo izquierda-derecha de la pose del cabezal (M)"><span data-ico="arrow-right-left"></span> Espejo I↔D</button>
+        <button id="k-clave" class="btn chico" title="Keyframe de todos los huesos en el cabezal (K)"><span data-ico="diamond"></span> Clave aquí</button>
+        <button id="k-borrar" class="btn chico peligro" title="Borrar el keyframe seleccionado (Supr)"><span data-ico="trash-2"></span> Borrar clave</button>
+      </div>
+      <p class="nota" id="an-info"></p>
+    </div>
+  </aside>
+
+  <section class="linea solo-animar" aria-label="Línea de tiempo de la animación">
+    <div class="transporte">
+      <button id="lt-inicio" class="icono-btn" title="Ir al inicio (Inicio)"><span data-ico="skip-back"></span></button>
+      <button id="lt-prev" class="icono-btn" title="Keyframe anterior (,)"><span data-ico="step-back"></span></button>
+      <button id="lt-play" class="icono-btn" title="Reproducir / pausa (Espacio)"><span data-ico="play"></span></button>
+      <button id="lt-sig" class="icono-btn" title="Keyframe siguiente (.)"><span data-ico="step-forward"></span></button>
+      <span id="lt-tiempo" class="tiempo num">0.00 / 0.00 s</span>
+      <span class="muy-tenue pequeno">Gira o mueve huesos en el cabezal para crear keyframes · doble clic en una fila: clave · arrastra un rombo para moverlo</span>
+    </div>
+    <div class="lt-scroll"><canvas id="lt"></canvas></div>
+  </section>
+</main>
+
+<dialog id="dlg-nuevo" class="dlg-chico">
+  <form method="dialog" id="f-nuevo">
+    <div class="dlg-cab"><h2>Nuevo personaje desde imagen</h2></div>
+    <div class="dlg-cuerpo">
+      <div class="fila"><label>Imagen</label><input type="file" id="n-archivo" accept="image/*" required></div>
+      <div class="fila"><label>Nombre</label><input type="text" id="n-nombre" placeholder="(nombre del archivo)"></div>
+      <div class="fila"><label>Tipo</label><select id="n-tipo">
+        <option value="auto">Automático (IA decide)</option><option value="humanoide">Humanoide</option>
+        <option value="cuadrupedo">Cuadrúpedo (experimental)</option><option value="objeto">Objeto (eje medial)</option></select></div>
+      <div class="fila"><label>Cuadro</label><input type="number" id="n-cuadro" min="0" placeholder="hoja de sprites: 0, 1…"></div>
+      <div class="fila"><label>Huesos</label><input type="number" id="n-huesos" min="1" max="40" value="6" title="solo objetos"></div>
+      <div class="fila"><label>Raíz</label><select id="n-raiz"><option>auto</option><option>izquierda</option><option>derecha</option><option>arriba</option><option>abajo</option><option>centro</option></select></div>
+    </div>
+    <menu><button value="cancelar" class="btn" formnovalidate>Cancelar</button><button value="ok" class="btn primario">Crear</button></menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-regenerar" class="dlg-chico">
+  <form method="dialog">
+    <div class="dlg-cab"><h2><span data-ico="wand-sparkles"></span> Hay una versión nueva de este personaje</h2></div>
+    <div class="dlg-cuerpo"><p class="tenue">Se creó con la versión anterior del rigging: al animarlo puede partirse, estirar la ropa o sacar
+      los huesos de su lugar. La versión nueva separa brazos y piernas en piezas que se estiran en las uniones, rellena lo que queda
+      detrás, corrige los huesos y mide la calidad. Se guarda un respaldo (rig.v1.json).</p></div>
+    <menu><button value="no" class="btn fantasma">Ahora no</button><button value="regenerar" class="btn primario" autofocus>Regenerar con la versión nueva</button></menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-salir" class="dlg-chico">
+  <form method="dialog">
+    <div class="dlg-cab"><h2>¿Guardar cambios antes de salir?</h2></div>
+    <div class="dlg-cuerpo"><p class="tenue" id="salir-msg">Hay cambios sin guardar.</p></div>
+    <menu><button value="cancelar" class="btn fantasma">Cancelar</button><button value="descartar" class="btn peligro">Descartar</button><button value="guardar" class="btn primario" autofocus>Guardar</button></menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-ayuda" class="dlg-chico">
+  <form method="dialog">
+    <div class="dlg-cab"><h2><span data-ico="circle-help"></span> Editor de huesos</h2><button value="x" class="icono-btn" title="Cerrar (Esc)"><span data-ico="x"></span></button></div>
+    <div class="dlg-cuerpo ayuda-txt">
+      <p><b>Rig</b>: ubica los huesos sobre el dibujo. <kbd>V</kbd> Mover · <kbd>A</kbd> Agregar · <kbd>X</kbd> Borrar · <kbd>B</kbd> Pincel de pesos · <kbd>I</kbd> probar IK.</p>
+      <p><b>Animar</b>: elige una animación de la biblioteca o crea una.</p>
+      <ul>
+        <li><b>Poses</b>: mueve el cabezal, gira huesos (<kbd>R</kbd>) o arrastra manos y pies (<kbd>I</kbd>); cada cambio es un keyframe (rombo). Copiar/pegar pose, espejo <kbd>M</kbd>, clave de todo <kbd>K</kbd>.</li>
+        <li><b>Títere</b> (<kbd>T</kbd>): arrastra una mano o un pie; el tiempo corre y se graba con suavizado.</li>
+        <li><b>Desde video</b>: sube o graba a una persona haciendo el movimiento.</li>
+        <li><b>Con IA</b>: describe el movimiento con palabras.</li>
+        <li><b>Combinar</b>: encadena clips con transición y agrega capas (p. ej. caminar + saludar solo con el brazo).</li>
+      </ul>
+      <p><kbd>Espacio</kbd> reproducir · <kbd>,</kbd> <kbd>.</kbd> keyframe anterior/siguiente · <kbd>Ctrl</kbd>+<kbd>S</kbd> guardar · <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Esc</kbd> volver al editor.</p>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-video" class="dlg-chico">
+  <form method="dialog">
+    <div class="dlg-cab"><h2><span data-ico="video"></span> Animación desde un video</h2></div>
+    <div class="dlg-cuerpo">
+      <p class="tenue pequeno">Sube o graba un video de una persona haciendo el movimiento (cuerpo entero; de perfil funciona mejor). La pose se estima cuadro a cuadro con RTMPose y se convierte en rotaciones de los huesos.</p>
+      <div class="fila"><label>Video</label><input type="file" id="v-archivo" accept="video/*"></div>
+      <div class="fila"><label></label><button type="button" id="v-grabar" class="btn chico"><span data-ico="video"></span> Grabar con la cámara</button></div>
+      <video id="v-cam" muted playsinline hidden></video>
+      <div class="fila"><label>Nombre</label><input type="text" id="v-nombre" placeholder="captura"></div>
+      <div class="fila"><label>Raíz</label><select id="v-raiz"><option value="fija">Fija (en el lugar)</option><option value="libre">Libre (se desplaza)</option></select></div>
+      <div class="fila"><label>Tramo</label><input type="number" id="v-desde" min="0" step="0.1" placeholder="desde (s)"><input type="number" id="v-hasta" min="0" step="0.1" placeholder="hasta (s)"></div>
+      <div class="fila"><label>Suavizado</label><input type="range" id="v-suave" min="0" max="4" step="0.5" value="1.5"><span id="v-suave-v" class="num">1.5</span></div>
+      <div class="fila"><label>Bucle</label><label class="interruptor"><input type="checkbox" id="v-bucle"></label></div>
+      <div class="barra" id="v-prog" hidden><div></div></div>
+      <p class="nota" id="v-msg"></p>
+    </div>
+    <menu><button value="cancelar" class="btn" formnovalidate>Cerrar</button><button type="button" id="v-ok" class="btn primario">Capturar</button></menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-ia" class="dlg-chico">
+  <form method="dialog">
+    <div class="dlg-cab"><h2><span data-ico="sparkles"></span> Animación con IA</h2></div>
+    <div class="dlg-cuerpo">
+      <textarea id="ia-texto" rows="3" placeholder="Ej.: salta, gira y celebra con los brazos arriba"></textarea>
+      <div class="fila"><label>Duración</label><input type="number" id="ia-dur" min="0.5" max="10" step="0.5" placeholder="auto"><span class="muy-tenue">s</span></div>
+      <p class="nota" id="ia-msg">Una llamada corta a Claude con la lista de huesos y sus límites. El resultado se valida y queda en la línea de tiempo para ajustarlo antes de guardar.</p>
+    </div>
+    <menu><button value="cancelar" class="btn" formnovalidate>Cerrar</button><button type="button" id="ia-ok" class="btn primario"><span data-ico="sparkles"></span> Generar</button></menu>
+  </form>
+</dialog>
+
+<dialog id="dlg-comb" class="dlg-chico">
+  <form method="dialog">
+    <div class="dlg-cab"><h2><span data-ico="layers"></span> Combinar animaciones</h2></div>
+    <div class="dlg-cuerpo">
+      <h3>Encadenar</h3>
+      <div id="cb-sec"></div>
+      <div class="fila"><button type="button" id="cb-mas" class="btn chico"><span data-ico="plus"></span> Agregar clip</button></div>
+      <div class="fila"><label>Transición</label><input type="number" id="cb-mezcla" min="0" max="2" step="0.05" value="0.3"><span class="muy-tenue">s de fundido</span></div>
+      <div class="fila"><label>Velocidad</label><input type="number" id="cb-vel" min="0.1" max="4" step="0.1" value="1"></div>
+      <h3>Capa encima (opcional)</h3>
+      <div class="fila"><label>Clip</label><select id="cb-capa"><option value="">(ninguna)</option></select></div>
+      <div class="fila"><label>Solo en</label><select id="cb-mascara">
+        <option value="brazo_i,antebrazo_i,mano_i">Brazo del frente</option><option value="brazo_d,antebrazo_d,mano_d">Brazo de atrás</option>
+        <option value="brazo_i,antebrazo_i,mano_i,brazo_d,antebrazo_d,mano_d">Ambos brazos</option><option value="cabeza">Cabeza</option>
+        <option value="torso,cabeza,brazo_i,antebrazo_i,mano_i,brazo_d,antebrazo_d,mano_d">Medio cuerpo superior</option>
+        <option value="muslo_i,pierna_i,pie_i,muslo_d,pierna_d,pie_d">Piernas</option></select></div>
+      <div class="fila"><label>Tramo</label><input type="number" id="cb-desde" min="0" step="0.1" value="0" placeholder="desde"><input type="number" id="cb-hasta" min="0" step="0.1" placeholder="hasta (fin)"></div>
+      <div class="fila"><label>Bucle</label><label class="interruptor"><input type="checkbox" id="cb-bucle"></label></div>
+      <p class="nota" id="cb-msg"></p>
+    </div>
+    <menu><button value="cancelar" class="btn" formnovalidate>Cerrar</button><button type="button" id="cb-ok" class="btn primario">Combinar</button></menu>
+  </form>
+</dialog>
+
+<script type="module" src="editor.js"></script>
+</body>
+</html>

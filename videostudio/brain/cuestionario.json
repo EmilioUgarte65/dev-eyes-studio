@@ -1,0 +1,467 @@
+{
+  "version": "de-cuestionario/1",
+  "descripcion": "Checklist interno de la entrevista (la conversación con Claude lo va llenando; ya no se muestra como formulario). Las respuestas se guardan como {id: valor} en <proyecto>/cuestionario.json y se mandan tal cual (solo las respondidas) al pedir el plan. Las de \"grupo\": \"entrevista\" describen el problema (para qué, para quién...).",
+  "preguntas": [
+    {
+      "id": "objetivo",
+      "grupo": "entrevista",
+      "texto": "Para qué es el video y dónde se verá",
+      "tipo": "texto",
+      "ejemplo": "Anunciar el lanzamiento en redes y en la feria"
+    },
+    {
+      "id": "publico",
+      "grupo": "entrevista",
+      "texto": "Quién lo verá",
+      "tipo": "texto",
+      "ejemplo": "Jugadores de 13 a 25 años"
+    },
+    {
+      "id": "reaccion",
+      "grupo": "entrevista",
+      "texto": "Qué deben sentir o hacer al terminar",
+      "tipo": "texto",
+      "ejemplo": "Emocionarse y buscar el juego"
+    },
+    {
+      "id": "diferenciador",
+      "grupo": "entrevista",
+      "texto": "Qué hace especial al juego o producto",
+      "tipo": "texto"
+    },
+    {
+      "id": "tono",
+      "grupo": "entrevista",
+      "texto": "Tono (épico, divertido, elegante, serio...)",
+      "tipo": "texto"
+    },
+    {
+      "id": "referencias",
+      "grupo": "entrevista",
+      "texto": "Videos de referencia que le gustan",
+      "tipo": "texto"
+    },
+    {
+      "id": "evitar",
+      "grupo": "entrevista",
+      "texto": "Qué evitar (temas, palabras, estilos)",
+      "tipo": "texto"
+    },
+    {
+      "id": "fecha_limite",
+      "grupo": "entrevista",
+      "texto": "Fecha límite",
+      "tipo": "texto"
+    },
+    {
+      "id": "tipo_video",
+      "texto": "¿Qué tipo de video es? (lo primero que se pregunta)",
+      "tipo": "opcion",
+      "requerido": true,
+      "opciones": [
+        {
+          "valor": "videojuego",
+          "etiqueta": "Tráiler o gameplay de videojuego"
+        },
+        {
+          "valor": "marketing",
+          "etiqueta": "Marketing (anuncio, promoción, lanzamiento)"
+        },
+        {
+          "valor": "app",
+          "etiqueta": "Promo de app o programa (pego la liga)"
+        },
+        {
+          "valor": "producto",
+          "etiqueta": "Comercial de producto"
+        },
+        {
+          "valor": "entrevista",
+          "etiqueta": "Entrevista o testimonio"
+        },
+        {
+          "valor": "tutorial",
+          "etiqueta": "Tutorial o demo de software"
+        },
+        {
+          "valor": "educativo",
+          "etiqueta": "Educativo (explicación, clase, pasos)"
+        },
+        {
+          "valor": "evento",
+          "etiqueta": "Evento o expo"
+        },
+        {
+          "valor": "ejecutiva",
+          "etiqueta": "Presentación ejecutiva"
+        },
+        {
+          "valor": "entretenimiento",
+          "etiqueta": "Entretenimiento (sketch, historia, reacción)"
+        },
+        {
+          "valor": "memes",
+          "etiqueta": "Memes"
+        },
+        {
+          "valor": "redes",
+          "etiqueta": "Redes sociales (reel corto)"
+        },
+        {
+          "valor": "otro",
+          "etiqueta": "Otro (lo describo)"
+        },
+        {
+          "valor": "epico",
+          "etiqueta": "Tráiler épico (tipo anterior)",
+          "oculta": true
+        },
+        {
+          "valor": "comercial",
+          "etiqueta": "Comercial (tipo anterior)",
+          "oculta": true
+        },
+        {
+          "valor": "ejecutivo",
+          "etiqueta": "Ejecutivo (tipo anterior)",
+          "oculta": true
+        }
+      ],
+      "default": "videojuego",
+      "ayuda": "Define cómo se analizan los videos (perfil de análisis: videostudio/analysis/perfiles) y la plantilla del plan."
+    },
+    {
+      "id": "tipo_detalle",
+      "texto": "Si el tipo es «otro»: cómo lo describe el usuario",
+      "tipo": "texto"
+    },
+    {
+      "id": "familia",
+      "texto": "Receta del plan cuando el tipo no basta (déjala vacía si el tipo ya lo dice): teaser = desde cero o corto con gancho, explicativo = infografías con narrador, reel = persona a cámara con mucha energía, anuncio = chiste o anuncio de ≤ 10 s",
+      "tipo": "opcion",
+      "opciones": [
+        {"valor": "entrevista", "etiqueta": "Entrevista o testimonio"},
+        {"valor": "tutorial", "etiqueta": "Tutorial o grabación de pantalla"},
+        {"valor": "evento", "etiqueta": "Resumen de evento (muchos clips)"},
+        {"valor": "producto", "etiqueta": "Video de producto"},
+        {"valor": "reel", "etiqueta": "Vlog o reel"},
+        {"valor": "teaser", "etiqueta": "Teaser o promo (≤ 15 s, también desde cero)"},
+        {"valor": "explicativo", "etiqueta": "Explicativo con infografías"},
+        {"valor": "anuncio", "etiqueta": "Anuncio corto o meme"},
+        {"valor": "app", "etiqueta": "Promo de app o programa", "oculta": true},
+        {"valor": "epico", "etiqueta": "Tráiler épico", "oculta": true},
+        {"valor": "comercial", "etiqueta": "Comercial", "oculta": true},
+        {"valor": "ejecutivo", "etiqueta": "Presentación ejecutiva", "oculta": true}
+      ],
+      "ayuda": "La lee analysis.perfiles.familia_de: manda sobre la plantilla del tipo de video (brain/prompts/plan_<familia>.md)."
+    },
+    {
+      "id": "oferta",
+      "grupo": "entrevista",
+      "texto": "Marketing: producto, oferta o promoción y su vigencia",
+      "tipo": "texto"
+    },
+    {
+      "id": "nivel_publico",
+      "grupo": "entrevista",
+      "texto": "Educativo: nivel del público (principiante, intermedio, experto)",
+      "tipo": "texto"
+    },
+    {
+      "id": "aprendizaje",
+      "grupo": "entrevista",
+      "texto": "Educativo: qué deben aprender o poder hacer al final",
+      "tipo": "texto"
+    },
+    {
+      "id": "chiste",
+      "grupo": "entrevista",
+      "texto": "Memes/entretenimiento: cuál es el chiste o el remate",
+      "tipo": "texto"
+    },
+    {
+      "id": "formato_meme",
+      "grupo": "entrevista",
+      "texto": "Memes: formato (texto arriba y abajo, reacción, «cuando…») y la referencia",
+      "tipo": "texto"
+    },
+    {
+      "id": "url_programa",
+      "grupo": "entrevista",
+      "texto": "Promo de app: liga del programa (web app, página o repo de GitHub)",
+      "tipo": "texto",
+      "ejemplo": "https://mi-app.ejemplo.com"
+    },
+    {
+      "id": "acceso_programa",
+      "grupo": "entrevista",
+      "texto": "Promo de app: cómo se entra (libre, o con una cuenta de demo que se da aparte; nunca contraseñas en el chat ni datos de clientes reales)",
+      "tipo": "texto",
+      "ejemplo": "Pide iniciar sesión; hay cuenta de demo"
+    },
+    {
+      "id": "objetivo_promo",
+      "grupo": "entrevista",
+      "texto": "Promo de app: para qué es",
+      "tipo": "opcion",
+      "opciones": [
+        {
+          "valor": "lanzamiento",
+          "etiqueta": "Lanzamiento o expectativa"
+        },
+        {
+          "valor": "adopcion_interna",
+          "etiqueta": "Que el equipo la use (adopción interna)"
+        },
+        {
+          "valor": "venta",
+          "etiqueta": "Vender o conseguir clientes"
+        },
+        {
+          "valor": "tutorial_corto",
+          "etiqueta": "Tutorial corto (cómo se usa)"
+        }
+      ]
+    },
+    {
+      "id": "tipo_pieza",
+      "grupo": "entrevista",
+      "texto": "Promo de app: qué pieza (teaser y promo duran máximo 15 s; tráiler ~1 min; presentación ~2 min)",
+      "tipo": "opcion",
+      "opciones": [
+        {
+          "valor": "teaser",
+          "etiqueta": "Teaser de expectativa (≤ 15 s, insinúa sin revelar)"
+        },
+        {
+          "valor": "promo",
+          "etiqueta": "Promo corta (≤ 15 s, muestra la app y qué hacer)"
+        },
+        {
+          "valor": "trailer",
+          "etiqueta": "Tráiler (alrededor de 1 minuto)"
+        },
+        {
+          "valor": "presentacion",
+          "etiqueta": "Presentación para aprobar o vender (unos 2 minutos)"
+        }
+      ]
+    },
+    {
+      "id": "piezas",
+      "grupo": "entrevista",
+      "texto": "Promo de app: cuántos videos y la idea elegida de cada uno (de 3 ideas propuestas con un boceto de una línea)",
+      "tipo": "lista_texto",
+      "ejemplo": [
+        "1: la notificación cae, se abre el tablero y sale el logo",
+        "2: antes y después de la misma tarea"
+      ]
+    },
+    {
+      "id": "fecha_lanzamiento",
+      "grupo": "entrevista",
+      "texto": "Promo de app: fecha de lanzamiento o estreno (los teasers insinúan sin revelar lo que aún no sale)",
+      "tipo": "texto",
+      "ejemplo": "Lunes 9 de noviembre"
+    },
+    {
+      "id": "tienda",
+      "grupo": "entrevista",
+      "texto": "Promo de app: liga de la tienda (App Store o Google Play), si la hay",
+      "tipo": "texto"
+    },
+    {
+      "id": "solo_guion",
+      "grupo": "entrevista",
+      "texto": "Sin videos ni fotos: armarlo solo con un guion (escenas compuestas)",
+      "tipo": "booleano"
+    },
+    {
+      "id": "guion",
+      "grupo": "entrevista",
+      "texto": "Guion del video si no hay material: escenas en orden (qué pasa, quién habla y qué dice)",
+      "tipo": "texto_largo"
+    },
+    {
+      "id": "formato",
+      "texto": "Formato",
+      "tipo": "opcion",
+      "requerido": true,
+      "opciones": [
+        {
+          "valor": "16:9",
+          "etiqueta": "Horizontal 16:9 (YouTube, pantalla)"
+        },
+        {
+          "valor": "9:16",
+          "etiqueta": "Vertical 9:16 (Reels, TikTok, Shorts)"
+        },
+        {
+          "valor": "1:1",
+          "etiqueta": "Cuadrado 1:1"
+        }
+      ],
+      "default": "16:9"
+    },
+    {
+      "id": "letterbox",
+      "texto": "¿Barras de cine (cinemascope)?",
+      "tipo": "booleano",
+      "default": null,
+      "ayuda": "Vacío = lo decide la plantilla (épico sí, comercial y ejecutivo no). Solo aplica a 16:9."
+    },
+    {
+      "id": "duracion_s",
+      "texto": "Duración objetivo (segundos)",
+      "tipo": "numero",
+      "requerido": true,
+      "sugerencias": [
+        15,
+        30,
+        60,
+        90
+      ],
+      "min": 5,
+      "max": 300,
+      "default": 60
+    },
+    {
+      "id": "nombre",
+      "texto": "Nombre del juego, producto o proyecto",
+      "tipo": "texto",
+      "requerido": true,
+      "ejemplo": "Obra Maestra"
+    },
+    {
+      "id": "mensajes_clave",
+      "texto": "Mensajes clave, en orden (3 a 8 frases cortas)",
+      "tipo": "lista_texto",
+      "min": 1,
+      "max": 8,
+      "ejemplo": [
+        "CONSTRUYE",
+        "CADA NIVEL ES ÚNICO",
+        "COLECCIONA CARTAS"
+      ]
+    },
+    {
+      "id": "texto_cierre",
+      "texto": "Texto de cierre",
+      "tipo": "texto",
+      "ejemplo": "MUY PRONTO"
+    },
+    {
+      "id": "cta",
+      "texto": "Llamado a la acción (opcional)",
+      "tipo": "texto",
+      "ejemplo": "Descárgalo gratis"
+    },
+    {
+      "id": "estilo_texto",
+      "texto": "Estilo de los textos",
+      "tipo": "opcion",
+      "opciones": [
+        {
+          "valor": "mayusculas_impacto",
+          "etiqueta": "MAYÚSCULAS de impacto"
+        },
+        {
+          "valor": "oracion_limpio",
+          "etiqueta": "Tipo oración, limpio"
+        },
+        {
+          "valor": "corporativo",
+          "etiqueta": "Corporativo sobrio"
+        }
+      ],
+      "default": "mayusculas_impacto"
+    },
+    {
+      "id": "color_principal",
+      "texto": "Color principal de la marca",
+      "tipo": "color",
+      "default": "#FFD23F",
+      "ayuda": "Si hay logo, la app puede proponerlo extrayéndolo del logo."
+    },
+    {
+      "id": "tipografia",
+      "texto": "Tipografía de títulos (archivo .ttf)",
+      "tipo": "archivo",
+      "default": "seguibl.ttf"
+    },
+    {
+      "id": "logo",
+      "texto": "Logo (PNG con transparencia)",
+      "tipo": "archivo",
+      "extensiones": [
+        ".png"
+      ]
+    },
+    {
+      "id": "musica",
+      "texto": "Música",
+      "tipo": "archivo",
+      "extensiones": [
+        ".wav",
+        ".mp3",
+        ".m4a",
+        ".flac"
+      ],
+      "ayuda": "Se analiza localmente (BPM, beats, secciones)."
+    },
+    {
+      "id": "energia_musica",
+      "texto": "Energía deseada",
+      "tipo": "opcion",
+      "opciones": [
+        {
+          "valor": "tensa"
+        },
+        {
+          "valor": "epica"
+        },
+        {
+          "valor": "corporativa"
+        },
+        {
+          "valor": "alegre"
+        }
+      ]
+    },
+    {
+      "id": "musica_original",
+      "texto": "Música original compuesta por la app aunque haya una pista (sin pista se compone siempre)",
+      "tipo": "booleano"
+    },
+    {
+      "id": "material",
+      "texto": "Material crudo (videos e imágenes)",
+      "tipo": "archivos",
+      "requerido": true
+    },
+    {
+      "id": "momentos_obligatorios",
+      "texto": "Momentos que deben salir (archivo y segundo)",
+      "tipo": "lista_texto",
+      "ejemplo": [
+        "B 186s tormenta",
+        "A 836s carta holográfica"
+      ]
+    },
+    {
+      "id": "tomas_evitar",
+      "texto": "Tomas o tramos a evitar",
+      "tipo": "lista_texto",
+      "ejemplo": [
+        "menús de pausa",
+        "B 0-10s",
+        "pantallas de carga"
+      ]
+    },
+    {
+      "id": "notas",
+      "texto": "Algo más que el editor deba saber",
+      "tipo": "texto_largo"
+    }
+  ]
+}

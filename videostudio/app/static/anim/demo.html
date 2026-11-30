@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motor de animación · demo</title>
+<style>
+:root{--f:#12141c;--p:#1b1e2a;--b:#2c3144;--t:#e8eaf2;--m:#9aa0b8;--a:#ffd23f}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:14px "Segoe UI",sans-serif;display:grid;grid-template-columns:1fr 340px;height:100vh}
+main{display:flex;flex-direction:column;min-width:0;padding:12px;gap:10px}
+#visor{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#marco{position:relative;aspect-ratio:16/9;max-width:100%;max-height:100%;width:100%;border-radius:8px;overflow:hidden;
+ background:repeating-conic-gradient(#232636 0 25%,#1c1f2c 0 50%) 0 0/32px 32px}
+#marco.oscuro{background:#0b0c12}#marco.gameplay{background:#000}
+#marco video,#marco canvas{position:absolute;inset:0;width:100%;height:100%}
+.barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select,input{background:var(--p);color:var(--t);border:1px solid var(--b);border-radius:6px;padding:6px 10px;font:inherit}
+button:hover{border-color:var(--a)}button.pri{background:var(--a);color:#111;border-color:var(--a);font-weight:600}
+input[type=range]{flex:1;padding:0}
+aside{background:var(--p);border-left:1px solid var(--b);padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+h1{font-size:16px;margin:0}h2{font-size:13px;margin:6px 0 2px;color:var(--m);text-transform:uppercase;letter-spacing:.06em}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}.presets button{text-align:left;font-size:12.5px}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--m)}
+textarea{width:100%;height:220px;background:#0e1016;color:#cfe;border:1px solid var(--b);border-radius:6px;font:12px Consolas,monospace}
+#info{font:12px Consolas,monospace;color:var(--m)}#err{color:#ff6b7f;font-size:12px;white-space:pre-wrap}
+</style></head>
+<body>
+<main>
+  <div class="barra"><h1>Motor de animación</h1><span id="info"></span></div>
+  <div id="visor"><div id="marco"><video id="fondo" muted loop playsinline></video><canvas id="lienzo" width="1920" height="1080"></canvas></div></div>
+  <div class="barra">
+    <button id="play" class="pri">▶ Reproducir</button><button id="inicio">⏮</button>
+    <input id="tiempo" type="range" min="0" max="5" step="0.001" value="0"><span id="tc">0.00 s</span>
+    <select id="vel"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    <select id="fondoSel"><option value="tablero">tablero</option><option value="oscuro">oscuro</option><option value="gameplay">gameplay</option></select>
+    <label style="flex-direction:row;align-items:center"><input id="cajas" type="checkbox"> cajas</label>
+    <button id="exacto" title="Renderiza este cuadro en el servidor con el navegador headless">Cuadro exacto</button>
+  </div>
+  <div id="err"></div>
+</main>
+<aside>
+  <h2>Presets (un clic)</h2><div class="presets" id="presets"></div>
+  <h2>Recursos</h2>
+  <label>Logo (ruta local)<input id="logo" placeholder="C:\…\logo.png"></label>
+  <label>Sprite (ruta local, opcional)<input id="sprite" placeholder="C:\…\personaje.png"></label>
+  <label>Video de fondo (ruta local, opcional)<input id="video" placeholder="C:\…\gameplay.mp4"></label>
+  <h2>Ritmo y azar</h2>
+  <div class="barra"><label>BPM<input id="bpm" type="number" value="120" style="width:80px"></label><label>Semilla<input id="semilla" type="number" value="1" style="width:80px"></label></div>
+  <h2>Firma</h2>
+  <div class="barra"><input id="firmaTexto" placeholder="Texto de la firma" style="flex:1"><button id="firmaT">Desde texto</button></div>
+  <div class="barra"><input id="firmaArch" type="file" accept="image/*,.svg" style="flex:1"></div>
+  <h2>Escena (JSON editable)</h2>
+  <textarea id="json" spellcheck="false"></textarea>
+  <button id="aplicar">Aplicar JSON</button>
+</aside>
+<script type="module">
+import { cargarEscena } from "./core/motor.js";
+const $ = (id) => document.getElementById(id);
+const cv = $("lienzo"), ctx = cv.getContext("2d");
+let esc = null, json = null, t = 0, jugando = false, ultimo = 0, presetActual = null, fpsMed = 0;
+
+async function api(ruta, cuerpo) {
+  const r = await fetch(ruta, cuerpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) } : {});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r;
+}
+async function usar(j) {
+  $("err").textContent = "";
+  try {
+    json = j; $("json").value = JSON.stringify(j, null, 1);
+    esc = await cargarEscena(j);
+    if (esc.errores.length) $("err").textContent = esc.errores.join("\n");
+    $("tiempo").max = j.duracion || 5;
+    dibujar();
+  } catch (e) { $("err").textContent = String(e); }
+}
+async function preset(id) {
+  presetActual = id;
+  const params = { semilla: +$("semilla").value, bpm: +$("bpm").value };
+  if ($("logo").value) params.logo = $("logo").value;
+  if ($("sprite").value) params.sprite = $("sprite").value;
+  if (id === "firma_animada") params.trazos = window._firma || null;
+  if (id === "firma_animada" && !params.trazos) params.svg = ["M40 160 C 80 20 140 20 150 120 S 230 200 260 90 C 280 40 330 60 320 130 L 420 60 Q 470 150 520 90"];
+  const r = await (await api("/api/anim/preset", { preset: id, params })).json();
+  t = 0; await usar(r.escena);
+}
+function dibujar() {
+  if (!esc) return;
+  const a = performance.now();
+  esc.dibujar(ctx, t);
+  if ($("cajas").checked) {
+    const s = cv.width / esc.W;
+    ctx.strokeStyle = "#3EC1FF"; ctx.lineWidth = 2; ctx.font = "20px Segoe UI"; ctx.fillStyle = "#3EC1FF";
+    for (const e of esc.estado(t)) if (e.visible && e.tipo !== "particulas") { const c = e.caja; ctx.strokeRect(c[0] * s, c[1] * s, (c[2] - c[0]) * s, (c[3] - c[1]) * s); ctx.fillText(e.id, c[0] * s + 4, c[1] * s + 20); }
+  }
+  const ms = performance.now() - a;
+  fpsMed = fpsMed ? fpsMed * 0.9 + ms * 0.1 : ms;
+  $("tc").textContent = t.toFixed(2) + " s"; $("tiempo").value = t;
+  $("info").textContent = `${esc.actores.length} actores · dibujo ${fpsMed.toFixed(1)} ms/cuadro`;
+}
+function bucle(ahora) {
+  if (jugando) {
+    const dt = ultimo ? (ahora - ultimo) / 1000 : 0;
+    t += dt * +$("vel").value;
+    const dur = json.duracion || 5;
+    if (t > dur) { t = 0; if ($("fondo").src) $("fondo").currentTime = 0; }
+    dibujar();
+  }
+  ultimo = ahora;
+  requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+$("play").onclick = () => { jugando = !jugando; $("play").textContent = jugando ? "⏸ Pausa" : "▶ Reproducir"; const v = $("fondo"); if (v.src) jugando ? v.play() : v.pause(); };
+$("inicio").onclick = () => { t = 0; dibujar(); };
+$("tiempo").oninput = (e) => { t = +e.target.value; dibujar(); };
+$("cajas").onchange = dibujar;
+$("fondoSel").onchange = (e) => { $("marco").className = e.target.value; };
+$("video").onchange = (e) => { const v = $("fondo"); v.src = e.target.value ? "/api/anim/recurso?ruta=" + encodeURIComponent(e.target.value) : ""; };
+$("aplicar").onclick = () => { try { usar(JSON.parse($("json").value)); } catch (e) { $("err").textContent = String(e); } };
+$("exacto").onclick = async () => {
+  try {
+    const r = await api("/api/anim/cuadro", { escena: json, t, escala: 0.5 });
+    const img = new Image(); img.src = URL.createObjectURL(await r.blob());
+    await img.decode(); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    $("info").textContent = "cuadro exacto del servidor en t=" + t.toFixed(3);
+  } catch (e) { $("err").textContent = String(e); }
+};
+async function firma(fd) {
+  const r = await fetch("/api/anim/firma", { method: "POST", body: fd });
+  if (!r.ok) { $("err").textContent = (await r.json()).detail; return; }
+  const d = await r.json();
+  window._firma = d.actor.params.trazos || null;
+  if (!window._firma) { await usar({ formato: "deveyes/escena@1", ancho: 1920, alto: 1080, duracion: 4, actores: [d.actor] }); return; }
+  preset("firma_animada");
+}
+$("firmaT").onclick = () => { const fd = new FormData(); fd.append("texto", $("firmaTexto").value || "Firma"); firma(fd); };
+$("firmaArch").onchange = (e) => { if (!e.target.files[0]) return; const fd = new FormData(); fd.append("archivo", e.target.files[0]); firma(fd); };
+const lista = (await (await api("/api/anim/presets")).json()).presets;
+for (const p of lista) { const b = document.createElement("button"); b.textContent = p.nombre; b.title = p.descripcion; b.onclick = () => preset(p.id); $("presets").append(b); }
+window.animDemo = { preset, get escena() { return esc; }, set t(v) { t = v; dibujar(); }, dibujar };
+const Q = new URLSearchParams(location.search);
+if (Q.get("fondo")) { $("fondoSel").value = Q.get("fondo"); $("marco").className = Q.get("fondo"); }
+if (Q.get("cajas")) $("cajas").checked = true;
+await preset(Q.get("preset") || lista[0].id);
+if (Q.get("t")) { t = +Q.get("t"); dibujar(); }
+if (Q.get("play")) $("play").click();
+</script>
+</body></html>

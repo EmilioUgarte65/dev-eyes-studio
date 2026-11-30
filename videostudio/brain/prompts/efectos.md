@@ -1,0 +1,13 @@
+<!-- Generado con `python -m videostudio.efectos prompt` desde el registro de efectos. No editar a mano. -->
+# Efectos (clave "efectos" en toma, serie, grupo o raíz del plan)
+Forma: "nombre" | {"efecto":"nombre",param:valor} | "preset" | {"preset":"nombre","desde","hasta","intensidad"}. desde/hasta en s LOCALES a la toma (en la raíz: s de SALIDA; en un grupo: se aplica a cada toma). ⏱ = golpe: acepta t (por defecto el corte), al_beat:true y cada (beats; 4 = compás). Entre paréntesis, los parámetros útiles; omite los demás (van por defecto). *** = caro: solo en ventanas cortas. Máximo 2-3 efectos por toma; sin efectos en todas las tomas.
+Cámara: bounce⏱(fuerza) camara_mano(fuerza) crash_zoom⏱(fuerza,retorno) dolly_zoom(fuerza) dutch(grados) impact_frame⏱(modo:bn|invertir|rojo) ken_burns(zoom_fin) parallax(fuerza) rack_focus(modo:entra|sale) reencuadre(modo) roll(grados,modo:ida|vuelta|oscilar) seguir shake_impacto⏱(fuerza) snap_zoom⏱(paso) tilt_shift whip_pan(modo:salida|entrada|ambos,direccion:izq|der|arriba|abajo) zoom_punto(x,y,zoom)
+Tiempo: boomerang(ciclos) eco(modo:luz|fantasma) frame_skip(paso) motion_blur(cuadros) reversa slowmo_suave(velocidad) strobe⏱(color:negro|blanco) stutter⏱(cuadros)
+Estilo y glitch: aberracion(fuerza) bloom⏱(fuerza) crt datamosh(fuerza) flash⏱(intensidad) glitch⏱(intensidad) grano(fuerza) halation(fuerza) invertir⏱(cuadros) lens_flare***(opacidad) light_leak(paleta:calida|magenta|fria|arcoiris) pixelar⏱(tamano) rgb_split⏱(fuerza) vhs(intensidad)
+Color: color_pop(tono) duotono(sombras,luces) lut(nombre,intensidad) posterizar(niveles)
+Distorsión: caleidoscopio(giro) calor(fuerza) espejo(modo:horizontal|vertical|cuadruple) onda_expansiva⏱***(x,y) pantalla_dividida(paneles,fuentes) pip(fuente,esquina:arriba_izq|arriba_der|abajo_izq|abajo_der) ripple(fuerza) zoom_radial⏱(fuerza)
+Partículas y overlays: chispas⏱(paleta,cantidad) confeti⏱(modo:canones|lluvia) estrellas⏱(paleta) humo⏱(cantidad) lluvia(cantidad) marco_manga⏱(cuadros) polvo(cantidad) rafagas_luz⏱(color) speed_lines(opacidad)
+LUTs (lut.nombre): cine_teal_orange, neon_gamer, retro_8bit, epico_oscuro, atardecer, noche_fria, blanqueado, vhs_desvaido
+Presets: impacto = Golpe de corte; climax_gamer = Clímax al beat; intro_cinematica = Apertura de cine; cierre_epico = Final épico; retro_arcade = Máquina arcade; golpe_manga = Golpe estilo anime; recuerdo_vhs = Flashback VHS; velocidad = Sensación de velocidad
+Transiciones extra (transicion.tipo, dur 0.3-0.5): glitch, zoom_blur, spin, whip, destello_cromatico, light_leak, diamante, estrella, pixel_disolver, tinta
+Anim de texto extra (overlay.anim): maquina, glitch_texto, contador, temblor, caida, subrayado, marco (contador: el primer número del texto cuenta desde 0)

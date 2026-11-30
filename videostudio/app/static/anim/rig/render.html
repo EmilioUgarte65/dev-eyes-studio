@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Render de rig</title>
+<style>html,body{margin:0;background:#111;color:#ccc;font:13px system-ui}canvas{display:block;max-width:100%}</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<pre id="log"></pre>
+<script type="module">
+// Render mínimo cuadro a cuadro para videostudio/animacion/rig/render_demo.py (sin CDP): cada cuadro va por POST
+// a /_render/cuadro/<n> como PNG con alfa; al final POST /_render/fin. Parámetros por query: escena (URL del JSON),
+// fps, dur, w, h, desde (s), cuadros (lista "0,15,30" para capturas sueltas).
+import { cargarEscena } from "../core/motor.js";
+const q = new URLSearchParams(location.search);
+const log = (m) => { document.getElementById("log").textContent += m + "\n"; };
+try {
+  const escena = await (await fetch(q.get("escena"))).json();
+  const fps = +q.get("fps") || 30, dur = +q.get("dur") || 5, w = +q.get("w") || escena.ancho, h = +q.get("h") || escena.alto;
+  const desde = +q.get("desde") || 0;
+  const cv = document.getElementById("lienzo");
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d");
+  const esc = await cargarEscena(escena);
+  if (esc.errores && esc.errores.length) log("errores: " + esc.errores.join(" | "));
+  const lista = q.get("cuadros") ? q.get("cuadros").split(",").map(Number) : Array.from({ length: Math.round(dur * fps) }, (_, i) => i);
+  const t0 = performance.now();
+  for (const i of lista) {
+    esc.dibujar(ctx, desde + i / fps);
+    const blob = await new Promise((ok) => cv.toBlob(ok, "image/png"));
+    await fetch(`/_render/cuadro/${i}`, { method: "POST", body: blob });
+  }
+  await fetch("/_render/fin", { method: "POST", body: JSON.stringify({ cuadros: lista.length, ms: performance.now() - t0, errores: esc.errores || [] }) });
+} catch (e) {
+  log(String(e && e.stack || e));
+  await fetch("/_render/fin", { method: "POST", body: JSON.stringify({ error: String(e && e.stack || e) }) });
+}
+</script>
+</body>
+</html>

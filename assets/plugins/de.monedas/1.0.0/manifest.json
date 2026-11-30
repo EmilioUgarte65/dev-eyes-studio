@@ -1,0 +1,167 @@
+{
+  "formato": "defx/2",
+  "id": "de.monedas",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Monedas",
+  "categoria": "Partículas",
+  "descripcion": "Monedas doradas que saltan y caen girando en 3D (canto grueso, reflejo cuando miran de frente, símbolo en relieve). Explosión, fuente continua o lluvia. Para premios, puntos y dinero.",
+  "origen": "monedas() del tráiler de una app y de una entrevista (explosiones de monedas con sonido).",
+  "plano": "delante",
+  "duracion_sugerida": 2.0,
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "variante",
+      "nombre": "Variante",
+      "tipo": "enum",
+      "opciones": [
+        "explosion",
+        "fuente",
+        "lluvia"
+      ],
+      "defecto": "explosion",
+      "animable": false
+    },
+    {
+      "id": "cantidad",
+      "nombre": "Cantidad",
+      "tipo": "int",
+      "min": 1,
+      "max": 120,
+      "defecto": 18,
+      "animable": false
+    },
+    {
+      "id": "x",
+      "nombre": "Origen x",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "y",
+      "nombre": "Origen y",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.62,
+      "animable": false
+    },
+    {
+      "id": "tamano",
+      "nombre": "Diámetro (px@1080)",
+      "tipo": "num",
+      "min": 20,
+      "max": 200,
+      "defecto": 92,
+      "animable": false
+    },
+    {
+      "id": "fuerza",
+      "nombre": "Fuerza del salto",
+      "tipo": "num",
+      "min": 0.3,
+      "max": 2,
+      "defecto": 1.0,
+      "animable": false
+    },
+    {
+      "id": "gravedad",
+      "nombre": "Gravedad",
+      "tipo": "num",
+      "min": 0.2,
+      "max": 2.5,
+      "defecto": 1.0,
+      "animable": false
+    },
+    {
+      "id": "retraso",
+      "nombre": "Retraso (s)",
+      "tipo": "num",
+      "min": 0,
+      "max": 5,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "simbolo",
+      "nombre": "Símbolo (1-2 caracteres)",
+      "tipo": "texto",
+      "defecto": "$"
+    },
+    {
+      "id": "color",
+      "nombre": "Color del metal",
+      "tipo": "color",
+      "defecto": "#FFC21A",
+      "animable": false
+    },
+    {
+      "id": "semilla_azar",
+      "nombre": "Semilla",
+      "tipo": "int",
+      "min": 0,
+      "max": 9999,
+      "defecto": 5,
+      "animable": false
+    },
+    {
+      "id": "area",
+      "nombre": "Dónde caen (segura = dentro del área segura de la red)",
+      "tipo": "enum",
+      "opciones": [
+        "segura",
+        "completa"
+      ],
+      "defecto": "segura",
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "de.sfx_monedas@1.0.0",
+      "gan_db": -6
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Explosión de 18 monedas al ganar puntos."
+    },
+    {
+      "params": {
+        "variante": "lluvia",
+        "cantidad": 30,
+        "tamano": 80
+      },
+      "desc": "Lluvia de monedas de fondo."
+    },
+    {
+      "params": {
+        "simbolo": "★",
+        "color": "#C9D3E6"
+      },
+      "desc": "Fichas plateadas con estrella (puntos, no dinero)."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 14.5,
+    "ms_cuadro_p95": 34.8
+  },
+  "critica": {
+    "puntaje": 7.84,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

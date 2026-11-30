@@ -1,0 +1,27 @@
+{
+  "formato": "defx/1",
+  "id": "gl.molinete",
+  "version": "1.0.0",
+  "nombre": "Molinete",
+  "categoria": "Formas",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Aspas de molino que giran y revelan.",
+  "autor": "Mr Speaker",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'pinwheel' (https://gl-transitions.com/editor/pinwheel), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "speed",
+      "nombre": "speed",
+      "tipo": "num",
+      "defecto": 2.0,
+      "min": 0.0,
+      "max": 8.0,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "b8d90890efb3d1aa"
+}

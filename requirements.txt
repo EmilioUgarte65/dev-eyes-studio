@@ -1,0 +1,9 @@
+# Dev-eyes Studio - dependencias de Python (Python 3.12, Windows 11)
+# Requisito externo: ffmpeg/ffprobe >= 8 en el PATH (con h264_nvenc opcional).
+
+# --- motor (videostudio/engine) ---
+Pillow>=10.0          # textos cinéticos, logos y resplandor como PNG
+jsonschema>=4.18      # validación del plan contra videostudio/schema/plan.schema.json
+
+# --- análisis y cerebro (videostudio/analysis, videostudio/brain) ---
+# (sección a cargo de su propio agente)

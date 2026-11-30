@@ -1,0 +1,37 @@
+{
+  "formato": "defx/1",
+  "id": "gl.pixelar",
+  "version": "1.0.0",
+  "nombre": "Pixelar",
+  "categoria": "Retro",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Se pixela hasta cuadros grandes y se despixela en la siguiente.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'pixelize' (https://gl-transitions.com/editor/pixelize), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "squaresMin",
+      "nombre": "squaresMin",
+      "tipo": "vec2",
+      "defecto": [
+        20.0,
+        20.0
+      ],
+      "animable": false
+    },
+    {
+      "id": "steps",
+      "nombre": "steps",
+      "tipo": "int",
+      "defecto": 50,
+      "min": 0,
+      "max": 200,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "41c4721dc5a6db25"
+}

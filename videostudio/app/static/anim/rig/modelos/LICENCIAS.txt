@@ -1,0 +1,8 @@
+Modelos 3D de ejemplo para el actor modelo3d.js
+
+Fox.glb  (glTF-Sample-Assets de Khronos, Models/Fox, glTF-Binary)
+  - Modelo: (c) 2014 PixelMannen, CC0 1.0 (dominio publico)
+  - Rig y animaciones (Survey, Walk, Run): (c) 2014 tomkranis, CC BY 4.0
+  - Conversion a glTF: (c) 2017 @AsoboStudio y @scurest, CC BY 4.0
+  Fuente: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox
+  Si se publica un video con el zorro, dar credito: "Fox: PixelMannen (CC0), tomkranis, AsoboStudio y scurest (CC BY 4.0)".

@@ -1,0 +1,36 @@
+{
+  "formato": "defx/1",
+  "id": "gl.ondas",
+  "version": "1.0.0",
+  "nombre": "Ondas",
+  "categoria": "Deformación",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Ondas concéntricas como agua.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'ripple' (https://gl-transitions.com/editor/ripple), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "amplitude",
+      "nombre": "amplitude",
+      "tipo": "num",
+      "defecto": 100.0,
+      "min": 0.0,
+      "max": 400.0,
+      "animable": true
+    },
+    {
+      "id": "speed",
+      "nombre": "speed",
+      "tipo": "num",
+      "defecto": 50.0,
+      "min": 0.0,
+      "max": 200.0,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "6cf2ff17c4e204b1"
+}

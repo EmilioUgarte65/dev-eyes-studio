@@ -1,0 +1,27 @@
+{
+  "formato": "defx/1",
+  "id": "gl.reloj",
+  "version": "1.0.0",
+  "nombre": "Reloj",
+  "categoria": "Barridos",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Barrido angular como las manecillas de un reloj.",
+  "autor": "Fernando Kuteken",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'angular' (https://gl-transitions.com/editor/angular), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "startingAngle",
+      "nombre": "startingAngle",
+      "tipo": "num",
+      "defecto": 90.0,
+      "min": 0.0,
+      "max": 360.0,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "6944eb4e650a48d0"
+}

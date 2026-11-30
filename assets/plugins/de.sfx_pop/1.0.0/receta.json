@@ -1,0 +1,9 @@
+{
+  "motor": "musica_original",
+  "sfx": "pop",
+  "params": {
+    "f": 820,
+    "dur": 0.14
+  },
+  "semilla": 5
+}

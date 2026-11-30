@@ -1,0 +1,7 @@
+# Dev-eyes Studio - caras (videostudio/animacion/caras): detección de rostro y puntos faciales con MediaPipe.
+# Opcional. Instalar SIN dependencias para que pip no meta opencv-contrib-python encima de opencv-python
+# (ya en requirements-analisis.txt):
+#   python -m pip install --no-deps mediapipe==1.0.1 absl-py
+# Ajustes › Dependencias lo hace con el botón «Instalar o reparar» (con --no-deps).
+mediapipe==1.0.1
+absl-py>=2.1

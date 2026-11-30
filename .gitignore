@@ -1,0 +1,45 @@
+# Dev-eyes Studio - archivos que no se versionan
+
+# Python / entornos
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Cachés y salidas regenerables de la app (modelos de IA, proxies, render temporal, demos)
+/.cache/
+/salidas/
+/p.out
+*.log
+
+# Perfiles exportados con scripts/exportar_perfil.ps1 (datos personales, no van al repo)
+/perfil_*.zip
+
+# Secretos (las claves reales viven en %APPDATA%\DevEyesStudio, cifradas con DPAPI)
+.env
+.env.*
+!.env.example
+*.dpapi
+*.key
+*.pem
+*.pfx
+*.p12
+
+# Otros
+node_modules/
+dist/
+.next/
+.claude/settings.local.json
+Thumbs.db
+.DS_Store
+
+# Solo en esta PC: proyectos del usuario, sus personajes y las referencias visuales propias
+/proyectos/*
+!/proyectos/.gitkeep
+/assets/rigs/*
+!/assets/rigs/logo-demo/
+/assets/caras/*
+/docs/aprendizajes/
+/ejemplos/
+/motor/

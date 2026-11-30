@@ -1,0 +1,16 @@
+{
+  "formato": "deveyes-rubrica/1",
+  "id": "video",
+  "descripcion": "Rúbrica de la crítica visual de un video completo (vista previa o final). Cada criterio 0-10; el puntaje es la suma ponderada. Sale de las reglas G del usuario (docs/aprendizajes/feedback-usuario.md).",
+  "umbral_entrega": 8.0,
+  "criterios": [
+    {"id": "gancho", "peso": 0.16, "nombre": "Gancho", "pregunta": "¿El primer segundo engancha (urgente, enérgico, cuadro 0 armado, nada de negro)?", "reglas": ["R1", "R7", "R8"]},
+    {"id": "energia", "peso": 0.16, "nombre": "Energía y ritmo", "pregunta": "¿Se siente movido, sin tiempos muertos, cada momento cae en su golpe?", "reglas": ["R3", "R4", "R6", "R69"]},
+    {"id": "camara", "peso": 0.12, "nombre": "Cámara", "pregunta": "¿Hay movimientos de cámara de cine (golpes, acercamientos, whips) y no tomas planas?", "reglas": ["R65", "R66"]},
+    {"id": "luz_color", "peso": 0.10, "nombre": "Luz y color", "pregunta": "¿Luz con intención (flashes, fugas, bloom) y color vivo como las referencias, sin verse lavado?", "reglas": ["R63", "R65"]},
+    {"id": "texto", "peso": 0.14, "nombre": "Texto", "pregunta": "¿Letra bonita y legible, que no tapa caras ni lo importante, sin cortarse en los bordes?", "reglas": ["R29", "R30", "R31", "R32"]},
+    {"id": "composicion", "peso": 0.12, "nombre": "Composición", "pregunta": "¿Cuadro lleno, sin fondo vacío, sin objetos encimados ni fantasmas, bordes limpios?", "reglas": ["R22", "R68", "R70", "R73", "R110"]},
+    {"id": "marca_cierre", "peso": 0.10, "nombre": "Marca y cierre", "pregunta": "¿Cierra con el logo nítido (sin agrandar, sin duplicar su símbolo) y el final respira?", "reglas": ["R5", "R37", "R38", "R40"]},
+    {"id": "referencia", "peso": 0.10, "nombre": "Nivel de las referencias", "pregunta": "¿Está al nivel de las piezas aprobadas (fila REFERENCIA)? Si no llega, no se entrega.", "reglas": ["R63", "R64", "R112"]}
+  ]
+}

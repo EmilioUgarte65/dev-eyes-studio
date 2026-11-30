@@ -1,0 +1,127 @@
+{
+  "formato": "defx/2",
+  "id": "de.glitch_rgb",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "nombre": "Glitch RGB",
+  "categoria": "Glitch",
+  "tipo": "efecto",
+  "motor": "glsl",
+  "descripcion": "Aberración cromática radial y corrimiento RGB que se apaga en 3-6 cuadros, con bandas desplazadas y bloques corruptos en los primeros cuadros. Para golpes, whips, errores y tecnología.",
+  "origen": "Portado de luz.py (efecto 'rgb' con glitch) de una entrevista v2.",
+  "plano": "post",
+  "orden": 45,
+  "duracion_sugerida": 0.25,
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "fuerza",
+      "nombre": "Fuerza",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.6,
+      "animable": true
+    },
+    {
+      "id": "aberracion",
+      "nombre": "Aberración",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "bandas",
+      "nombre": "Bandas desplazadas",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.6,
+      "animable": false
+    },
+    {
+      "id": "bloques",
+      "nombre": "Bloques corruptos",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.3,
+      "animable": false
+    },
+    {
+      "id": "direccion",
+      "nombre": "Dirección del corrimiento",
+      "tipo": "vec2",
+      "defecto": [
+        1.0,
+        0.0
+      ],
+      "animable": false
+    },
+    {
+      "id": "caida",
+      "nombre": "Lo que queda por cuadro",
+      "tipo": "num",
+      "min": 0.1,
+      "max": 0.95,
+      "defecto": 0.62,
+      "animable": false
+    },
+    {
+      "id": "cuando",
+      "nombre": "Cuándo",
+      "tipo": "enum",
+      "opciones": [
+        "inicio",
+        "golpe",
+        "continuo"
+      ],
+      "defecto": "inicio",
+      "animable": false
+    }
+  ],
+  "codigo": "shader.glsl",
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "musica_original:glitch",
+      "gan_db": -10
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 0.05
+  },
+  "ejemplos": [
+    {
+      "params": {
+        "cuando": "golpe",
+        "fuerza": 0.6,
+        "bandas": 0.5
+      },
+      "desc": "Corrimiento RGB con bandas en cada golpe de la música."
+    },
+    {
+      "params": {},
+      "desc": "Golpe digital de ~0.25 s en un corte o en una palabra clave (desde/hasta en el corte)."
+    },
+    {
+      "params": {
+        "cuando": "continuo",
+        "fuerza": 0.7,
+        "bloques": 0.6
+      },
+      "desc": "Señal rota de fondo para un tramo de 'error' o hackeo (desde/hasta)."
+    }
+  ],
+  "critica": {
+    "puntaje": 8.11,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

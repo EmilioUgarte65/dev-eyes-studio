@@ -1,0 +1,23 @@
+{
+  "motor": "musica_original",
+  "capas": [
+    {
+      "sfx": "golpe",
+      "t": 0.0,
+      "params": {
+        "f": 56,
+        "dur": 0.5
+      }
+    },
+    {
+      "sfx": "boom",
+      "t": 0.0,
+      "params": {
+        "dur": 0.9
+      },
+      "gan_db": -9
+    }
+  ],
+  "ancla": 0.0,
+  "semilla": 2
+}

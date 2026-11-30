@@ -1,0 +1,5 @@
+{"motor": "musica_original",
+ "capas": [{"sfx": "clic_ui", "t": 0.0, "gan_db": -3},
+           {"sfx": "cristal", "t": 0.02, "params": {"granos": 30}, "gan_db": -2},
+           {"sfx": "golpe", "t": 0.02, "gan_db": -9}],
+ "ancla": 0.02, "dur_max": 0.9}

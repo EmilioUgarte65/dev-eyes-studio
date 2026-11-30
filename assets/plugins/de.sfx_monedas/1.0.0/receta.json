@@ -1,0 +1,74 @@
+{
+  "motor": "musica_original",
+  "capas": [
+    {
+      "sfx": "clic_ui",
+      "t": 0.0,
+      "params": {
+        "f": 3600
+      },
+      "gan_db": -2
+    },
+    {
+      "sfx": "cristal",
+      "t": 0.0,
+      "params": {
+        "dur": 0.14,
+        "granos": 12
+      }
+    },
+    {
+      "sfx": "clic_ui",
+      "t": 0.09,
+      "params": {
+        "f": 4300
+      },
+      "gan_db": -4
+    },
+    {
+      "sfx": "cristal",
+      "t": 0.09,
+      "params": {
+        "dur": 0.13,
+        "granos": 10
+      },
+      "gan_db": -3
+    },
+    {
+      "sfx": "clic_ui",
+      "t": 0.18,
+      "params": {
+        "f": 3100
+      },
+      "gan_db": -6
+    },
+    {
+      "sfx": "cristal",
+      "t": 0.18,
+      "params": {
+        "dur": 0.12,
+        "granos": 9
+      },
+      "gan_db": -6
+    },
+    {
+      "sfx": "clic_ui",
+      "t": 0.27,
+      "params": {
+        "f": 4800
+      },
+      "gan_db": -9
+    },
+    {
+      "sfx": "cristal",
+      "t": 0.27,
+      "params": {
+        "dur": 0.2,
+        "granos": 8
+      },
+      "gan_db": -9
+    }
+  ],
+  "ancla": 0.0,
+  "semilla": 3
+}

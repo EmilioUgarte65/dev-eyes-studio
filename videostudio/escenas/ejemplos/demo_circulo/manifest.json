@@ -1,0 +1,15 @@
+{
+  "formato": "defx/2",
+  "id": "demo.circulo",
+  "version": "1.0.0",
+  "nombre": "Círculo de prueba",
+  "descripcion": "Elemento mínimo del motor de escenas: círculo con rebote y texto.",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "plano": "delante",
+  "parametros": [
+    {"id": "texto", "tipo": "texto", "defecto": "HOLA"},
+    {"id": "color", "tipo": "color", "defecto": "#FFC400"}
+  ]
+}

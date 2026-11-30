@@ -1,0 +1,18 @@
+{
+  "formato": "deveyes-rubrica/1",
+  "id": "taller",
+  "descripcion": "Rúbrica de un elemento creado en el Taller (efecto, fondo, gráfico, transición, filtro). Los criterios con 'medida' se puntúan solos con las medidas de taller.probar; los 'visual' los puntúa la crítica visual sobre la tira de prueba. Se promueve con puntaje >= 7.5 y sin problemas graves (contrato §4.3).",
+  "umbral_promover": 7.5,
+  "umbral_rechazar": 4.0,
+  "criterios": [
+    {"id": "legibilidad", "peso": 0.16, "visual": true, "nombre": "Legibilidad", "pregunta": "Si lleva texto o números: ¿se leen al primer vistazo (tamaño, contraste, contorno), sin letras encimadas? Si no lleva texto: ¿se entiende qué es?"},
+    {"id": "ritmo", "peso": 0.16, "visual": true, "nombre": "Ritmo de la animación", "pregunta": "¿Tiene anticipación, entrada con fuerza (overshoot) y curvas suaves (ease), en vez de moverse lineal o aparecer de golpe sin gracia?"},
+    {"id": "nitidez", "peso": 0.12, "visual": true, "nombre": "Nitidez", "pregunta": "¿Bordes limpios sin dientes (aliasing), sin halo ni fondo sucio alrededor de lo transparente?"},
+    {"id": "marca", "peso": 0.10, "visual": true, "nombre": "Marca", "pregunta": "¿Usa los colores y la tipografía de la marca del pedido y se ve del mismo mundo que las referencias?"},
+    {"id": "referencias", "peso": 0.12, "visual": true, "nombre": "Nivel de las referencias", "pregunta": "¿Está al nivel de las piezas aprobadas (vistoso, con volumen, nada pobre)?"},
+    {"id": "zonas", "peso": 0.10, "medida": {"campos": ["sobre_caras_pct", "fuera_zona_segura_pct"], "bien": 1.0, "mal": 15.0}, "nombre": "Respeta caras y zona segura"},
+    {"id": "estabilidad", "peso": 0.08, "medida": {"campos": ["parpadeo_reposo"], "bien": 2.0, "mal": 12.0}, "nombre": "Sin parpadeo en reposo (entrada fija, sin golpe)"},
+    {"id": "limpieza", "peso": 0.06, "medida": {"campos": ["recorte_extra_pct", "recorte_pct", "alfa_sucio_pct", "halo_pct"], "bien": 0.5, "mal": 8.0, "nan": "grave"}, "nombre": "Sin saturar, sin NaN ni alfa sucio"},
+    {"id": "costo", "peso": 0.10, "medida": {"campos": ["ms_cuadro_p95", "ms_cuadro_1080x1920"], "bien": 20.0, "mal": 120.0}, "nombre": "Costo por cuadro (presupuesto 60 ms a 1080x1920)"}
+  ]
+}

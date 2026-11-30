@@ -1,0 +1,103 @@
+{
+  "formato": "defx/2",
+  "id": "de.bloom",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "nombre": "Bloom (resplandor)",
+  "categoria": "Luz",
+  "tipo": "efecto",
+  "motor": "glsl",
+  "descripcion": "Resplandor de las luces altas en dos tamaños (núcleo y velo). Solo brilla el exceso sobre el umbral y protege los blancos: el halo cae alrededor de una tarjeta blanca, no encima. Puede latir al golpe.",
+  "origen": "bloom() de componer.py (persecución v3) + el bloom 'solo con el exceso' del walkout.",
+  "plano": "post",
+  "orden": 42,
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "fuerza",
+      "nombre": "Fuerza",
+      "tipo": "num",
+      "min": 0,
+      "max": 1.5,
+      "defecto": 0.7,
+      "animable": true
+    },
+    {
+      "id": "umbral",
+      "nombre": "Umbral",
+      "tipo": "num",
+      "min": 0.3,
+      "max": 0.98,
+      "defecto": 0.62,
+      "animable": false
+    },
+    {
+      "id": "radio",
+      "nombre": "Radio (px@1080)",
+      "tipo": "num",
+      "min": 4,
+      "max": 80,
+      "defecto": 40,
+      "animable": false
+    },
+    {
+      "id": "tinte",
+      "nombre": "Tinte del halo",
+      "tipo": "color",
+      "defecto": "#FFF5E6",
+      "animable": false
+    },
+    {
+      "id": "al_golpe",
+      "nombre": "Late al golpe",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.35,
+      "animable": false
+    },
+    {
+      "id": "proteger_blancos",
+      "nombre": "Proteger blancos",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.7,
+      "animable": false
+    }
+  ],
+  "codigo": "shader.glsl",
+  "costo": {
+    "ms_cuadro_1080x1920": 0.05
+  },
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Bloom de tráiler para escenas con luces (logo, chispas, gráficos brillantes)."
+    },
+    {
+      "params": {
+        "fuerza": 0.6,
+        "al_golpe": 0.6
+      },
+      "desc": "Resplandor que late con la música en un tramo festivo."
+    },
+    {
+      "params": {
+        "umbral": 0.85,
+        "radio": 18,
+        "fuerza": 0.25
+      },
+      "desc": "Sutil, para material con personas (no lava la piel)."
+    }
+  ],
+  "critica": {
+    "puntaje": 7.09,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

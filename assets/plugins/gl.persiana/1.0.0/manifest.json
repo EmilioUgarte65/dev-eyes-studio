@@ -1,0 +1,36 @@
+{
+  "formato": "defx/1",
+  "id": "gl.persiana",
+  "version": "1.0.0",
+  "nombre": "Persiana",
+  "categoria": "Barridos",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Tiras verticales como una persiana.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'windowslice' (https://gl-transitions.com/editor/windowslice), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "count",
+      "nombre": "count",
+      "tipo": "num",
+      "defecto": 10.0,
+      "min": 0.0,
+      "max": 40.0,
+      "animable": true
+    },
+    {
+      "id": "smoothness",
+      "nombre": "smoothness",
+      "tipo": "num",
+      "defecto": 0.5,
+      "min": 0.0,
+      "max": 2.0,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "16df367f5ee3bde9"
+}

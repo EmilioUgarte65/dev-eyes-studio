@@ -1,0 +1,41 @@
+{
+  "formato": "defx/1",
+  "id": "de.pulso_color",
+  "version": "1.0.0",
+  "nombre": "Pulso de color",
+  "categoria": "Color",
+  "tipo": "efecto",
+  "motor": "ffmpeg",
+  "descripcion": "Satura y aclara la imagen en cada golpe (al beat) con viñeta.",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "parametros": [
+    {
+      "id": "saturacion",
+      "nombre": "Saturación extra",
+      "tipo": "num",
+      "min": 0,
+      "max": 3,
+      "defecto": 0.8,
+      "animable": true
+    },
+    {
+      "id": "brillo",
+      "nombre": "Brillo en el golpe",
+      "tipo": "num",
+      "min": 0,
+      "max": 0.5,
+      "defecto": 0.12,
+      "animable": true
+    },
+    {
+      "id": "vineta",
+      "nombre": "Viñeta",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    }
+  ],
+  "codigo": "filtro.txt",
+  "sha256": "67250e5176fff311"
+}

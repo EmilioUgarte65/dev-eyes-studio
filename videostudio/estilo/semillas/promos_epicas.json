@@ -1,0 +1,35 @@
+{
+ "formato": "deveyes-estilo/1",
+ "semilla": "promos_epicas",
+ "version": 1,
+ "descripcion": "Gustos generales del usuario para promos y teasers de programas (lo aprendido con nuestros videos de referencia). Solo las reglas generales (G), ninguna exclusiva de los videos de referencia.",
+ "_fuente": "Reglas G de feedback_usuario.md (9-nov-2026). Se siembra con estilo.perfil.sembrar() o POST /api/estilo/sembrar: solo llena lo que el perfil no tenga (ni a mano ni aprendido) y no repite si ya se sembró.",
+ "manual": {
+  "formato": "9:16",
+  "duracion": 15,
+  "tamano_texto": 150,
+  "posicion_texto": "tercio_inferior",
+  "anim_texto": "slam",
+  "color_texto": "#FFFFFF",
+  "color_acento": "#FFD23F",
+  "dur_toma": 1.2,
+  "transicion": "whip",
+  "dur_transicion": 0.25,
+  "efectos": ["crash_zoom", "shake_impacto", "bloom", "speed_lines"],
+  "evitar": ["campanitas o fanfarria al final", "latidos", "negro o «PRESENTA» al inicio", "voz robótica",
+             "huecos o saltos en la música", "texto antes que la voz", "agrandar el logo"],
+  "notas": "Gancho urgente en el 1er segundo con golpe de sonido; sin tiempos muertos; sonido en cada acción; música de principio a fin; voz natural con emoción; cierre: logo, golpe corto y caída natural"
+ },
+ "_explicacion": {
+  "formato": "Vertical para celular (R91); la versión horizontal para presentar se pide aparte (R13).",
+  "duracion": "Teasers y piezas de campaña: máximo 15 s (R1). Presentación ~2 min y tráiler ~1 min solo si se pide (R2).",
+  "textos": "tamano_texto, posicion_texto, anim_texto y colores: letra grande y con impacto, más abajo para no tapar lo importante (R29-R31); la frase clave grande en amarillo al centro (R31).",
+  "ritmo": "dur_toma 1.2 s: mucha energía, sin pausas que rompan el timing y movimiento constante (R3, R4, R6).",
+  "transiciones": "whip de 0.25 s en los cambios fuertes; lo demás, cortes al beat (R65, tráiler y entrevista).",
+  "efectos": "Cámara, luz y golpes (R61, R65): crash_zoom, shake_impacto, bloom, speed_lines; que no se vean falsos (R9).",
+  "musica": "Continua de principio a fin, sin huecos ni saltos (R52, R53); nunca un video mudo (R56). Va en notas.",
+  "cierre": "Logo del producto, sin duplicar su símbolo, nítido y sin agrandar (R37, R38, R40); golpe corto y caída natural (R58, R59, R62). Va en notas y en evitar.",
+  "voz": "Natural, con emoción por frase, nunca robótica (R42, R45, R47); el texto en pantalla no aparece antes de la voz (R33). Va en notas y en evitar.",
+  "evita": "Campanitas, fanfarrias y latidos al final (R58, R59); negro o «PRESENTA» al inicio (R7, gancho en el primer segundo); huecos de música (R52); voz robótica (R42); texto antes que la voz (R33); logo agrandado (R40)."
+ }
+}

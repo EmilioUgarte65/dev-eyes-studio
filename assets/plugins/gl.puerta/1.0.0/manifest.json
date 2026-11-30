@@ -1,0 +1,45 @@
+{
+  "formato": "defx/1",
+  "id": "gl.puerta",
+  "version": "1.0.0",
+  "nombre": "Puerta",
+  "categoria": "3D",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Se abre como dos puertas en perspectiva.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'doorway' (https://gl-transitions.com/editor/doorway), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "reflection",
+      "nombre": "reflection",
+      "tipo": "num",
+      "defecto": 0.4,
+      "min": 0.0,
+      "max": 1.6,
+      "animable": true
+    },
+    {
+      "id": "perspective",
+      "nombre": "perspective",
+      "tipo": "num",
+      "defecto": 0.4,
+      "min": 0.0,
+      "max": 1.6,
+      "animable": true
+    },
+    {
+      "id": "depth",
+      "nombre": "depth",
+      "tipo": "num",
+      "defecto": 3.0,
+      "min": 0.0,
+      "max": 12.0,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "b4dd2788f6fb3de2"
+}

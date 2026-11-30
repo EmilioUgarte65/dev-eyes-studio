@@ -1,0 +1,122 @@
+{
+  "formato": "defx/2",
+  "id": "de.zoom_blur",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "nombre": "Zoom blur",
+  "categoria": "Movimiento",
+  "tipo": "efecto",
+  "motor": "glsl",
+  "descripcion": "Desenfoque radial de zoom con empujón de escala (zoom-through): estelas hacia el centro, sin escalones y sin oscurecerse. Pico en campana, después de un corte (entrada), antes de un corte (salida), constante o al golpe.",
+  "origen": "Zoom-through de unos teasers y el zoom blur de 9 muestras alrededor de los cortes de la entrevista v2.",
+  "plano": "post",
+  "orden": 35,
+  "duracion_sugerida": 0.3,
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "fuerza",
+      "nombre": "Desenfoque",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": true
+    },
+    {
+      "id": "centro",
+      "nombre": "Centro",
+      "tipo": "vec2",
+      "defecto": [
+        0.5,
+        0.45
+      ],
+      "animable": false
+    },
+    {
+      "id": "zoom",
+      "nombre": "Empujón de escala",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.12,
+      "animable": true
+    },
+    {
+      "id": "destello",
+      "nombre": "Destello",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.1,
+      "animable": false
+    },
+    {
+      "id": "forma_t",
+      "nombre": "Forma en el tiempo",
+      "tipo": "enum",
+      "opciones": [
+        "pico",
+        "entrada",
+        "salida",
+        "constante",
+        "golpe"
+      ],
+      "defecto": "pico",
+      "animable": false
+    }
+  ],
+  "codigo": "shader.glsl",
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "de.sfx_whoosh@1.0.0",
+      "gan_db": -9
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 0.05
+  },
+  "ejemplos": [
+    {
+      "params": {
+        "forma_t": "golpe",
+        "fuerza": 0.6,
+        "zoom": 0.08
+      },
+      "desc": "Empujón con estela en cada golpe de la música."
+    },
+    {
+      "params": {
+        "forma_t": "salida",
+        "fuerza": 0.8,
+        "zoom": 0.6
+      },
+      "desc": "Últimos 0.2 s de una toma: se mete al centro y corta a la siguiente (zoom-through)."
+    },
+    {
+      "params": {
+        "forma_t": "entrada",
+        "fuerza": 0.6
+      },
+      "desc": "Primeros 0.25 s de una toma: llega con estela y se asienta."
+    },
+    {
+      "params": {
+        "forma_t": "golpe",
+        "fuerza": 0.35,
+        "zoom": 0.05
+      },
+      "desc": "Pequeño empujón en cada golpe de la música."
+    }
+  ],
+  "critica": {
+    "puntaje": 8.29,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

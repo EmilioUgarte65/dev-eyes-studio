@@ -1,0 +1,209 @@
+{
+  "formato": "defx/2",
+  "id": "de.contador",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Contador",
+  "categoria": "Datos",
+  "descripcion": "Número que cuenta como odómetro (cada dígito rueda en su columna con desenfoque cuando va rápido), con prefijo/sufijo, separador de miles, frenado al llegar, golpe final con chispas y etiqueta debajo. Estilo de juego dorado con contorno grueso.",
+  "origen": "Números que suben de las cartas del tráiler y los contadores de puntos de la entrevista. Nunito-Black.ttf: Nunito (SIL Open Font License 1.1, ver OFL-Nunito.txt).",
+  "plano": "delante",
+  "duracion_sugerida": 2.4,
+  "zonas": {
+    "respeta_caras": true,
+    "respeta_texto": true
+  },
+  "parametros": [
+    {
+      "id": "valor_inicial",
+      "nombre": "Valor inicial",
+      "tipo": "num",
+      "min": -1000000000.0,
+      "max": 1000000000.0,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "valor_final",
+      "nombre": "Valor final",
+      "tipo": "num",
+      "min": -1000000000.0,
+      "max": 1000000000.0,
+      "defecto": 1250,
+      "animable": false
+    },
+    {
+      "id": "decimales",
+      "nombre": "Decimales",
+      "tipo": "int",
+      "min": 0,
+      "max": 3,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "prefijo",
+      "nombre": "Prefijo",
+      "tipo": "texto",
+      "defecto": ""
+    },
+    {
+      "id": "sufijo",
+      "nombre": "Sufijo",
+      "tipo": "texto",
+      "defecto": ""
+    },
+    {
+      "id": "separador_miles",
+      "nombre": "Separador de miles",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "etiqueta",
+      "nombre": "Etiqueta debajo",
+      "tipo": "texto",
+      "defecto": ""
+    },
+    {
+      "id": "tamano",
+      "nombre": "Tamaño (px@1080)",
+      "tipo": "num",
+      "min": 60,
+      "max": 400,
+      "defecto": 190,
+      "animable": false
+    },
+    {
+      "id": "altura",
+      "nombre": "Altura del centro",
+      "tipo": "num",
+      "min": 0.1,
+      "max": 0.9,
+      "defecto": 0.57,
+      "animable": false
+    },
+    {
+      "id": "duracion_conteo",
+      "nombre": "Duración del conteo (s)",
+      "tipo": "num",
+      "min": 0.3,
+      "max": 10,
+      "defecto": 1.4,
+      "animable": false
+    },
+    {
+      "id": "retraso",
+      "nombre": "Retraso (s)",
+      "tipo": "num",
+      "min": 0,
+      "max": 10,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "curva",
+      "nombre": "Curva",
+      "tipo": "enum",
+      "opciones": [
+        "frena",
+        "suave"
+      ],
+      "defecto": "frena",
+      "animable": false
+    },
+    {
+      "id": "color_a",
+      "nombre": "Color de arriba",
+      "tipo": "color",
+      "defecto": "#FFF27A",
+      "animable": false
+    },
+    {
+      "id": "color_b",
+      "nombre": "Color de abajo",
+      "tipo": "color",
+      "defecto": "#FF8A12",
+      "animable": false
+    },
+    {
+      "id": "color_contorno",
+      "nombre": "Contorno",
+      "tipo": "color",
+      "defecto": "#0B1A54",
+      "animable": false
+    },
+    {
+      "id": "color_contorno2",
+      "nombre": "Segundo contorno",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "chispas",
+      "nombre": "Chispas al final",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "tipografia",
+      "nombre": "Tipografía",
+      "tipo": "enum",
+      "opciones": [
+        "redonda",
+        "pesada"
+      ],
+      "defecto": "redonda",
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "golpe",
+      "sonido": "de.sfx_golpe@1.0.0",
+      "gan_db": -8
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {
+        "valor_final": 61,
+        "etiqueta": "listos"
+      },
+      "desc": "Cifra con etiqueta (cierre de una presentación)."
+    },
+    {
+      "params": {
+        "prefijo": "$",
+        "valor_final": 125000,
+        "etiqueta": "en ventas"
+      },
+      "desc": "Dinero con separador de miles."
+    },
+    {
+      "params": {
+        "valor_final": 98.6,
+        "decimales": 1,
+        "sufijo": "%",
+        "curva": "suave"
+      },
+      "desc": "Porcentaje con decimal."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 25.3,
+    "ms_cuadro_p95": 88.3
+  },
+  "critica": {
+    "puntaje": 7.25,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "formato": "defx/1",
+  "id": "gl.circulo",
+  "version": "1.0.0",
+  "nombre": "Círculo",
+  "categoria": "Formas",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Círculo que se abre (o cierra) desde el centro.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'circleopen' (https://gl-transitions.com/editor/circleopen), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "smoothness",
+      "nombre": "smoothness",
+      "tipo": "num",
+      "defecto": 0.3,
+      "min": 0.0,
+      "max": 1.2,
+      "animable": true
+    },
+    {
+      "id": "opening",
+      "nombre": "opening",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "3f91e8bcfa723f45"
+}

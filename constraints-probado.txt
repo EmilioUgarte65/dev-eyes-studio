@@ -1,0 +1,49 @@
+# Dev-eyes Studio - versiones EXACTAS con las que se probó (PC de desarrollo, 9-oct-2026, Python 3.12.10, Windows 11).
+# Los requirements*.txt dicen el MÍNIMO (la app los lee en Ajustes > Dependencias); este archivo fija versiones
+# para reproducir el entorno en otra PC. Uso (no instala nada que no pidan los requirements):
+#   python -m pip install -r requirements.txt -r requirements-analisis.txt -r requirements-app.txt -c constraints-probado.txt
+#   python -m pip install -r requirements-voz.txt -r requirements-voces.txt -c constraints-probado.txt
+# torch/torchvision: en la PC de desarrollo son las de CUDA 13.0 (+cu130). Con GPU NVIDIA instálalas ANTES desde
+#   python -m pip install torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cu130
+# Sin GPU, pip instala las de CPU con la misma versión.
+
+# base / interfaz
+numpy==2.5.1
+pillow==12.3.0
+jsonschema==4.26.0
+jsonpatch==1.33
+fastapi==0.142.0
+uvicorn==0.54.0
+python-multipart==0.0.32
+pydantic==2.13.5
+httpx==0.28.1
+requests==2.34.2
+
+# análisis
+librosa==1.0.0
+scenedetect==0.7.1
+opencv-python==5.0.0.93
+open_clip_torch==3.3.0
+rapidocr==3.9.2
+torch==2.13.0
+torchvision==0.28.0
+
+# voz
+scipy==1.18.1
+soundfile==0.14.0
+soxr==1.1.0
+demucs==4.1.0
+silero-vad==6.2.3
+webrtcvad-wheels==2.0.14
+noisereduce==3.0.3
+faster-whisper==1.2.1
+
+# voces
+kokoro-onnx==0.6.1
+piper-tts==1.8.0
+onnx==1.23.1
+onnxruntime==1.30.0
+
+# caras (instalar con --no-deps, ver requirements-caras.txt)
+mediapipe==1.0.1
+absl-py==2.5.0

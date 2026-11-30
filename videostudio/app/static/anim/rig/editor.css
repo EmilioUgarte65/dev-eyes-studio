@@ -1,0 +1,79 @@
+/* Editor de huesos y animaciones: usa los tokens y componentes de ../../tokens.css (docs/diseno.md). */
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; }
+.barra-rig { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3); height: var(--barra-app); flex: none;
+  background: var(--bg-1); border-bottom: 1px solid var(--line); min-width: 0; }
+.barra-rig .grupo { display: inline-flex; gap: var(--s1); }
+.migaja { display: inline-flex; align-items: center; gap: 6px; color: var(--tx-2); font-size: var(--fs-sm); white-space: nowrap; min-width: 0; }
+.migaja .ico { color: var(--tx-3); }
+.migaja select { height: 24px; font-size: var(--fs-sm); max-width: 190px; }
+#mg-vista { color: var(--tx-1); font-weight: 500; }
+.estado { margin-left: auto; color: var(--tx-2); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 40px; }
+#semaforo { flex: none; cursor: help; }
+#semaforo.warn { background: var(--warn-soft); border-color: rgba(245,165,36,.4); color: var(--warn); }
+.estado.ok { color: var(--ok); } .estado.mal { color: var(--err); }
+body:not(.animar) .solo-animar, body.animar .solo-huesos { display: none !important; }
+
+.cuerpo-rig { flex: 1; min-height: 0; display: grid; grid-template-columns: 84px 1fr 300px; grid-template-rows: 1fr auto;
+  grid-template-areas: "herr lienzo panel" "herr linea panel"; }
+.herramientas { grid-area: herr; display: flex; flex-direction: column; gap: var(--s1); padding: var(--s2) 6px; background: var(--bg-1); border-right: 1px solid var(--line); }
+.herramientas .col { display: flex; flex-direction: column; gap: var(--s1); }
+.herr { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border: 1px solid transparent; border-radius: var(--r2); background: transparent;
+  color: var(--tx-2); font-size: var(--fs-xs); cursor: pointer; transition: background var(--t-fast); }
+.herr:hover { background: var(--bg-3); color: var(--tx-1); }
+.herr.activo { background: var(--ac-soft); border-color: var(--ac-line); color: var(--ac); }
+.herramientas hr { border: 0; border-top: 1px solid var(--line); width: 100%; margin: 6px 0; }
+.chk { display: flex; gap: 6px; align-items: center; color: var(--tx-2); font-size: var(--fs-sm); padding: 2px 4px; cursor: pointer; }
+
+.lienzo-caja { grid-area: lienzo; position: relative; overflow: hidden; min-height: 0;
+  background: repeating-conic-gradient(#1A1B1F 0% 25%, #151619 0% 50%) 50% / 24px 24px; }
+#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+.ayuda { position: absolute; left: 10px; bottom: 8px; color: var(--tx-3); font-size: var(--fs-xs); pointer-events: none; }
+.grabando { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center;
+  background: rgba(20,21,24,.85); border: 1px solid var(--line-2); padding: 4px 12px; border-radius: var(--r-pill); font-size: var(--fs-sm); }
+.grabando .punto { width: 9px; height: 9px; border-radius: 50%; background: var(--playhead); animation: parpadeo 1s infinite; }
+@keyframes parpadeo { 50% { opacity: .3; } }
+
+.panel { grid-area: panel; background: var(--bg-1); border-left: 1px solid var(--line); padding: 4px var(--s3) var(--s3); overflow-y: auto; min-height: 0; }
+.panel h3, dialog h3 { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--tx-3); font-weight: 600; margin: var(--s4) 0 6px; }
+.fila { display: flex; align-items: center; gap: 6px; margin: 5px 0; }
+.fila > label { width: 70px; color: var(--tx-2); flex: none; font-size: var(--fs-sm); }
+.fila > label.corta { width: auto; margin-left: auto; }
+.fila input[type=text], .fila input[type=search], .fila select, .fila input[type=number], .fila input[type=file] { flex: 1; min-width: 0; }
+.fila input[type=range] { flex: 1; }
+.fila span.num { width: 32px; text-align: right; color: var(--tx-2); }
+#c-vel { width: 58px; flex: none; }
+.arbol { list-style: none; margin: 8px 0; padding: 0; max-height: 220px; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r2); }
+.arbol li { padding: 3px 8px; cursor: pointer; white-space: nowrap; font-size: var(--fs-sm); }
+.arbol li:hover { background: var(--bg-3); }
+.arbol li.sel { background: var(--ac-soft); color: var(--ac); }
+.nota { color: var(--tx-2); font-size: var(--fs-sm); }
+.rejilla-bt { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rejilla-bt .btn { justify-content: flex-start; }
+
+.bib { list-style: none; margin: 6px 0; padding: 0; max-height: 300px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.bib li { border: 1px solid var(--line); border-radius: var(--r2); background: var(--bg-2); cursor: pointer; overflow: hidden; position: relative; }
+.bib li:hover { border-color: var(--line-2); }
+.bib li.sel { border-color: var(--ac); box-shadow: 0 0 0 1px var(--ac); }
+.bib img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: var(--bg-2); }
+.bib .nom { padding: 3px 6px 4px; font-size: var(--fs-xs); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bib .nom small { color: var(--tx-3); display: block; }
+.bib .amb { position: absolute; top: 4px; right: 4px; font-size: 10px; padding: 0 5px; border-radius: var(--r-pill); background: var(--ac); color: var(--on-ac); }
+.acciones-bib { gap: 4px; }
+
+.linea { grid-area: linea; background: var(--bg-1); border-top: 1px solid var(--line); display: flex; flex-direction: column; height: 250px; min-height: 0; }
+.transporte { display: flex; align-items: center; gap: 4px; padding: 3px var(--s2); border-bottom: 1px solid var(--line); flex: none; }
+.tiempo { font-family: var(--mono); font-size: var(--fs-sm); color: var(--tx-1); min-width: 120px; padding: 0 8px; }
+.lt-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; min-height: 0; }
+#lt { display: block; width: 100%; cursor: default; }
+
+dialog .dlg-cuerpo { padding: var(--s3) 18px; }
+dialog .dlg-cuerpo .fila > label { width: 84px; }
+dialog textarea { width: 100%; resize: vertical; }
+dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0 18px 14px; margin: 0; }
+dialog.dlg-chico { width: min(480px, 94vw); }
+#v-cam { width: 100%; border-radius: var(--r2); margin: 6px 0; background: #000; }
+.ayuda-txt p, .ayuda-txt li { color: var(--tx-2); font-size: var(--fs-sm); }
+.ayuda-txt b { color: var(--tx-1); }
+.barra[hidden] { display: none; }
+#cb-sec .fila select { flex: 2; } #cb-sec .fila input { width: 64px; flex: none; }

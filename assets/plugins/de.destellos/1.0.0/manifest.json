@@ -1,0 +1,167 @@
+{
+  "formato": "defx/2",
+  "id": "de.destellos",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Destellos",
+  "categoria": "Partículas",
+  "descripcion": "Chispas de 4 puntas con resplandor: ráfaga desde un punto, anillo que se abre, o titilar en un área (polvo de estrellas alrededor de un logo o un premio).",
+  "origen": "chispa() y las chispitas de la firma de la persecución v3; rafagaBrillos() de la entrevista v2.",
+  "plano": "delante",
+  "duracion_sugerida": 1.2,
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "variante",
+      "nombre": "Variante",
+      "tipo": "enum",
+      "opciones": [
+        "rafaga",
+        "anillo",
+        "titilar"
+      ],
+      "defecto": "rafaga",
+      "animable": false
+    },
+    {
+      "id": "cantidad",
+      "nombre": "Cantidad",
+      "tipo": "int",
+      "min": 1,
+      "max": 120,
+      "defecto": 28,
+      "animable": false
+    },
+    {
+      "id": "x",
+      "nombre": "Centro x",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "y",
+      "nombre": "Centro y",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.45,
+      "animable": false
+    },
+    {
+      "id": "radio",
+      "nombre": "Radio (px@1080)",
+      "tipo": "num",
+      "min": 30,
+      "max": 900,
+      "defecto": 260,
+      "animable": false
+    },
+    {
+      "id": "alto_rel",
+      "nombre": "Alto del área (titilar)",
+      "tipo": "num",
+      "min": 0.2,
+      "max": 3,
+      "defecto": 0.8,
+      "animable": false
+    },
+    {
+      "id": "tamano",
+      "nombre": "Tamaño de chispa (px@1080)",
+      "tipo": "num",
+      "min": 6,
+      "max": 90,
+      "defecto": 48,
+      "animable": false
+    },
+    {
+      "id": "duracion",
+      "nombre": "Vida de cada chispa (s)",
+      "tipo": "num",
+      "min": 0.2,
+      "max": 2,
+      "defecto": 0.6,
+      "animable": false
+    },
+    {
+      "id": "retraso",
+      "nombre": "Retraso (s)",
+      "tipo": "num",
+      "min": 0,
+      "max": 5,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "color",
+      "nombre": "Color",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "color2",
+      "nombre": "Segundo color",
+      "tipo": "color",
+      "defecto": "#FFE27A",
+      "animable": false
+    },
+    {
+      "id": "semilla_azar",
+      "nombre": "Semilla",
+      "tipo": "int",
+      "min": 0,
+      "max": 9999,
+      "defecto": 11,
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "de.sfx_brillo@1.0.0",
+      "gan_db": -10
+    }
+  ],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Ráfaga de chispas en el instante de un logro."
+    },
+    {
+      "params": {
+        "variante": "titilar",
+        "cantidad": 10,
+        "radio": 340
+      },
+      "desc": "Chispitas que titilan alrededor de un logo o premio."
+    },
+    {
+      "params": {
+        "variante": "anillo",
+        "cantidad": 24,
+        "color2": "#7CFF9A"
+      },
+      "desc": "Anillo de chispas verdes."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 8.1,
+    "ms_cuadro_p95": 20.0
+  },
+  "critica": {
+    "puntaje": 7.0,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

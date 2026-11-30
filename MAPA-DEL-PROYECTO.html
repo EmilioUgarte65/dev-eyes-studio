@@ -1,0 +1,1115 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del proyecto · Dev-eyes Studio</title>
+<meta name="description" content="Editor de video local con un agente de IA que conversa, edita video crudo, crea desde cero y renderiza con HyperFrames y Remotion.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%230A0B0D%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2241%22%20font-family%3D%22Segoe%20UI%2CArial%2Csans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EDS%3C%2Ftext%3E%3C%2Fsvg%3E">
+<script>
+  // Tema guardado antes de pintar (evita el destello)
+  try { const t = localStorage.getItem('mapa-tema-deveyes'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+  /* ===== Tokens: los colores de la marca los pone armar-mapa.mjs ===== */
+  :root { --marca: #0A0B0D; --barra: #0A0B0D; --marca-2: #252830; --marca-oscuro: #757F95;
+    --acento: #2D5F99; --acento-rgb: 45,95,153; --acento-texto: #2D5F99; }
+  :root {
+    --fondo: #F4F6FA; --superficie: #FFFFFF; --superficie-2: #F8FAFC; --superficie-3: #EEF2F7;
+    --borde: #E2E8F0; --borde-fuerte: #CBD5E1; --texto: #0F172A; --texto-2: #475569; --texto-3: #64748B;
+    --primario: var(--marca); --interactivo: #1D4ED8; --interactivo-suave: #E8EEFC;
+    --exito: #15803D; --exito-suave: #DCFCE7; --aviso: #B45309; --aviso-suave: #FEF3C7; --peligro: #C81E1E; --peligro-suave: #FDE8E8;
+    --c1: #1D4ED8; --c1s: #DBEAFE; --c2: #15803D; --c2s: #DCFCE7; --c3: #B45309; --c3s: #FEF3C7; --c4: #7C3AED; --c4s: #EDE9FE;
+    --sombra-1: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.04);
+    --sombra-2: 0 4px 12px rgba(15,23,42,.08); --sombra-3: 0 12px 32px rgba(15,23,42,.16);
+    --radio-1: 8px; --radio-2: 12px; --radio-3: 16px;
+    --alto-barra: 64px; --ancho-menu: 248px;
+    --fuente: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --fuente-titulo: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fondo: #0A0F1C; --superficie: #111827; --superficie-2: #151E31; --superficie-3: #1C2740;
+      --borde: #243049; --borde-fuerte: #33415E; --texto: #E8EDF5; --texto-2: #A9B4C7; --texto-3: #8592A8;
+      --primario: var(--marca-oscuro); --interactivo: #8AA8FF; --interactivo-suave: #1A2747;
+      --exito: #4ADE80; --exito-suave: #11331F; --aviso: #FBBF24; --aviso-suave: #3A2A08; --peligro: #F87171; --peligro-suave: #3B1414;
+      --c1: #8AA8FF; --c1s: #1A2747; --c2: #4ADE80; --c2s: #11331F; --c3: #FBBF24; --c3s: #3A2A08; --c4: #C4B5FD; --c4s: #2A2050;
+      --sombra-1: 0 1px 2px rgba(0,0,0,.4); --sombra-2: 0 4px 14px rgba(0,0,0,.45); --sombra-3: 0 12px 32px rgba(0,0,0,.6);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fondo: #0A0F1C; --superficie: #111827; --superficie-2: #151E31; --superficie-3: #1C2740;
+    --borde: #243049; --borde-fuerte: #33415E; --texto: #E8EDF5; --texto-2: #A9B4C7; --texto-3: #8592A8;
+    --primario: var(--marca-oscuro); --interactivo: #8AA8FF; --interactivo-suave: #1A2747;
+    --exito: #4ADE80; --exito-suave: #11331F; --aviso: #FBBF24; --aviso-suave: #3A2A08; --peligro: #F87171; --peligro-suave: #3B1414;
+    --c1: #8AA8FF; --c1s: #1A2747; --c2: #4ADE80; --c2s: #11331F; --c3: #FBBF24; --c3s: #3A2A08; --c4: #C4B5FD; --c4s: #2A2050;
+    --sombra-1: 0 1px 2px rgba(0,0,0,.4); --sombra-2: 0 4px 14px rgba(0,0,0,.45); --sombra-3: 0 12px 32px rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+
+  /* ===== Base ===== */
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: calc(var(--alto-barra) + 16px); }
+  body { margin: 0; font: 15px/1.55 var(--fuente); background: var(--fondo); color: var(--texto); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--fuente-titulo); line-height: 1.2; letter-spacing: -.01em; }
+  code, .ruta, kbd { font-family: var(--mono); font-size: .86em; }
+  code { background: var(--superficie-3); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+  kbd { border: 1px solid var(--borde-fuerte); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--superficie); }
+  a { color: var(--interactivo); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--interactivo); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .oculto { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+  /* ===== Barra superior ===== */
+  .barra { position: sticky; top: 0; z-index: 40; height: var(--alto-barra); display: flex; align-items: center; gap: 12px; padding: 0 16px;
+    background: var(--barra); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.06), var(--sombra-2); }
+  .marca { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; min-width: 0; flex: none; }
+  .marca img { width: 38px; height: 38px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; flex: none; }
+  .marca > span { min-width: 0; }
+  .marca b { display: block; font-family: var(--fuente-titulo); font-size: 1.05rem; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30ch; }
+  .marca small { display: block; font-size: .75rem; opacity: .75; margin-top: -2px; }
+  .btn-barra { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px;
+    border-radius: 10px; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); font-size: .88rem; white-space: nowrap; text-decoration: none; }
+  .btn-barra:hover { background: rgba(255,255,255,.16); }
+  .btn-barra:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .btn-menu { display: none; width: 40px; justify-content: center; padding: 0; font-size: 1.2rem; }
+  .zona-buscar { position: relative; flex: 1; max-width: 640px; margin: 0 auto; }
+  .zona-buscar input { width: 100%; height: 42px; padding: 0 14px 0 40px; font: inherit; border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%23cbd5e1' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='m13 13 4 4'/%3E%3C/svg%3E") no-repeat 14px 50%; color: #fff; }
+  .zona-buscar input::placeholder { color: rgba(255,255,255,.65); }
+  .zona-buscar input:focus { outline: none; background-color: #fff; color: #0F172A; border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.25); }
+  .zona-buscar input:focus::placeholder { color: #64748B; }
+  .atajo { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: .72rem; color: rgba(255,255,255,.7); pointer-events: none; }
+  .atajo kbd { color: #fff; background: transparent; border-color: rgba(255,255,255,.4); }
+  .zona-buscar input:focus + .atajo, .zona-buscar input:not(:placeholder-shown) + .atajo { display: none; }
+  .resultados { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 6px); max-height: min(72vh, 600px); overflow: auto; color: var(--texto);
+    background: var(--superficie); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-2); box-shadow: var(--sombra-3); padding: 6px; }
+  .resultados.abierto { display: block; }
+  .res-grupo { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); padding: 10px 10px 2px; }
+  .res { all: unset; box-sizing: border-box; display: flex; gap: 10px; align-items: flex-start; width: 100%; cursor: pointer; padding: 8px 10px; border-radius: 9px; }
+  .res .ico { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--superficie-3); font-size: .85rem; }
+  .res:hover, .res.sel { background: var(--interactivo-suave); }
+  .res > span:last-child { min-width: 0; }
+  .res b { display: block; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+  .res span.sub { display: block; font-size: .78rem; color: var(--texto-2); overflow-wrap: anywhere; }
+  .res mark { background: #FEF08A; color: #0F172A; border-radius: 3px; padding: 0 1px; }
+  .res-vacio { padding: 14px; color: var(--texto-2); font-size: .9rem; }
+  .res-pie { padding: 8px 10px 4px; font-size: .75rem; color: var(--texto-3); border-top: 1px solid var(--borde); margin-top: 6px; }
+
+  /* ===== Estructura ===== */
+  .cuerpo { display: grid; grid-template-columns: var(--ancho-menu) minmax(0, 1fr); min-height: calc(100vh - var(--alto-barra)); }
+  .menu { position: sticky; top: var(--alto-barra); height: calc(100vh - var(--alto-barra)); overflow: auto; padding: 16px 12px; border-right: 1px solid var(--borde); background: var(--superficie); display: flex; flex-direction: column; gap: 2px; }
+  .menu-titulo { font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--texto-3); padding: 12px 10px 4px; }
+  .menu a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; color: var(--texto-2); text-decoration: none; font-weight: 600; font-size: .92rem; }
+  .menu a .ico { width: 22px; text-align: center; }
+  .menu a .cuenta { margin-left: auto; font-size: .72rem; font-weight: 700; color: var(--texto-3); background: var(--superficie-3); padding: 1px 7px; border-radius: 999px; }
+  .menu a:hover { background: var(--superficie-3); color: var(--texto); }
+  .menu a[aria-current="page"] { background: var(--interactivo-suave); color: var(--interactivo); }
+  .menu a[aria-current="page"] .cuenta { background: var(--superficie); color: var(--interactivo); }
+  .menu-pie { margin-top: auto; padding: 14px 10px 4px; font-size: .75rem; color: var(--texto-3); border-top: 1px solid var(--borde); }
+  .velo { display: none; }
+  main { min-width: 0; padding: 24px 28px 56px; }
+  .vista { max-width: 1320px; margin: 0 auto; animation: entrar .18s ease-out; }
+  @keyframes entrar { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .vista-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; margin-bottom: 18px; }
+  .vista-cab h1 { margin: 0; font-size: 1.65rem; }
+  .vista-cab p { margin: 6px 0 0; color: var(--texto-2); max-width: 76ch; }
+  .migas { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--acento-texto); margin-bottom: 4px; }
+  .tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio-3); box-shadow: var(--sombra-1); }
+  .ayuda { color: var(--texto-2); font-size: .88rem; }
+  .btn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px;
+    border-radius: 9px; border: 1px solid var(--borde-fuerte); background: var(--superficie); color: var(--texto); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+  .btn:hover { background: var(--superficie-3); }
+  .btn:focus-visible { outline: 2px solid var(--interactivo); outline-offset: 2px; }
+  .btn[aria-pressed="true"] { background: var(--interactivo-suave); color: var(--interactivo); border-color: var(--interactivo); }
+
+  /* ===== Inicio ===== */
+  .portada { position: relative; overflow: hidden; padding: 28px 28px 24px; border-radius: var(--radio-3); color: #fff;
+    background: radial-gradient(120% 140% at 100% 0%, var(--marca-2) 0%, var(--barra) 55%); box-shadow: var(--sombra-2); }
+  .portada::after { content: ""; position: absolute; right: -60px; bottom: -60px; width: 220px; height: 220px; border-radius: 50%; border: 28px solid rgba(var(--acento-rgb), .85); opacity: .9; }
+  .portada h1 { margin: 0 0 6px; font-size: 2rem; max-width: 24ch; position: relative; z-index: 1; }
+  .portada p { margin: 0; max-width: 60ch; opacity: .88; position: relative; z-index: 1; }
+  .portada code { background: rgba(255,255,255,.14); color: #fff; }
+  .cifras { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; position: relative; z-index: 1; }
+  .cifra { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 8px 14px; }
+  .cifra b { display: block; font-size: 1.35rem; font-family: var(--fuente-titulo); }
+  .cifra span { font-size: .78rem; opacity: .8; }
+  .h2-seccion { font-size: 1.15rem; margin: 28px 0 12px; }
+  .caminos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+  .camino { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: var(--radio-3);
+    background: var(--superficie); border: 1px solid var(--borde); box-shadow: var(--sombra-1); transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .camino:hover { border-color: var(--interactivo); box-shadow: var(--sombra-2); transform: translateY(-2px); }
+  .camino:focus-visible { outline: 2px solid var(--interactivo); outline-offset: 2px; }
+  .camino .ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; background: var(--interactivo-suave); }
+  .camino b { font-size: 1.02rem; }
+  .camino span { color: var(--texto-2); font-size: .88rem; }
+  .camino .ir { margin-top: auto; color: var(--interactivo); font-weight: 700; font-size: .85rem; }
+  .pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; counter-reset: paso; }
+  .paso-uso { padding: 14px 16px; border-radius: var(--radio-2); background: var(--superficie); border: 1px solid var(--borde); }
+  .paso-uso::before { counter-increment: paso; content: counter(paso); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--barra); color: #fff; font-size: .78rem; font-weight: 700; margin-bottom: 6px; }
+  .paso-uso > b { display: block; margin-bottom: 2px; }
+  .paso-uso span { color: var(--texto-2); font-size: .88rem; }
+  .nota { display: flex; gap: 10px; align-items: flex-start; background: var(--aviso-suave); border-radius: var(--radio-2); padding: 12px 16px; font-size: .9rem; margin-top: 18px; }
+  .nota > div { min-width: 0; }
+
+  /* ===== Pantallas ===== */
+  .front { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 16px; align-items: start; }
+  body.inspector-abierto .front, body.inspector-abierto .flujos { margin-right: 416px; }
+  @media (max-width: 1700px) { body.inspector-abierto .front { grid-template-columns: minmax(0, 1fr); } body.inspector-abierto .front-lista { display: none; } }
+  @media (max-width: 1280px) { body.inspector-abierto .front, body.inspector-abierto .flujos { margin-right: 0; } }
+  .front-lista { position: sticky; top: calc(var(--alto-barra) + 16px); max-height: calc(100vh - var(--alto-barra) - 32px); overflow: auto; padding: 8px; }
+  .front-grupo { font-size: .68rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--texto-3); padding: 10px 8px 4px; }
+  .front-btn { all: unset; box-sizing: border-box; display: block; width: 100%; cursor: pointer; padding: 7px 10px; border-radius: 9px; font-size: .87rem; color: var(--texto-2); }
+  .front-btn:hover { background: var(--superficie-3); color: var(--texto); }
+  .front-btn[aria-current="true"] { background: var(--interactivo-suave); color: var(--interactivo); font-weight: 700; }
+  .front-btn:focus-visible { outline: 2px solid var(--interactivo); }
+  .front-vista { min-width: 0; overflow: hidden; }
+  .front-cab { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--borde); }
+  .front-cab b { display: block; font-size: 1.02rem; }
+  .front-cab span { display: block; color: var(--texto-2); font-size: .84rem; }
+  .zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .zoom .btn { height: 32px; padding: 0 10px; }
+  .zoom output { min-width: 46px; text-align: center; font-size: .82rem; font-weight: 700; color: var(--texto-2); }
+  .pista { display: flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: .82rem; color: var(--texto-2); background: var(--superficie-2); border-bottom: 1px solid var(--borde); }
+  .pista b { color: var(--texto); }
+  .marco { height: calc(100vh - var(--alto-barra) - 250px); min-height: 420px; overflow: auto; background: repeating-conic-gradient(var(--superficie-3) 0 25%, var(--superficie-2) 0 50%) 0 0 / 16px 16px; padding: 16px; }
+  .lienzo { position: relative; margin: 0 auto; border-radius: 10px; overflow: hidden; box-shadow: var(--sombra-3); line-height: 0; background: #fff; }
+  .lienzo img { width: 100%; height: auto; display: block; user-select: none; -webkit-user-drag: none; }
+  .zona { all: unset; position: absolute; box-sizing: border-box; cursor: pointer; border-radius: 5px; border: 2px solid transparent; transition: background-color .12s, border-color .12s; }
+  .zona:hover, .zona:focus-visible { border-color: #3B82F6; background: rgba(59,130,246,.16); }
+  .zona[aria-pressed="true"] { border-color: #F59E0B; background: rgba(245,158,11,.18); }
+  .lienzo.ver-zonas .zona:not([aria-pressed="true"]) { border: 2px dashed rgba(59,130,246,.9); background: rgba(59,130,246,.07); }
+  .zona-etq { position: absolute; z-index: 5; pointer-events: none; background: #111827; color: #E5E7EB; border: 1px solid #374151; border-radius: 6px;
+    padding: 3px 8px; font: 12px/1.4 var(--fuente); white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis; }
+  .front-pie { padding: 10px 14px; font-size: .8rem; color: var(--texto-3); border-top: 1px solid var(--borde); }
+
+  /* ===== Código por partes ===== */
+  .flujo { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 22px; position: relative; }
+  .soporte { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; margin-top: 12px; }
+  .nodo { all: unset; box-sizing: border-box; position: relative; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 12px; min-height: 112px; border-radius: 14px;
+    background: var(--superficie); border: 1px solid var(--borde); box-shadow: var(--sombra-1); transition: border-color .15s, box-shadow .15s, opacity .15s; }
+  .flujo .nodo:not(:last-child)::after { content: "→"; position: absolute; right: -19px; top: 50%; transform: translateY(-50%); color: var(--texto-3); font-size: 1.1rem; }
+  .nodo:hover { border-color: var(--borde-fuerte); box-shadow: var(--sombra-2); }
+  .nodo:focus-visible { outline: 2px solid var(--interactivo); outline-offset: 2px; }
+  .nodo[aria-pressed="true"] { border: 2px solid var(--acento); box-shadow: var(--sombra-2); padding: 11px; }
+  .nodo .num { font-size: .68rem; font-weight: 700; color: var(--texto-3); letter-spacing: .06em; text-transform: uppercase; }
+  .nodo .ico { font-size: 1.35rem; line-height: 1; }
+  .nodo b { font-size: .9rem; line-height: 1.25; }
+  .nodo span.d { font-size: .75rem; color: var(--texto-2); line-height: 1.3; }
+  .soporte .nodo { min-height: 0; flex-direction: row; align-items: center; gap: 10px; }
+  .soporte .nodo .txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  @media (max-width: 1180px) { .flujo { grid-template-columns: repeat(min(var(--n, 4), 4), minmax(0, 1fr)); } .flujo .nodo::after { display: none; } }
+  @media (max-width: 640px) { .flujo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+  .subtitulo { font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); margin: 18px 0 8px; }
+  .panel { margin-top: 20px; overflow: hidden; }
+  .panel-cab { padding: 16px 18px; border-bottom: 1px solid var(--borde); display: flex; gap: 12px; align-items: flex-start; }
+  .panel-cab .ico { font-size: 1.8rem; }
+  .panel-cab h2 { margin: 0; font-size: 1.25rem; }
+  .panel-cab p { margin: 4px 0 0; color: var(--texto-2); }
+  .carpetas { display: grid; grid-template-columns: repeat(var(--nc, 3), minmax(0, 1fr)); }
+  @media (max-width: 960px) { .carpetas { grid-template-columns: 1fr; } }
+  .carpeta { border-right: 1px solid var(--borde); padding: 14px 16px; min-width: 0; }
+  .carpeta:last-child { border-right: 0; }
+  @media (max-width: 960px) { .carpeta { border-right: 0; border-bottom: 1px solid var(--borde); } }
+  .carpeta-titulo { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 4px; }
+  .carpeta-titulo .etq { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 1rem; }
+  .carpeta-desc { font-size: .8rem; color: var(--texto-3); margin: 0 0 10px; }
+  .k1 .etq { background: var(--c1s); color: var(--c1); } .k2 .etq { background: var(--c2s); color: var(--c2); } .k3 .etq { background: var(--c3s); color: var(--c3); } .k4 .etq { background: var(--c4s); color: var(--c4); }
+  .archivo { border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: var(--superficie-2); }
+  .archivo-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ruta { font-weight: 600; word-break: break-all; color: var(--texto); }
+  a.ruta { text-decoration: none; border-bottom: 1px dashed var(--borde-fuerte); }
+  a.ruta:hover { color: var(--interactivo); border-bottom-color: var(--interactivo); }
+  .copiar { all: unset; cursor: pointer; font-size: .75rem; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--borde-fuerte); color: var(--texto-2); white-space: nowrap; }
+  .copiar:hover { background: var(--superficie-3); }
+  .copiar:focus-visible { outline: 2px solid var(--interactivo); }
+  .archivo p { margin: 6px 0 0; font-size: .85rem; color: var(--texto-2); }
+  .archivo ul { margin: 6px 0 0; padding-left: 18px; font-size: .85rem; }
+  .archivo li { margin: 3px 0; }
+  .vacia { font-size: .85rem; color: var(--texto-3); font-style: italic; }
+
+  /* ===== Flujos ===== */
+  .flujos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+  .flujo-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .flujo-btn { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 10px; padding: 11px 12px; border-radius: 12px; background: var(--superficie); border: 1px solid var(--borde); }
+  .flujo-btn .n { flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--superficie-3); font-weight: 700; font-size: .8rem; }
+  .flujo-btn b { display: block; font-size: .9rem; }
+  .flujo-btn span span { display: block; font-size: .78rem; color: var(--texto-2); margin-top: 2px; }
+  .flujo-btn:hover { border-color: var(--borde-fuerte); }
+  .flujo-btn[aria-current="true"] { border-color: var(--interactivo); box-shadow: inset 3px 0 0 var(--interactivo); }
+  .flujo-btn[aria-current="true"] .n { background: var(--interactivo); color: #fff; }
+  .flujo-btn:focus-visible { outline: 2px solid var(--interactivo); }
+  .flujo-vista { overflow: hidden; min-width: 0; }
+  .flujo-cab { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--borde); }
+  .flujo-cab b { display: block; font-size: 1.02rem; }
+  .flujo-cab span { display: block; font-size: .84rem; color: var(--texto-2); }
+  .fl-marco { overflow: auto; padding: 18px 16px 22px; background: var(--superficie-2); }
+  .fl-pista { padding: 8px 16px; font-size: .8rem; color: var(--texto-2); background: var(--interactivo-suave); border-bottom: 1px solid var(--borde); }
+  .fl-lienzo { position: relative; display: grid; grid-template-columns: 104px repeat(var(--cols), minmax(118px, 1fr)); grid-auto-rows: minmax(100px, auto);
+    column-gap: 46px; min-width: calc(104px + var(--cols) * 164px); }
+  .fl-banda { grid-column: 1 / -1; border-radius: 12px; z-index: 0; }
+  .fl-banda:nth-child(4n+1) { background: var(--superficie-3); }
+  .fl-carril { grid-column: 1; z-index: 3; display: flex; align-items: center; padding: 8px 10px; font-size: .78rem; font-weight: 700; color: var(--texto-2); line-height: 1.25; border-right: 3px solid var(--borde-fuerte); }
+  .fl-celda { position: relative; z-index: 3; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 12px 0; min-width: 0; }
+  .fl-paso { all: unset; box-sizing: border-box; position: relative; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 9px; border-radius: 12px;
+    background: var(--superficie); border: 1px solid var(--borde); border-left: 4px solid var(--tipo, var(--c1)); box-shadow: var(--sombra-1); transition: opacity .15s, box-shadow .15s; }
+  .fl-paso:hover { box-shadow: var(--sombra-2); border-color: var(--borde-fuerte); border-left-color: var(--tipo, var(--c1)); }
+  .fl-paso:focus-visible { outline: 2px solid var(--interactivo); outline-offset: 2px; }
+  .fl-paso[aria-pressed="true"] { outline: 3px solid #F59E0B; outline-offset: 1px; }
+  .fl-paso .t { display: flex; gap: 6px; align-items: baseline; font-size: .86rem; font-weight: 700; line-height: 1.25; }
+  .fl-paso .s { font-size: .74rem; color: var(--texto-2); line-height: 1.3; }
+  .fl-paso.pantalla { --tipo: var(--c1); } .fl-paso.servidor { --tipo: var(--c2); } .fl-paso.datos { --tipo: var(--c3); } .fl-paso.externo { --tipo: var(--c4); }
+  .fl-paso.error { --tipo: var(--peligro); background: var(--peligro-suave); }
+  .fl-paso .num { display: none; position: absolute; top: -9px; right: -9px; min-width: 22px; height: 22px; border-radius: 999px; background: var(--interactivo); color: var(--superficie); font-size: .72rem; font-weight: 800; place-items: center; padding: 0 5px; }
+  .fl-lienzo.camino .fl-paso { opacity: .32; }
+  .fl-lienzo.camino .fl-paso.en-camino { opacity: 1; }
+  .fl-lienzo.camino .fl-paso.en-camino .num { display: grid; }
+  .fl-svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+  .fl-svg path { fill: none; stroke: var(--texto-3); stroke-width: 1.6; }
+  .fl-svg path.error { stroke: var(--peligro); stroke-dasharray: 6 4; }
+  .fl-svg path.vuelta { stroke-dasharray: 5 5; }
+  .fl-svg path.aviso { stroke: var(--c4); stroke-dasharray: 2 4; }
+  .fl-lienzo.camino .fl-svg path { opacity: .25; }
+  .fl-lienzo.camino .fl-svg path.en-camino { opacity: 1; stroke: var(--interactivo); stroke-width: 2.6; }
+  .fl-etq { position: absolute; z-index: 4; transform: translate(-50%, -50%); font-size: .68rem; font-weight: 600; line-height: 1.3; padding: 1px 7px; border-radius: 999px;
+    background: var(--superficie); border: 1px solid var(--borde); color: var(--texto-2); white-space: nowrap; pointer-events: none; }
+  .fl-etq.error { color: var(--peligro); border-color: var(--peligro); }
+  .fl-lienzo.camino .fl-etq { opacity: .3; } .fl-lienzo.camino .fl-etq.en-camino { opacity: 1; }
+  .fl-leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 16px; border-top: 1px solid var(--borde); font-size: .78rem; color: var(--texto-2); }
+  .fl-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .fl-leyenda i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  @media (max-width: 900px) { .flujo-lista { display: flex; overflow-x: auto; padding-bottom: 4px; } .flujo-btn { flex: none; width: 240px; } }
+
+  /* ===== Recetas ===== */
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .filtro { all: unset; cursor: pointer; font-size: .82rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--borde-fuerte); background: var(--superficie); color: var(--texto-2); }
+  .filtro:hover { color: var(--texto); }
+  .filtro[aria-pressed="true"] { background: var(--primario); border-color: var(--primario); color: #fff; }
+  .filtro:focus-visible { outline: 2px solid var(--interactivo); outline-offset: 2px; }
+  .recetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+  .receta { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--superficie); border: 1px solid var(--borde); box-shadow: var(--sombra-1); transition: outline-color .3s; outline: 3px solid transparent; min-width: 0; }
+  .receta.destacada { outline-color: var(--acento); }
+  .receta > b { font-size: .95rem; }
+  .receta .donde { font-size: .86rem; color: var(--texto-2); }
+  .receta .refs { display: flex; flex-direction: column; gap: 4px; }
+  .receta .despues { font-size: .78rem; color: var(--texto-3); display: flex; gap: 6px; }
+  .receta .area { all: unset; cursor: pointer; align-self: flex-start; margin-top: auto; font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--interactivo-suave); color: var(--interactivo); }
+  .receta .area:focus-visible { outline: 2px solid var(--interactivo); }
+  .contador { color: var(--texto-3); font-size: .85rem; margin: 0 0 10px; }
+  .ref { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
+  .ref a, .ref .sin-enlace { font-family: var(--mono); font-size: .8rem; text-decoration: none; color: var(--interactivo); border-bottom: 1px dashed currentColor; overflow-wrap: anywhere; }
+  .ref .sin-enlace { color: var(--texto-2); border-bottom: 0; }
+  .ref small { color: var(--texto-3); font-size: .76rem; }
+
+  /* ===== Después de editar ===== */
+  .comandos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+  .cmd { padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .cmd h3 { margin: 0; font-size: 1rem; }
+  .linea-cmd { display: flex; align-items: center; gap: 8px; background: var(--superficie-3); border-radius: 10px; padding: 6px 6px 6px 12px; min-width: 0; }
+  .linea-cmd code { background: none; padding: 0; flex: 1; font-size: .85rem; min-width: 0; }
+
+  /* ===== Inspector (pantallas y pasos de flujos) ===== */
+  .insp { position: fixed; top: calc(var(--alto-barra) + 12px); right: 12px; bottom: 12px; width: min(400px, calc(100vw - 24px)); z-index: 45; overflow: auto;
+    background: #111827; color: #E5E7EB; border: 1px solid #374151; border-radius: 12px; box-shadow: 0 12px 40px rgb(0 0 0 / .45); font: 13px/1.5 var(--fuente); }
+  .insp-barra { position: sticky; top: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #0B1220; border-bottom: 1px solid #374151; }
+  .insp-barra b { flex: 1; color: #93C5FD; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .insp-barra button { all: unset; cursor: pointer; background: #1F2937; color: #E5E7EB; border: 1px solid #374151; border-radius: 6px; padding: 4px 9px; }
+  .insp-barra button:focus-visible { outline: 2px solid #93C5FD; }
+  .insp-cuerpo { padding: 4px 14px 16px; }
+  .insp-cab { padding: 10px 0 8px; border-bottom: 1px solid #1F2937; }
+  .insp-cab h3 { margin: 0; font-size: 15px; color: #F9FAFB; }
+  .insp-cab p { margin: 4px 0 0; color: #D1D5DB; }
+  .insp section { padding: 8px 0; border-bottom: 1px solid #1F2937; }
+  .insp section:last-child { border-bottom: 0; }
+  .insp h4 { margin: 4px 0 6px; font-size: 13px; color: #FDE68A; }
+  .insp p { margin: 4px 0; }
+  .insp ul { margin: 0; padding-left: 18px; }
+  .insp li { margin: 5px 0; }
+  .insp .nota-i { color: #9CA3AF; font-size: 12.5px; }
+  .insp code { background: #1F2937; color: #A5F3FC; }
+  .insp .ref a { color: #93C5FD; border-bottom-color: #3B82F6; }
+  .insp .ref small { color: #9CA3AF; }
+  .insp .copiar { color: #9CA3AF; border-color: #374151; }
+  .insp .copiar:hover { background: #1F2937; color: #E5E7EB; }
+  .insp .btn-area { all: unset; cursor: pointer; display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #1E3A8A; color: #DBEAFE; }
+  .insp .btn-area:focus-visible { outline: 2px solid #93C5FD; }
+
+  /* ===== Celular ===== */
+  @media (max-width: 900px) {
+    :root { --alto-barra: 112px; }
+    .barra { height: auto; min-height: var(--alto-barra); flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
+    .btn-menu { display: inline-flex; }
+    .atajo { display: none; }
+    .marca small { display: none; }
+    .marca { flex: 1 1 0; }
+    .marca b { max-width: 100%; }
+    .zona-buscar { order: 5; flex: 1 1 100%; max-width: none; }
+    .btn-barra .txt { display: none; }
+    .barra .derecha { margin-left: auto; display: flex; gap: 8px; }
+    .cuerpo { grid-template-columns: 1fr; }
+    .menu { position: fixed; top: var(--alto-barra); left: 0; bottom: 0; width: min(84vw, 300px); height: auto; z-index: 35; transform: translateX(-102%); transition: transform .2s ease; box-shadow: var(--sombra-3); }
+    body.menu-abierto .menu { transform: none; }
+    body.menu-abierto .velo { display: block; position: fixed; inset: var(--alto-barra) 0 0 0; z-index: 30; background: rgba(15,23,42,.45); }
+    main { padding: 18px 16px 48px; }
+    .portada { padding: 22px 20px; }
+    .portada h1 { font-size: 1.55rem; }
+    .portada::after { width: 140px; height: 140px; border-width: 18px; right: -50px; bottom: -50px; }
+    .front { grid-template-columns: 1fr; }
+    .front-lista { position: static; max-height: none; display: flex; gap: 6px; overflow-x: auto; padding: 6px; }
+    .front-grupo { display: none; }
+    .front-btn { flex: none; width: auto; white-space: nowrap; border: 1px solid var(--borde); }
+    .marco { height: 70vh; padding: 8px; }
+    .zoom { width: 100%; justify-content: flex-end; }
+    .zoom [data-zoom="real"] { display: none; }
+    .pista { display: none; }
+  }
+  @media (min-width: 901px) { .barra .derecha { display: flex; gap: 8px; } }
+  @media print { .barra, .menu, .insp { display: none; } .cuerpo { display: block; } }
+
+</style>
+</head>
+<body>
+<header class="barra">
+  <button class="btn-barra btn-menu" id="btnMenu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">☰</button>
+  <a class="marca" href="#inicio" aria-label="Dev-eyes Studio · Inicio del mapa"><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2232%22%20fill%3D%22%230A0B0D%22%2F%3E%3Ctext%20x%3D%2232%22%20y%3D%2241%22%20font-family%3D%22Segoe%20UI%2CArial%2Csans-serif%22%20font-size%3D%2226%22%20font-weight%3D%22700%22%20fill%3D%22%23fff%22%20text-anchor%3D%22middle%22%3EDS%3C%2Ftext%3E%3C%2Fsvg%3E" alt="" width="38" height="38"><span><b>Dev-eyes Studio</b><small>Mapa del proyecto</small></span></a>
+  <div class="zona-buscar">
+    <label class="sr" for="buscar">Buscar en el proyecto</label>
+    <input id="buscar" type="search" autocomplete="off" spellcheck="false" placeholder="Buscar…" aria-controls="resultados" aria-expanded="false">
+    <span class="atajo">tecla <kbd>/</kbd></span>
+    <div class="resultados" id="resultados" role="listbox" aria-label="Resultados"></div>
+  </div>
+  <div class="derecha" id="barraDerecha">
+    <button class="btn-barra" id="btnTema" type="button" aria-label="Cambiar tema"><span aria-hidden="true">◐</span><span class="txt" id="temaTxt">Automático</span></button>
+  </div>
+</header>
+
+<div class="cuerpo">
+  <nav class="menu" id="menu" aria-label="Secciones del mapa">
+    <div class="menu-titulo">Empieza aquí</div>
+    <a href="#inicio" data-vista="inicio"><span class="ico" aria-hidden="true">🏠</span>Inicio</a>
+    <div class="menu-titulo" id="menuDonde">¿Dónde está?</div>
+    <a href="#pantallas" data-vista="pantallas"><span class="ico" aria-hidden="true">🖥️</span>Pantallas<span class="cuenta" id="cuentaPantallas"></span></a>
+    <a href="#codigo" data-vista="codigo"><span class="ico" aria-hidden="true">🧩</span>Código por partes<span class="cuenta" id="cuentaPartes"></span></a>
+    <a href="#flujos" data-vista="flujos"><span class="ico" aria-hidden="true">🔀</span>Flujos<span class="cuenta" id="cuentaFlujos"></span></a>
+    <div class="menu-titulo" id="menuCambios">Hacer cambios</div>
+    <a href="#recetas" data-vista="recetas"><span class="ico" aria-hidden="true">🧾</span>Recetas<span class="cuenta" id="cuentaRecetas"></span></a>
+    <a href="#editar" data-vista="editar"><span class="ico" aria-hidden="true">⚙️</span>Después de editar</a>
+    <div class="menu-pie" id="menuPie"></div>
+  </nav>
+  <div class="velo" id="velo"></div>
+
+  <main id="contenido">
+    <!-- ================= INICIO ================= -->
+    <section class="vista" id="vista-inicio" aria-labelledby="t-inicio">
+      <div class="portada">
+        <h1 id="t-inicio"></h1>
+        <p id="inicioTexto"></p>
+        <div class="cifras" id="cifras"></div>
+      </div>
+      <h2 class="h2-seccion">Elige por dónde empezar</h2>
+      <div class="caminos" id="caminos"></div>
+      <div id="inicioInspector" hidden>
+        <h2 class="h2-seccion">Cómo usar el inspector</h2>
+        <div class="pasos">
+          <div class="paso-uso"><b>Elige una pantalla</b><span>En <a href="#pantallas">Pantallas</a>, a la izquierda (en el celular, arriba).</span></div>
+          <div class="paso-uso"><b>Toca lo que quieras cambiar</b><span>Los recuadros marcados abren el inspector: archivo, línea, estilos y qué hace. <b>Ver zonas</b> los muestra todos.</span></div>
+          <div class="paso-uso"><b>Abre el archivo en VS Code</b><span>Los enlaces azules abren el archivo en esa línea. Después mira <a href="#editar">qué hacer al terminar</a>.</span></div>
+        </div>
+      </div>
+      <div class="nota" id="inicioNota" hidden><span aria-hidden="true">💡</span><div></div></div>
+    </section>
+
+    <!-- ================= PANTALLAS ================= -->
+    <section class="vista" id="vista-pantallas" aria-labelledby="t-pantallas" hidden>
+      <div class="vista-cab"><div><div class="migas">¿Dónde está?</div><h1 id="t-pantallas">Pantallas</h1><p id="pantallasTexto">Elige una pantalla y toca cualquier recuadro: te dice el archivo y la línea donde está escrito, sus estilos y qué hace.</p></div></div>
+      <div class="front">
+        <nav class="front-lista tarjeta" id="frontLista" aria-label="Pantallas"></nav>
+        <div class="front-vista tarjeta">
+          <div class="front-cab">
+            <div><b id="frontTitulo"></b><span id="frontDesc"></span></div>
+            <div class="zoom" role="group" aria-label="Zoom de la captura">
+              <button class="btn" type="button" id="btnZonas" aria-pressed="false">Ver zonas</button>
+              <button class="btn" type="button" data-zoom="ajustar" aria-pressed="true">Ajustar</button>
+              <button class="btn" type="button" data-zoom="real">100 %</button>
+              <button class="btn" type="button" data-zoom="-" aria-label="Alejar">−</button>
+              <output id="zoomTxt">100 %</output>
+              <button class="btn" type="button" data-zoom="+" aria-label="Acercar">+</button>
+            </div>
+          </div>
+          <div class="pista"><span aria-hidden="true">🖱️</span><span><b>Clic</b> en un recuadro para ver dónde se edita · los enlaces azules abren <b>VS Code</b> en esa línea · <kbd>Esc</kbd> cierra</span></div>
+          <div class="marco" id="marco"><div class="lienzo" id="lienzo"><img id="frontImg" alt=""><div class="zona-etq" id="zonaEtq" hidden></div></div></div>
+          <div class="front-pie" id="frontPie"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CÓDIGO ================= -->
+    <section class="vista" id="vista-codigo" aria-labelledby="t-codigo" hidden>
+      <div class="vista-cab"><div><div class="migas">¿Dónde está?</div><h1 id="t-codigo">Código por partes</h1><p id="codigoTexto"></p></div></div>
+      <div class="subtitulo" id="tituloFlujo"></div>
+      <div class="flujo" id="flujo"></div>
+      <div class="subtitulo" id="tituloSoporte"></div>
+      <div class="soporte" id="soporte"></div>
+      <section class="panel tarjeta" id="panel" aria-live="polite"></section>
+    </section>
+
+    <!-- ================= FLUJOS ================= -->
+    <section class="vista" id="vista-flujos" aria-labelledby="t-flujos" hidden>
+      <div class="vista-cab"><div><div class="migas">¿Dónde está?</div><h1 id="t-flujos">Flujos</h1><p>Cada proceso paso a paso, por responsable (una fila por carril). <b>Toca un paso</b> para ver su archivo y línea; <b>Seguir el camino</b> resalta el recorrido normal. Lo rojo es lo que pasa cuando algo sale mal.</p></div></div>
+      <div class="flujos">
+        <nav class="flujo-lista" id="flujoLista" aria-label="Flujos"></nav>
+        <div class="flujo-vista tarjeta">
+          <div class="flujo-cab"><div><b id="flujoTitulo"></b><span id="flujoDesc"></span></div><button class="btn" type="button" id="btnCamino" aria-pressed="false">Seguir el camino</button></div>
+          <div class="fl-pista" id="flPista" hidden><span aria-hidden="true">↔</span> Desliza a los lados para ver todo el flujo</div>
+          <div class="fl-marco" id="flMarco"><div class="fl-lienzo" id="flLienzo"></div></div>
+          <div class="fl-leyenda" aria-label="Colores de los pasos">
+            <span><i style="background:var(--c1)"></i>Pantalla o persona</span><span><i style="background:var(--c2)"></i>Servidor o lógica</span>
+            <span><i style="background:var(--c3)"></i>Datos guardados</span><span><i style="background:var(--c4)"></i>Fuera del proyecto</span><span><i style="background:var(--peligro)"></i>Si algo sale mal</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RECETAS ================= -->
+    <section class="vista" id="vista-recetas" aria-labelledby="t-recetas" hidden>
+      <div class="vista-cab"><div><div class="migas">Hacer cambios</div><h1 id="t-recetas">Recetas: “quiero cambiar…”</h1><p>Los cambios más comunes con el archivo exacto y qué hacer después.</p></div></div>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por parte"></div>
+      <p class="contador" id="contadorRecetas"></p>
+      <div class="recetas" id="recetas"></div>
+    </section>
+
+    <!-- ================= DESPUÉS DE EDITAR ================= -->
+    <section class="vista" id="vista-editar" aria-labelledby="t-editar" hidden>
+      <div class="vista-cab"><div><div class="migas">Hacer cambios</div><h1 id="t-editar">Después de editar</h1><p id="editarTexto"></p></div></div>
+      <div class="comandos" id="comandos"></div>
+      <div class="nota" id="editarNota" hidden><span aria-hidden="true">💡</span><div></div></div>
+    </section>
+  </main>
+</div>
+
+<aside class="insp" id="insp" role="dialog" aria-label="Inspector" hidden>
+  <div class="insp-barra"><b id="inspTitulo">Inspector · ¿dónde se edita?</b><button type="button" id="inspCerrar">Cerrar ✕</button></div>
+  <div class="insp-cuerpo" id="inspCuerpo"></div>
+</aside>
+
+<script>
+// ---------- Contenido del mapa (lo genera armar-mapa.mjs desde herramientas/mapa/mapa.json) ----------
+const MAPA = {"raiz":"C:/Users/carlo/Videos/Dev-eyes Studio","fechaTexto":"30 de noviembre de 2026","proyecto":{"nombre":"Dev-eyes Studio","clave":"deveyes"},"inicio":{"texto":"Dev-eyes Studio es una app local: le dices al agente qué video quieres (o le das un video crudo o la liga de un programa) y arma el plan, lo edita y lo renderiza. Este mapa dice qué archivo tocar para cada cambio.","nota":"Todo corre en tu PC con límites de CPU y memoria (prioridad baja, 2 trabajadores como máximo). Remotion es gratis solo hasta 3 empleados; HyperFrames es libre (Apache 2.0). `proyectos/` son tus videos: no se tocan al cambiar código."},"enlaces":[{"texto":"README","href":"README.md","ico":"📘"}],"buscador":{"placeholder":"Buscar un archivo, flujo o cambio…","ejemplos":["hyperframes","remotion","claude desktop","migración","límites"]},"codigo":{"texto":"El usuario habla con el agente (interfaz local o Claude Desktop por MCP) → el agente escribe un plan → el motor lo renderiza (FFmpeg, HyperFrames o Remotion) → se revisa con el crítico.","tituloRecorrido":"Cómo viaja un video","tituloSoporte":"Partes que sostienen todo"},"pantallasPie":"","carpetas":[{"id":"logica","titulo":"Lógica","ico":"⚙️","desc":"Carpeta `videostudio/`."},{"id":"pantalla","titulo":"Pantalla y puertas de entrada","ico":"🖥️","desc":"Interfaz local, API y conector MCP."},{"id":"datos","titulo":"Datos y configuración","ico":"🗂️","desc":"Esquemas, instaladores y variables `DEVEYES_*`."}],"areas":[{"id":"agente","orden":1,"ico":"💬","titulo":"Agente conversacional","corto":"Entiende lo que quieres y arma el plan","desc":"El agente conversa, hace entrevista, edita el plan y lanza el render.","archivos":{"logica":[{"ruta":{"ruta":"videostudio/chat/conversacion.py","linea":null,"existe":true},"que":"Turnos de la conversación, ligas de programas y resumen de capas."},{"ruta":{"ruta":"videostudio/brain/","existe":true},"que":"Prompts y sesión de Claude Code que piensa el plan."}],"pantalla":[{"ruta":{"ruta":"videostudio/app/server.py","linea":733,"existe":true},"que":"Endpoint del chat de cada proyecto."}],"datos":[{"ruta":{"ruta":"videostudio/schema/","existe":true},"que":"Esquema JSON del plan (`deveyes/plan@1`)."}]}},{"id":"edicion","orden":2,"ico":"🎞️","titulo":"Edición y creación","corto":"Video crudo, cámara, recortes y taller","desc":"Editor por cuadro, cámara inteligente, edición por palabra, recortes de personas y taller de efectos.","archivos":{"logica":[{"ruta":{"ruta":"videostudio/engine/","existe":true},"que":"Plan, FFmpeg, procesos y render."},{"ruta":{"ruta":"videostudio/cuadro/","existe":true},"que":"Compositor por cuadro."},{"ruta":{"ruta":"videostudio/camara/","existe":true},"que":"Cámara inteligente."},{"ruta":{"ruta":"videostudio/edicion/","existe":true},"que":"Edición por palabra."},{"ruta":{"ruta":"videostudio/recortes/","existe":true},"que":"Recortes de personas."},{"ruta":{"ruta":"videostudio/taller/","existe":true},"que":"Taller de creación de efectos y escenas."},{"ruta":{"ruta":"videostudio/critico/","existe":true},"que":"Crítico que revisa antes de entregar."}],"pantalla":[],"datos":[{"ruta":{"ruta":"videostudio/plugins/","existe":true},"que":"Plugins y biblioteca semilla."}]}},{"id":"movimiento","orden":3,"ico":"✨","titulo":"Motor de movimiento y vista previa","corto":"14 estilos animados con previa al instante","desc":"Piezas animadas escritas por la IA: previa en vivo (chat y Claude) y render propio.","archivos":{"logica":[{"ruta":{"ruta":"videostudio/movimiento/__init__.py","linea":null,"existe":true},"que":"API: estilos, validar, previas, renderizar."},{"ruta":{"ruta":"videostudio/chat/api.py","linea":null,"existe":true},"que":"Acción «movimiento» del chat."}],"pantalla":[{"ruta":{"ruta":"videostudio/movimiento/web/","existe":true},"que":"Reproductor y estilos."},{"ruta":{"ruta":"videostudio/mcp_server.py","linea":null,"existe":true},"que":"Herramientas guia_de_video, vista_previa y crear_video."}],"datos":[{"ruta":{"ruta":"docs/movimiento.md","linea":null,"existe":true},"que":"Guía."}]}},{"id":"motores","orden":3,"ico":"🚀","titulo":"Motores externos","corto":"HyperFrames y Remotion","desc":"HTML/GSAP y React a MP4, instalados bajo demanda y con límites para que la PC no batalle.","archivos":{"logica":[{"ruta":{"ruta":"videostudio/motores_externos/hyperframes.py","linea":null,"existe":true},"que":"Render HTML/CSS/JS/canvas a MP4 sin instalar nada extra.","editar":["Plantilla de título: `plantilla_titulo_hf`"]},{"ruta":{"ruta":"videostudio/motores_externos/remotion.py","linea":null,"existe":true},"que":"Render React/TSX con runtime compartido en `%LOCALAPPDATA%\\DevEyesStudio\\runtimes`.","editar":["Plantilla: `plantilla_tsx`"]},{"ruta":{"ruta":"videostudio/motores_externos/recursos.py","linea":null,"existe":true},"que":"Perfiles ligero/final, prioridad baja, tope de RAM de Node y guardián de disco.","editar":["Tope de trabajadores: `max_concurrencia`","Licencias: `LICENCIAS`"]}],"pantalla":[{"ruta":{"ruta":"videostudio/motores_externos/api.py","linea":null,"existe":true},"que":"API `/api/motores`."}],"datos":[{"ruta":{"ruta":"docs/motores-externos.md","linea":null,"existe":true},"que":"Guía de motores, límites y licencias."}]}},{"id":"mcp","orden":4,"ico":"🔌","titulo":"Conector para Claude","corto":"Claude Desktop y Claude Code","desc":"Servidor MCP local por stdio con herramientas para pedir videos desde la app de Claude.","archivos":{"logica":[{"ruta":{"ruta":"videostudio/mcp_server.py","linea":null,"existe":true},"que":"Servidor MCP sin dependencias.","editar":["Herramientas: `HERRAMIENTAS`"]}],"pantalla":[],"datos":[{"ruta":{"ruta":"scripts/instalar_claude_mcp.ps1","linea":null,"existe":true},"que":"Registra el conector en Claude Desktop (con respaldo) y Claude Code."}]}},{"id":"marca","ico":"🏷️","titulo":"Marca y compatibilidad","corto":"Nombre, migración y formatos viejos","desc":"La app se llama Dev-eyes Studio. Lee con alias los planes, plugins y carpetas del nombre anterior.","archivos":{"logica":[{"ruta":{"ruta":"videostudio/legado.py","linea":null,"existe":true},"que":"Alias de formatos, plugins, gustos y migración de `%APPDATA%`."}],"pantalla":[],"datos":[{"ruta":{"ruta":"scripts/instalar.ps1","linea":null,"existe":true},"que":"Instalación en otra PC."},{"ruta":{"ruta":"iniciar.bat","linea":null,"existe":true},"que":"Arranca la interfaz local."}]}},{"id":"simple","orden":6,"ico":"✂️","titulo":"Modo Simple","corto":"Editar en pocos pasos","desc":"La cara sencilla del mismo editor: video grande, tira de clips y seis botones. No guarda nada aparte: usa el estado, las operaciones, el deshacer y la exportación de editor.js.","archivos":{"logica":[{"ruta":{"ruta":"videostudio/app/static/editor_simple.js","linea":null,"existe":true},"que":"Todo el modo Simple: clips, textos, música, filtros, formato, tira, teclado y descarga."},{"ruta":{"ruta":"videostudio/app/static/editor.js","linea":465,"existe":true},"que":"Enganches: en Simple pinta la tira en lugar de la línea de tiempo y el inspector."},{"ruta":{"ruta":"videostudio/app/static/editor_player.js","linea":41,"existe":true},"que":"Fotos como clip, volumen y sonido a otra velocidad en el visor."},{"ruta":{"ruta":"videostudio/app/server.py","linea":364,"existe":true},"que":"Primer corte sin IA y medidas de los archivos (/api/proyectos/{pid}/simple/…)."}],"pantalla":[{"ruta":{"ruta":"videostudio/app/static/simple.css","linea":null,"existe":true},"que":"Diseño del modo Simple y del cuadro «¿Cómo quieres editar?»; solo usa tokens."},{"ruta":{"ruta":"videostudio/app/static/index.html","linea":148,"existe":true},"que":"Cuadro de la primera vez: Simple o Avanzado."},{"ruta":{"ruta":"videostudio/app/static/app.js","linea":967,"existe":true},"que":"Guarda y cambia el modo (localStorage «deveyes-modo»)."}],"datos":[{"ruta":{"ruta":"videostudio/app/tests/test_simple.py","linea":null,"existe":true},"que":"Pruebas: primer corte, medidas y operaciones que usa Simple."}]}},{"id":"instalador","orden":9,"ico":"📦","titulo":"Instalador de doble clic","corto":"El .exe para usuarios","desc":"Arma e instala la app con su propio Python y ffmpeg.","archivos":{"logica":[{"ruta":{"ruta":"scripts/preparar.ps1","linea":null,"existe":true},"que":"Instala o repara todo dentro de la carpeta."},{"ruta":{"ruta":"scripts/lanzador.pyw","linea":null,"existe":true},"que":"Ícono de abrir y cerrar."},{"ruta":{"ruta":"videostudio/instalado.py","linea":null,"existe":true},"que":"Rutas de la versión instalada."}],"pantalla":[],"datos":[{"ruta":{"ruta":"herramientas/instalador/deveyes.iss","linea":null,"existe":true},"que":"Guion de Inno Setup."},{"ruta":{"ruta":"herramientas/instalador/armar.ps1","linea":null,"existe":true},"que":"Arma el .exe en salidas/instalador."}]}}],"recetas":[{"titulo":"Cambiar el límite de trabajadores o de memoria al renderizar","area":"motores","donde":"Variable `DEVEYES_MAX_CONCURRENCIA` (1 a 4) o la constante `MAX_HEAP_NODE_MB`.","archivos":[{"ruta":"videostudio/motores_externos/recursos.py","linea":66,"existe":true},{"ruta":"videostudio/motores_externos/recursos.py","linea":21,"existe":true}],"despues":"Reinicia la app (`iniciar.bat`)."},{"titulo":"Cambiar la calidad de la vista previa ligera o del render final","area":"motores","donde":"La función `perfil_render`.","archivos":[{"ruta":"videostudio/motores_externos/recursos.py","linea":83,"existe":true}],"despues":"Corre las pruebas de motores."},{"titulo":"Cambiar la plantilla de título de HyperFrames o de Remotion","area":"motores","donde":"Las funciones de plantilla.","archivos":[{"ruta":"videostudio/motores_externos/hyperframes.py","linea":190,"existe":true},{"ruta":"videostudio/motores_externos/remotion.py","linea":119,"existe":true}],"despues":"Haz un render ligero de prueba."},{"titulo":"Agregar o quitar una herramienta del conector de Claude","area":"mcp","donde":"El diccionario `HERRAMIENTAS` y la función `llamar_herramienta`.","archivos":[{"ruta":"videostudio/mcp_server.py","linea":92,"existe":true},{"ruta":"videostudio/mcp_server.py","linea":314,"existe":true}],"despues":"Vuelve a correr `scripts/instalar_claude_mcp.ps1` y reinicia Claude Desktop."},{"titulo":"Cambiar lo que le dice el agente al usuario o cómo conversa","area":"agente","donde":"Los turnos de conversación y los prompts del cerebro.","archivos":[{"ruta":"videostudio/chat/conversacion.py","linea":null,"existe":true},{"ruta":"videostudio/brain/","existe":true}],"despues":"Las sesiones nuevas toman el cambio; las abiertas, no."},{"titulo":"Aceptar un formato o nombre viejo de plan, plugin o carpeta","area":"marca","donde":"Los alias de `legado.py`.","archivos":[{"ruta":"videostudio/legado.py","linea":null,"existe":true}],"despues":"Corre `videostudio/tests/test_legado.py`."},{"titulo":"Cambiar los filtros, estilos de texto, colores, entradas o formatos del modo Simple","area":"simple","donde":"Las listas `LOOKS`, `ESTILOS`, `COLORES`, `TRANS` y `FORMATOS`.","archivos":[{"ruta":"videostudio/app/static/editor_simple.js","linea":263,"existe":true},{"ruta":"videostudio/app/static/editor_simple.js","linea":215,"existe":true},{"ruta":"videostudio/app/static/editor_simple.js","linea":321,"existe":true}],"despues":"Recarga la página."},{"titulo":"Agregar un botón o panel al modo Simple","area":"simple","donde":"Agrega su renglón en `HERR`, su título en `TITULO` y su función en `PANEL`. Los cambios al video van siempre por `hacer` o `cambiar`.","archivos":[{"ruta":"videostudio/app/static/editor_simple.js","linea":714,"existe":true},{"ruta":"videostudio/app/static/editor_simple.js","linea":568,"existe":true}],"despues":"Recarga la página y corre las pruebas."}],"flujos":[{"id":"video","titulo":"Pedirle un video al agente","descripcion":"Del mensaje al MP4.","claves":["claude","mcp","render"],"carriles":[{"id":"usuario","titulo":"Tú (app o Claude Desktop)"},{"id":"app","titulo":"Dev-eyes Studio"},{"id":"motor","titulo":"Motor de render"},{"id":"mal","titulo":"Si algo sale mal"}],"pasos":[{"id":"pide","carril":"usuario","tipo":"pantalla","titulo":"Dices qué video quieres","fuentes":[{"ruta":"videostudio/mcp_server.py","linea":314,"existe":true}],"col":0},{"id":"agente","carril":"app","tipo":"servidor","titulo":"El agente arma el plan","fuentes":[{"ruta":"videostudio/chat/conversacion.py","linea":null,"existe":true}],"col":1},{"id":"render","carril":"motor","tipo":"servidor","titulo":"FFmpeg, HyperFrames o Remotion renderizan","sub":"prioridad baja","fuentes":[{"ruta":"videostudio/motores_externos/recursos.py","linea":83,"existe":true}],"col":2},{"id":"critico","carril":"app","tipo":"servidor","titulo":"El crítico revisa","fuentes":[{"ruta":"videostudio/critico/","existe":true}],"col":3},{"id":"mp4","carril":"usuario","tipo":"datos","titulo":"Recibes el MP4","col":4,"fuentes":[]},{"id":"disco","carril":"mal","tipo":"error","titulo":"Poco espacio en disco","sub":"no instala runtimes","fuentes":[{"ruta":"videostudio/motores_externos/recursos.py","linea":152,"existe":true}],"col":2}],"flechas":[{"de":"pide","a":"agente"},{"de":"agente","a":"render"},{"de":"render","a":"critico"},{"de":"critico","a":"mp4"},{"de":"render","a":"disco","tipo":"error"}],"camino":["pide","agente","render","critico","mp4"]}],"pantallas":[],"despues":{"texto":"Abre la terminal en la carpeta del proyecto.","nota":"No toques `proyectos/` (tus videos). Remotion es gratis solo hasta 3 empleados.","tarjetas":[{"titulo":"Cambié código de `videostudio/`","pasos":[{"texto":"Corre las pruebas:","comando":"python -m unittest discover -s videostudio/tests -t ."},{"texto":"Arranca la app:","comando":"iniciar.bat"}]},{"titulo":"Cambié el conector de Claude","pasos":[{"texto":"Vuelve a registrarlo:","comando":"powershell -ExecutionPolicy Bypass -File scripts\\instalar_claude_mcp.ps1"}]}]}};
+</script>
+<script>
+// ---------- Interfaz del mapa (genérica: todo el contenido viene de MAPA) ----------
+// Skill mapa-proyecto. No edites esto dentro de un proyecto: cambia herramientas/mapa/mapa.json y vuelve a armar.
+const $ = (s) => document.querySelector(s);
+const P = MAPA.proyecto;
+const AREAS = MAPA.areas || [];
+const RECETAS = MAPA.recetas || [];
+const FLUJOS = MAPA.flujos || [];
+const PANTALLAS = MAPA.pantallas || [];
+const CARPETAS = MAPA.carpetas || [];
+const DESPUES = MAPA.despues || null;
+const RAIZ = MAPA.raiz;
+const HAY = {
+  inicio: true, pantallas: PANTALLAS.length > 0, codigo: AREAS.length > 0, flujos: FLUJOS.length > 0,
+  recetas: RECETAS.length > 0, editar: !!(DESPUES && (DESPUES.tarjetas || []).length),
+};
+const VISTAS = Object.keys(HAY).filter((v) => HAY[v]);
+const NOMBRE_VISTA = { inicio: 'Mapa del proyecto', pantallas: 'Pantallas', codigo: 'Código por partes', flujos: 'Flujos', recetas: 'Recetas', editar: 'Después de editar' };
+
+const normal = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const escapar = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+// Formato mínimo en los textos del mapa: `código`, **negritas** y [texto](enlace)
+function fmt(s) {
+  return escapar(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t, u) => '<a href="' + u + '"' + (/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '') + '>' + t + '</a>');
+}
+const plano = (s) => String(s || '').replace(/`|\*\*/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+
+// ---------- Referencias a código: abren VS Code en el archivo y la línea ----------
+const refTexto = (r) => (r ? r.ruta + (r.linea ? ':' + r.linea : '') : '');
+const urlVS = (r) => 'vscode://file/' + encodeURI(RAIZ + '/' + r.ruta.replace(/\/$/, '')) + (r.linea ? ':' + r.linea : '');
+function htmlRef(r, clase) {
+  if (!r || !r.ruta) return '';
+  const t = refTexto(r);
+  const a = r.existe === false
+    ? '<span class="sin-enlace" title="No se encontró en el proyecto">' + escapar(t) + '</span>'
+    : '<a class="' + (clase || '') + '" href="' + escapar(urlVS(r)) + '" title="Abrir en Visual Studio Code">' + escapar(t) + '</a>';
+  return '<span class="ref">' + a + '<button type="button" class="copiar" data-copiar="' + escapar(t) + '" aria-label="Copiar ' + escapar(t) + '">Copiar</button>'
+    + (r.texto ? '<small>' + fmt(r.texto) + '</small>' : '') + '</span>';
+}
+const listaRefs = (refs) => (refs || []).filter((r) => r && r.ruta).map((r) => '<li>' + htmlRef(r) + '</li>').join('');
+
+// ---------- Marca, barra y menú ----------
+document.title = NOMBRE_VISTA.inicio + ' · ' + P.nombre;
+$('#buscar').placeholder = (MAPA.buscador && MAPA.buscador.placeholder) || 'Buscar un botón, archivo, flujo o cambio…';
+(MAPA.enlaces || []).forEach((e) => {
+  const a = document.createElement('a');
+  a.className = 'btn-barra'; a.href = e.href; a.title = e.texto;
+  if (/^https?:/.test(e.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+  a.innerHTML = '<span aria-hidden="true">' + escapar(e.ico || '🔗') + '</span><span class="txt">' + escapar(e.texto) + '</span>';
+  $('#barraDerecha').appendChild(a);
+});
+document.querySelectorAll('.menu a[data-vista]').forEach((a) => { a.hidden = !HAY[a.dataset.vista]; });
+$('#menuDonde').hidden = !(HAY.pantallas || HAY.codigo || HAY.flujos);
+$('#menuCambios').hidden = !(HAY.recetas || HAY.editar);
+$('#menuPie').innerHTML = 'Funciona sin internet.<br>Actualizado el ' + escapar(MAPA.fechaTexto) + '.';
+
+// ---------- Tema: Automático → Claro → Oscuro ----------
+const TEMAS = [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']];
+const CLAVE_TEMA = 'mapa-tema-' + P.clave;
+function aplicarTema(t) {
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  const n = TEMAS.find((x) => x[0] === t)[1];
+  $('#temaTxt').textContent = n;
+  $('#btnTema').setAttribute('aria-label', 'Tema: ' + n + '. Cambiar');
+}
+let tema = document.documentElement.dataset.theme || 'auto';
+aplicarTema(tema);
+$('#btnTema').addEventListener('click', () => {
+  tema = TEMAS[(TEMAS.findIndex((x) => x[0] === tema) + 1) % TEMAS.length][0];
+  aplicarTema(tema);
+  try { if (tema === 'auto') localStorage.removeItem(CLAVE_TEMA); else localStorage.setItem(CLAVE_TEMA, tema); } catch (e) { /* sin almacenamiento: el tema dura solo esta visita */ }
+});
+
+// ---------- Menú (cajón en celular) ----------
+function menu(abrir) {
+  document.body.classList.toggle('menu-abierto', abrir);
+  $('#btnMenu').setAttribute('aria-expanded', String(abrir));
+}
+$('#btnMenu').addEventListener('click', () => menu(!document.body.classList.contains('menu-abierto')));
+$('#velo').addEventListener('click', () => menu(false));
+
+// ---------- Inspector (panel oscuro a la derecha) ----------
+const insp = $('#insp');
+let alCerrarInspector = null;
+function abrirInspector(titulo, html, alCerrar) {
+  if (alCerrarInspector && alCerrarInspector !== alCerrar) alCerrarInspector();
+  $('#inspTitulo').textContent = titulo;
+  $('#inspCuerpo').innerHTML = html;
+  insp.scrollTop = 0;
+  insp.hidden = false;
+  alCerrarInspector = alCerrar || null;
+  document.body.classList.add('inspector-abierto');
+  requestAnimationFrame(reacomodar);
+}
+function cerrarInspector() {
+  if (insp.hidden) return;
+  insp.hidden = true;
+  document.body.classList.remove('inspector-abierto');
+  if (alCerrarInspector) alCerrarInspector();
+  alCerrarInspector = null;
+  requestAnimationFrame(reacomodar);
+}
+$('#inspCerrar').addEventListener('click', cerrarInspector);
+insp.addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) { cerrarInspector(); ir(b.dataset.ir); } });
+const seccion = (titulo, cuerpo) => (cuerpo ? '<section><h4>' + titulo + '</h4>' + cuerpo + '</section>' : '');
+function reacomodar() { if (vistaActual === 'pantallas') aplicarZoom(); if (vistaActual === 'flujos') trazarFlechas(); }
+
+// ---------- Rutas: #vista o #vista/detalle ----------
+let vistaActual = null;
+function mostrarVista(v) {
+  if (!VISTAS.includes(v)) v = 'inicio';
+  if (v !== vistaActual) {
+    Object.keys(HAY).forEach((x) => { $('#vista-' + x).hidden = x !== v; });
+    document.querySelectorAll('.menu a[data-vista]').forEach((a) => (a.dataset.vista === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    vistaActual = v;
+    window.scrollTo({ top: 0 });
+    document.title = NOMBRE_VISTA[v] + ' · ' + P.nombre;
+    cerrarInspector();
+    requestAnimationFrame(reacomodar);
+  }
+  menu(false);
+}
+function ir(ruta) {
+  if (location.hash !== '#' + ruta) history.pushState(null, '', '#' + ruta);
+  enrutar();
+}
+function enrutar() {
+  let h = decodeURIComponent(location.hash.slice(1));
+  if (AREAS.some((a) => a.id === h)) h = 'codigo/' + h; // enlaces cortos: #<id de parte>
+  const [v, det] = h.split('/');
+  mostrarVista(v || 'inicio');
+  if (vistaActual === 'codigo') mostrarArea(det || areaActiva || (AREAS[0] && AREAS[0].id));
+  if (vistaActual === 'flujos') abrirFlujo(det || flujoActivo || FLUJOS[0].id);
+  if (vistaActual === 'recetas') filtrar(det || 'todas');
+  if (vistaActual === 'pantallas') mostrarPantalla(det || (pantActual && pantActual.id) || PANTALLAS[0].id);
+}
+window.addEventListener('popstate', enrutar);
+window.addEventListener('hashchange', enrutar);
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  ir(a.getAttribute('href').slice(1));
+});
+
+// ---------- Copiar (en todo el documento) ----------
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copiar]');
+  if (!b) return;
+  e.preventDefault();
+  const txt = b.dataset.copiar;
+  try { await navigator.clipboard.writeText(txt); } catch (err) {
+    const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+  }
+  const antes = b.textContent; b.textContent = 'Copiado ✓'; setTimeout(() => { b.textContent = antes; }, 1200);
+});
+
+// ---------- Inicio ----------
+const I = MAPA.inicio || {};
+$('#t-inicio').textContent = I.pregunta || '¿Qué quieres encontrar en ' + P.nombre + '?';
+$('#inicioTexto').innerHTML = fmt(I.texto || 'Este mapa te dice dónde está cada parte de ' + P.nombre + ' y qué archivo abrir en Visual Studio Code para cambiarla. Usa el buscador de arriba o elige un camino.');
+const totalArchivos = new Set(AREAS.flatMap((a) => Object.values(a.archivos || {}).flat().map((f) => f.ruta && f.ruta.ruta))).size;
+const totalZonas = PANTALLAS.reduce((n, p) => n + (p.zonas || []).filter((z) => z.caja).length, 0);
+$('#cifras').innerHTML = [[PANTALLAS.length, 'pantallas'], [totalZonas, 'zonas con inspector'], [totalArchivos, 'archivos y carpetas ubicados'], [FLUJOS.length, 'flujos paso a paso'], [RECETAS.length, 'recetas de cambios']]
+  .filter(([n]) => n > 0).map(([n, t]) => '<div class="cifra"><b>' + n + '</b><span>' + t + '</span></div>').join('');
+const CAMINOS = {
+  pantallas: ['🖥️', 'Algo que veo en una pantalla', 'Toca cualquier recuadro de las capturas y te dice el archivo y la línea.', 'Abrir pantallas →'],
+  flujos: ['🔀', 'Cómo funciona un proceso', FLUJOS.map((f) => f.titulo).slice(0, 4).join(' · '), 'Ver flujos →'],
+  codigo: ['🧩', 'Qué archivos forman cada parte', 'Cada parte con sus archivos: ' + CARPETAS.map((c) => c.titulo.toLowerCase()).join(', ') + '.', 'Ver el código →'],
+  recetas: ['🧾', 'Hacer un cambio común', '“Quiero cambiar…” con el archivo exacto y qué hacer después.', 'Ver recetas →'],
+  editar: ['⚙️', 'Ya cambié algo, ¿ahora qué?', 'Cómo probar, publicar y actualizar este mapa.', 'Ver los pasos →'],
+};
+$('#caminos').innerHTML = Object.keys(CAMINOS).filter((v) => HAY[v]).map((v) => {
+  const [ico, tit, txt, irA] = CAMINOS[v];
+  const c = (I.caminos && I.caminos[v]) || {};
+  return '<a class="camino" href="#' + v + '"><span class="ico" aria-hidden="true">' + ico + '</span><b>' + escapar(c.titulo || tit) + '</b><span>' + fmt(c.texto || txt) + '</span><span class="ir">' + irA + '</span></a>';
+}).join('');
+$('#inicioInspector').hidden = totalZonas === 0;
+if (I.nota) { $('#inicioNota').hidden = false; $('#inicioNota div').innerHTML = fmt(I.nota); }
+$('#cuentaPantallas').textContent = PANTALLAS.length;
+$('#cuentaPartes').textContent = AREAS.length;
+$('#cuentaFlujos').textContent = FLUJOS.length;
+$('#cuentaRecetas').textContent = RECETAS.length;
+
+// ---------- Código por partes ----------
+const C = MAPA.codigo || {};
+$('#codigoTexto').innerHTML = fmt(C.texto || 'De izquierda a derecha, el recorrido principal. Toca una parte para ver sus archivos.');
+let areaActiva = null;
+function nodo(a) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'nodo'; b.dataset.id = a.id; b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = a.orden
+    ? '<span class="num">Paso ' + a.orden + '</span><span class="ico" aria-hidden="true">' + escapar(a.ico || '📦') + '</span><b>' + escapar(a.titulo) + '</b><span class="d">' + fmt(a.corto || '') + '</span>'
+    : '<span class="ico" aria-hidden="true">' + escapar(a.ico || '📦') + '</span><span class="txt"><b>' + escapar(a.titulo) + '</b><span class="d">' + fmt(a.corto || '') + '</span></span>';
+  b.addEventListener('click', () => { ir('codigo/' + a.id); $('#panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  return b;
+}
+const enRecorrido = AREAS.filter((a) => a.orden).sort((x, y) => x.orden - y.orden);
+const deSoporte = AREAS.filter((a) => !a.orden);
+enRecorrido.forEach((a) => $('#flujo').appendChild(nodo(a)));
+deSoporte.forEach((a) => $('#soporte').appendChild(nodo(a)));
+$('#flujo').style.setProperty('--n', Math.min(7, Math.max(1, enRecorrido.length)));
+$('#tituloFlujo').textContent = C.tituloRecorrido || 'Cómo fluye la información';
+$('#tituloSoporte').textContent = C.tituloSoporte || 'Partes que sostienen todo';
+$('#tituloFlujo').hidden = $('#flujo').hidden = !enRecorrido.length;
+$('#tituloSoporte').hidden = $('#soporte').hidden = !deSoporte.length;
+
+function listaArchivos(items) {
+  if (!items || !items.length) return '<p class="vacia">Esta parte no tiene archivos aquí.</p>';
+  return items.map((f) => {
+    const r = f.ruta || {};
+    const t = refTexto(r);
+    const enlace = r.existe === false ? '<span class="ruta" title="No se encontró en el proyecto">' + escapar(t) + ' ⚠️</span>' : '<a class="ruta" href="' + escapar(urlVS(r)) + '" title="Abrir en Visual Studio Code">' + escapar(t) + '</a>';
+    return '<div class="archivo"><div class="archivo-cab">' + enlace + '<button class="copiar" type="button" data-copiar="' + escapar(t) + '" aria-label="Copiar la ruta ' + escapar(t) + '">Copiar</button></div>'
+      + (f.que ? '<p>' + fmt(f.que) + '</p>' : '') + (f.editar && f.editar.length ? '<ul>' + f.editar.map((e) => '<li>' + fmt(e) + '</li>').join('') + '</ul>' : '') + '</div>';
+  }).join('');
+}
+function mostrarArea(id) {
+  const a = AREAS.find((x) => x.id === id) || AREAS[0];
+  areaActiva = a.id;
+  document.querySelectorAll('.nodo').forEach((n) => n.setAttribute('aria-pressed', String(n.dataset.id === a.id)));
+  $('#panel').innerHTML = '<div class="panel-cab"><span class="ico" aria-hidden="true">' + escapar(a.ico || '📦') + '</span><div><h2>' + escapar(a.titulo) + '</h2><p>' + fmt(a.desc || a.corto || '') + '</p></div></div>'
+    + '<div class="carpetas" style="--nc:' + Math.min(4, CARPETAS.length) + '">'
+    + CARPETAS.map((c, i) => '<div class="carpeta k' + ((i % 4) + 1) + '"><div class="carpeta-titulo"><span class="etq" aria-hidden="true">' + escapar(c.ico || '📁') + '</span>' + escapar(c.titulo) + '</div>'
+      + (c.desc ? '<p class="carpeta-desc">' + fmt(c.desc) + '</p>' : '') + listaArchivos((a.archivos || {})[c.id]) + '</div>').join('')
+    + '</div>';
+}
+
+// ---------- Pantallas (capturas con zonas que abren el inspector) ----------
+let pantActual = null, zoom = 'ajustar', zonaSel = -1;
+if (HAY.pantallas) {
+  const lista = $('#frontLista');
+  let grupo = null;
+  for (const p of PANTALLAS) {
+    if (p.grupo && p.grupo !== grupo) { grupo = p.grupo; const g = document.createElement('div'); g.className = 'front-grupo'; g.textContent = grupo; lista.appendChild(g); }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'front-btn'; b.textContent = p.titulo; b.dataset.id = p.id;
+    b.addEventListener('click', () => ir('pantallas/' + p.id));
+    lista.appendChild(b);
+  }
+  document.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => {
+    const d = b.dataset.zoom;
+    const factorActual = $('#lienzo').clientWidth / pantActual.ancho;
+    if (d === 'ajustar' || d === 'real') zoom = d;
+    else zoom = Math.max(0.25, Math.min(2, Math.round((factorActual + (d === '+' ? 0.15 : -0.15)) * 100) / 100));
+    aplicarZoom();
+  }));
+  window.addEventListener('resize', () => { if (zoom === 'ajustar' && vistaActual === 'pantallas') aplicarZoom(); });
+  $('#btnZonas').addEventListener('click', () => {
+    const si = !$('#lienzo').classList.contains('ver-zonas');
+    $('#lienzo').classList.toggle('ver-zonas', si);
+    $('#btnZonas').setAttribute('aria-pressed', String(si));
+  });
+  // Clic fuera de una zona: enseña dónde están las zonas un momento
+  let destello;
+  $('#frontImg').addEventListener('click', () => {
+    if ($('#btnZonas').getAttribute('aria-pressed') === 'true') return;
+    $('#lienzo').classList.add('ver-zonas');
+    clearTimeout(destello); destello = setTimeout(() => $('#lienzo').classList.remove('ver-zonas'), 1300);
+  });
+  $('#lienzo').addEventListener('mouseover', (e) => {
+    const z = e.target.closest('.zona'); const etq = $('#zonaEtq');
+    if (!z) { etq.hidden = true; return; }
+    const info = pantActual.zonas[Number(z.dataset.k)];
+    etq.textContent = info.titulo + (info.ref && info.ref.ruta ? ' · ' + refTexto(info.ref) : '');
+    etq.hidden = false;
+    const lz = $('#lienzo').clientWidth;
+    etq.style.left = Math.max(2, Math.min(z.offsetLeft, lz - etq.offsetWidth - 2)) + 'px';
+    etq.style.top = (z.offsetTop > 26 ? z.offsetTop - 24 : z.offsetTop + z.offsetHeight + 4) + 'px';
+  });
+  $('#lienzo').addEventListener('mouseleave', () => { $('#zonaEtq').hidden = true; });
+  $('#lienzo').addEventListener('click', (e) => { const z = e.target.closest('.zona'); if (z) abrirZona(Number(z.dataset.k)); });
+}
+function aplicarZoom() {
+  if (!pantActual) return;
+  const disponible = $('#marco').clientWidth - 32;
+  if (disponible <= 0) return; // la sección está oculta: se ajusta al mostrarla
+  const factor = zoom === 'ajustar' ? Math.min(1, disponible / pantActual.ancho) : zoom === 'real' ? 1 : zoom;
+  $('#lienzo').style.width = Math.round(pantActual.ancho * factor) + 'px';
+  $('#zoomTxt').textContent = Math.round(factor * 100) + ' %';
+  document.querySelectorAll('[data-zoom]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.zoom === zoom)));
+}
+function mostrarPantalla(id) {
+  const p = PANTALLAS.find((x) => x.id === id) || PANTALLAS[0];
+  if (pantActual && pantActual.id === p.id) { aplicarZoom(); return; }
+  pantActual = p; zonaSel = -1;
+  const lista = $('#frontLista');
+  lista.querySelectorAll('.front-btn').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === p.id)));
+  const activo = lista.querySelector('[aria-current="true"]');
+  if (activo && lista.scrollWidth > lista.clientWidth + 4) lista.scrollLeft = activo.offsetLeft - 24; // fila horizontal en celular
+  $('#frontTitulo').textContent = p.titulo;
+  $('#frontDesc').innerHTML = fmt(p.descripcion || p.grupo || '');
+  $('#frontImg').src = p.img;
+  $('#frontImg').alt = 'Captura de ' + p.titulo;
+  $('#frontImg').width = p.ancho; $('#frontImg').height = p.alto;
+  $('#lienzo').querySelectorAll('.zona').forEach((z) => z.remove());
+  const zonas = (p.zonas || []).map((z, k) => ({ z, k })).filter(({ z }) => z.caja)
+    .sort((a, b) => b.z.caja[2] * b.z.caja[3] - a.z.caja[2] * a.z.caja[3]); // las chicas encima de las grandes
+  for (const { z, k } of zonas) {
+    const [x, y, w, h] = z.caja;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'zona'; b.dataset.k = k; b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', z.titulo + ': ver dónde se edita');
+    Object.assign(b.style, { left: (x / p.ancho * 100) + '%', top: (y / p.alto * 100) + '%', width: (w / p.ancho * 100) + '%', height: (h / p.alto * 100) + '%' });
+    $('#lienzo').appendChild(b);
+  }
+  $('#btnZonas').hidden = !zonas.length;
+  $('#frontPie').innerHTML = fmt((p.fecha ? 'Captura del ' + p.fecha + '. ' : '') + (MAPA.pantallasPie || 'Si la pantalla cambió, vuelve a sacar las capturas (ver «Después de editar»).'));
+  $('#marco').scrollTo(0, 0);
+  cerrarInspector();
+  aplicarZoom();
+}
+function abrirZona(k) {
+  const z = pantActual.zonas[k];
+  zonaSel = k;
+  $('#lienzo').querySelectorAll('.zona').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.k) === k)));
+  const area = z.area && AREAS.find((a) => a.id === z.area);
+  const html = '<div class="insp-cab"><h3>' + escapar(z.titulo) + '</h3>' + (z.que ? '<p>' + fmt(z.que) + '</p>' : '') + '</div>'
+    + seccion('📍 Dónde está escrito', z.ref && z.ref.ruta ? '<p>' + htmlRef(z.ref) + '</p><p class="nota-i">Aquí se cambia el texto, el orden y qué se muestra.</p>' : '')
+    + seccion('⚙️ Qué lo hace funcionar', listaRefs(z.logica) ? '<ul>' + listaRefs(z.logica) + '</ul>' : '')
+    + seccion('🎨 Colores, tamaños y espacios', listaRefs(z.estilos) ? '<ul>' + listaRefs(z.estilos) + '</ul>' : '')
+    + seccion('✏️ Para cambiar…', z.cambiar && z.cambiar.length ? '<ul>' + z.cambiar.map((c) => '<li>' + fmt(c) + '</li>').join('') + '</ul>' : '')
+    + (area ? '<section><button type="button" class="btn-area" data-ir="codigo/' + escapar(area.id) + '">' + escapar(area.ico || '🧩') + ' Ver la parte «' + escapar(area.titulo) + '»</button></section>' : '');
+  abrirInspector('Inspector · ¿dónde se edita?', html, () => {
+    $('#lienzo').querySelectorAll('.zona').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    zonaSel = -1;
+  });
+}
+function inspeccionarZona(k) {
+  const img = $('#frontImg');
+  const seguir = () => {
+    abrirZona(k);
+    requestAnimationFrame(() => {
+      const b = $('#lienzo').querySelector('.zona[data-k="' + k + '"]');
+      if (b) $('#marco').scrollTo({ top: Math.max(0, b.offsetTop - 80), behavior: 'smooth' });
+    });
+  };
+  if (img.complete && img.naturalWidth) requestAnimationFrame(seguir); else img.addEventListener('load', seguir, { once: true });
+}
+
+// ---------- Flujos (diagramas por carriles, dibujados aquí mismo) ----------
+let flujoActivo = null;
+FLUJOS.forEach((f, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'flujo-btn'; b.dataset.id = f.id;
+  b.innerHTML = '<span class="n">' + (i + 1) + '</span><span><b></b><span></span></span>';
+  b.querySelector('b').textContent = f.titulo; b.querySelector('span span').textContent = f.descripcion || '';
+  b.addEventListener('click', () => ir('flujos/' + f.id));
+  $('#flujoLista').appendChild(b);
+});
+const flujoDe = () => FLUJOS.find((x) => x.id === flujoActivo);
+function abrirFlujo(id) {
+  const f = FLUJOS.find((x) => x.id === id) || FLUJOS[0];
+  document.querySelectorAll('.flujo-btn').forEach((b) => b.setAttribute('aria-current', String(b.dataset.id === f.id)));
+  $('#flujoTitulo').textContent = f.titulo;
+  $('#flujoDesc').textContent = f.descripcion || '';
+  if (flujoActivo !== f.id) { flujoActivo = f.id; dibujarFlujo(f); }
+  requestAnimationFrame(trazarFlechas);
+}
+const MARCAS = { normal: 'var(--texto-3)', error: 'var(--peligro)', aviso: 'var(--c4)', camino: 'var(--interactivo)' };
+// Achica el diagrama para que quepa a lo ancho (hasta 72 %); más angosto que eso, se desplaza dentro de su caja
+function ajustarFlujo() {
+  const L = $('#flLienzo');
+  const minimo = parseFloat(getComputedStyle(L).minWidth) || 0;
+  const disponible = $('#flMarco').clientWidth - 32;
+  if (!minimo || disponible <= 0) return 1;
+  const z = Math.max(0.72, Math.min(1, disponible / minimo));
+  const antes = parseFloat(L.style.zoom) || 1;
+  if (Math.abs(antes - z) > 0.01) L.style.zoom = z < 1 ? String(z) : '';
+  return parseFloat(L.style.zoom) || 1;
+}
+function dibujarFlujo(f) {
+  const L = $('#flLienzo');
+  const cols = Math.max(1, ...f.pasos.map((p) => p.col + 1));
+  L.style.setProperty('--cols', cols);
+  L.classList.remove('camino');
+  $('#btnCamino').setAttribute('aria-pressed', 'false');
+  $('#btnCamino').hidden = !(f.camino && f.camino.length > 1);
+  let h = '';
+  f.carriles.forEach((c, i) => {
+    h += '<div class="fl-banda" style="grid-row:' + (i + 1) + '"></div><div class="fl-carril" style="grid-row:' + (i + 1) + '">' + escapar(c.titulo) + '</div>';
+  });
+  const celdas = new Map();
+  f.pasos.forEach((p) => { const k = p.carril + '|' + p.col; if (!celdas.has(k)) celdas.set(k, []); celdas.get(k).push(p); });
+  for (const ps of celdas.values()) {
+    const fila = f.carriles.findIndex((c) => c.id === ps[0].carril) + 1;
+    h += '<div class="fl-celda" style="grid-row:' + fila + ';grid-column:' + (ps[0].col + 2) + '">'
+      + ps.map((p) => '<button type="button" class="fl-paso ' + escapar(p.tipo || 'pantalla') + '" data-paso="' + escapar(p.id) + '" aria-pressed="false"><span class="num"></span>'
+        + '<span class="t">' + (p.ico ? '<span aria-hidden="true">' + escapar(p.ico) + '</span>' : '') + '<span>' + escapar(p.titulo) + '</span></span>'
+        + (p.sub ? '<span class="s">' + escapar(p.sub) + '</span>' : '') + '</button>').join('')
+      + '</div>';
+  }
+  h += '<svg class="fl-svg" aria-hidden="true"><defs>' + Object.entries(MARCAS).map(([k, c]) =>
+    '<marker id="flm-' + k + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,1 L9,5 L0,9 z" style="fill:' + c + '"/></marker>').join('') + '</defs></svg>';
+  L.innerHTML = h;
+  (f.camino || []).forEach((id, i) => {
+    const b = L.querySelector('[data-paso="' + CSS.escape(id) + '"]');
+    if (b) { b.classList.add('en-camino'); b.querySelector('.num').textContent = i + 1; }
+  });
+  $('#flMarco').scrollLeft = 0;
+}
+function curva(a, b) {
+  const ax2 = a.x + a.w, bx2 = b.x + b.w, acx = a.x + a.w / 2, acy = a.y + a.h / 2, bcx = b.x + b.w / 2, bcy = b.y + b.h / 2;
+  let p1, p2, c1, c2;
+  if (b.x >= ax2 - 2) { // hacia adelante: de lado a lado
+    p1 = [ax2, acy]; p2 = [b.x - 1, bcy];
+    const d = Math.max(22, (p2[0] - p1[0]) / 2); c1 = [p1[0] + d, p1[1]]; c2 = [p2[0] - d, p2[1]];
+  } else if (bx2 <= a.x + 2) { // de regreso: por debajo
+    p1 = [acx, a.y + a.h]; p2 = [bcx, b.y + b.h + 1];
+    const y = Math.max(p1[1], p2[1]) + 38; c1 = [p1[0], y]; c2 = [p2[0], y];
+  } else { // misma columna: de arriba abajo
+    if (bcy >= acy) { p1 = [acx, a.y + a.h]; p2 = [bcx, b.y - 1]; } else { p1 = [acx, a.y]; p2 = [bcx, b.y + b.h + 1]; }
+    const m = (p1[1] + p2[1]) / 2; c1 = [p1[0], m]; c2 = [p2[0], m];
+  }
+  return [p1, c1, c2, p2];
+}
+function trazarFlechas() {
+  const f = flujoDe(); const L = $('#flLienzo');
+  if (!f || vistaActual !== 'flujos') return;
+  const svg = L.querySelector('.fl-svg');
+  if (!svg || !L.getBoundingClientRect().width) return;
+  const z = ajustarFlujo();
+  const base = L.getBoundingClientRect(); // con zoom, las medidas vienen escaladas: se dividen entre z
+  L.querySelectorAll('.fl-etq').forEach((e) => e.remove());
+  svg.querySelectorAll('path.fl').forEach((p) => p.remove());
+  const caja = (id) => {
+    const el = L.querySelector('[data-paso="' + CSS.escape(id) + '"]'); if (!el) return null;
+    const r = el.getBoundingClientRect(); return { x: (r.left - base.left) / z, y: (r.top - base.top) / z, w: r.width / z, h: r.height / z };
+  };
+  const camino = new Set(); const c = f.camino || [];
+  for (let i = 0; i < c.length - 1; i++) camino.add(c[i] + '>' + c[i + 1]);
+  const conCamino = L.classList.contains('camino');
+  const pt = (q) => Math.round(q[0]) + ',' + Math.round(q[1]);
+  let rutas = '', etqs = '';
+  (f.flechas || []).forEach((fl) => {
+    const a = caja(fl.de), b = caja(fl.a); if (!a || !b) return;
+    const [p1, c1, c2, p2] = curva(a, b);
+    const tipo = fl.tipo || 'normal';
+    const ec = camino.has(fl.de + '>' + fl.a);
+    const marca = conCamino && ec ? 'camino' : tipo === 'vuelta' ? 'normal' : tipo;
+    rutas += '<path class="fl ' + tipo + (ec ? ' en-camino' : '') + '" d="M' + pt(p1) + ' C' + pt(c1) + ' ' + pt(c2) + ' ' + pt(p2) + '" marker-end="url(#flm-' + marca + ')"/>';
+    if (fl.texto) {
+      const mx = (p1[0] + 3 * c1[0] + 3 * c2[0] + p2[0]) / 8, my = (p1[1] + 3 * c1[1] + 3 * c2[1] + p2[1]) / 8;
+      etqs += '<span class="fl-etq ' + tipo + (ec ? ' en-camino' : '') + '" style="left:' + Math.round(mx) + 'px;top:' + Math.round(my) + 'px">' + escapar(fl.texto) + '</span>';
+    }
+  });
+  svg.insertAdjacentHTML('beforeend', rutas);
+  L.insertAdjacentHTML('beforeend', etqs);
+  const marco = $('#flMarco');
+  $('#flPista').hidden = marco.scrollWidth <= marco.clientWidth + 2;
+}
+if (HAY.flujos) {
+  $('#btnCamino').addEventListener('click', () => {
+    const si = !$('#flLienzo').classList.contains('camino');
+    $('#flLienzo').classList.toggle('camino', si);
+    $('#btnCamino').setAttribute('aria-pressed', String(si));
+    trazarFlechas();
+  });
+  $('#flLienzo').addEventListener('click', (e) => { const b = e.target.closest('.fl-paso'); if (b) abrirPaso(b.dataset.paso); });
+  let rafFlechas = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(rafFlechas); rafFlechas = requestAnimationFrame(trazarFlechas); }).observe($('#flMarco'));
+}
+function abrirPaso(id) {
+  const f = flujoDe(); const p = f && f.pasos.find((x) => x.id === id);
+  if (!p) return;
+  document.querySelectorAll('.fl-paso').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.paso === id)));
+  const titulo = (pid) => { const q = f.pasos.find((x) => x.id === pid); return q ? q.titulo : pid; };
+  const salen = (f.flechas || []).filter((x) => x.de === id).map((x) => '<li>' + (x.tipo === 'error' ? '⚠️ ' : '') + (x.texto ? escapar(x.texto) + ' → ' : '') + '<b>' + escapar(titulo(x.a)) + '</b></li>').join('');
+  const llegan = (f.flechas || []).filter((x) => x.a === id).map((x) => '<li><b>' + escapar(titulo(x.de)) + '</b>' + (x.texto ? ' (' + escapar(x.texto) + ')' : '') + '</li>').join('');
+  const carril = f.carriles.find((c) => c.id === p.carril);
+  const area = p.area && AREAS.find((a) => a.id === p.area);
+  const html = '<div class="insp-cab"><h3>' + escapar(p.titulo) + '</h3>' + (p.sub ? '<p>' + escapar(p.sub) + '</p>' : '') + '<p class="nota-i">' + escapar(f.titulo) + ' · ' + escapar(carril ? carril.titulo : '') + '</p></div>'
+    + seccion('ℹ️ Qué pasa aquí', p.que ? '<p>' + fmt(p.que) + '</p>' : '')
+    + seccion('📍 Dónde está en el código', listaRefs(p.fuentes) ? '<ul>' + listaRefs(p.fuentes) + '</ul>' : '<p class="nota-i">Este paso ocurre fuera del código del proyecto.</p>')
+    + seccion('⬅️ Viene de', llegan ? '<ul>' + llegan + '</ul>' : '')
+    + seccion('➡️ Sigue', salen ? '<ul>' + salen + '</ul>' : '')
+    + (area ? '<section><button type="button" class="btn-area" data-ir="codigo/' + escapar(area.id) + '">' + escapar(area.ico || '🧩') + ' Ver la parte «' + escapar(area.titulo) + '»</button></section>' : '');
+  abrirInspector('Paso del flujo', html, () => document.querySelectorAll('.fl-paso').forEach((b) => b.setAttribute('aria-pressed', 'false')));
+}
+
+// ---------- Recetas ----------
+let filtroActivo = 'todas';
+const areasConRecetas = AREAS.filter((a) => RECETAS.some((r) => r.area === a.id));
+$('#filtros').innerHTML = '<button class="filtro" type="button" data-f="todas">Todas</button>' + areasConRecetas.map((a) => '<button class="filtro" type="button" data-f="' + escapar(a.id) + '">' + escapar(a.ico || '') + ' ' + escapar(a.titulo) + '</button>').join('');
+$('#filtros').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) ir(b.dataset.f === 'todas' ? 'recetas' : 'recetas/' + b.dataset.f); });
+$('#recetas').innerHTML = RECETAS.map((r, i) => {
+  const a = AREAS.find((x) => x.id === r.area);
+  const refs = (r.archivos || []).filter((x) => x && x.ruta).map(htmlRef).join('');
+  return '<article class="receta" data-i="' + i + '" data-a="' + escapar(r.area || '') + '"><b>' + escapar(r.titulo) + '</b>'
+    + (r.donde ? '<div class="donde">' + fmt(r.donde) + '</div>' : '')
+    + (refs ? '<div class="refs">' + refs + '</div>' : '')
+    + (r.despues ? '<div class="despues"><span aria-hidden="true">↳</span><span>Después: ' + fmt(r.despues) + '</span></div>' : '')
+    + (a ? '<button class="area" type="button" data-ir="codigo/' + escapar(a.id) + '">' + escapar(a.ico || '') + ' Ver ' + escapar(a.titulo) + '</button>' : '') + '</article>';
+}).join('');
+$('#recetas').addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) ir(b.dataset.ir); });
+function filtrar(f) {
+  filtroActivo = AREAS.some((a) => a.id === f) ? f : 'todas';
+  document.querySelectorAll('.filtro').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === filtroActivo)));
+  let n = 0;
+  document.querySelectorAll('.receta').forEach((el) => { const ok = filtroActivo === 'todas' || el.dataset.a === filtroActivo; el.classList.toggle('oculto', !ok); if (ok) n++; });
+  $('#contadorRecetas').textContent = n + (n === 1 ? ' receta' : ' recetas') + (filtroActivo === 'todas' ? '' : ' de ' + AREAS.find((a) => a.id === filtroActivo).titulo);
+}
+function destacarReceta(i) {
+  ir('recetas');
+  const el = document.querySelector('.receta[data-i="' + i + '"]');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.add('destacada');
+  setTimeout(() => el.classList.remove('destacada'), 2400);
+}
+
+// ---------- Después de editar ----------
+if (HAY.editar) {
+  $('#editarTexto').innerHTML = fmt(DESPUES.texto || 'Qué hacer según lo que cambiaste.');
+  $('#comandos').innerHTML = DESPUES.tarjetas.map((t) => '<div class="cmd tarjeta"><h3>' + fmt(t.titulo) + '</h3>'
+    + (t.pasos || []).map((p) => (p.texto ? '<span class="ayuda">' + fmt(p.texto) + '</span>' : '')
+      + (p.comando ? '<div class="linea-cmd"><code>' + escapar(p.comando) + '</code><button class="copiar" type="button" data-copiar="' + escapar(p.comando) + '">Copiar</button></div>' : '')).join('')
+    + '</div>').join('');
+  if (DESPUES.nota) { $('#editarNota').hidden = false; $('#editarNota div').innerHTML = fmt(DESPUES.nota); }
+}
+
+// ---------- Buscador ----------
+function armarIndice() {
+  const items = [];
+  PANTALLAS.forEach((pant) => {
+    items.push({ grupo: 'Pantallas', ico: '🖥️', titulo: pant.titulo, sub: plano((pant.grupo || '') + (pant.descripcion ? ' · ' + pant.descripcion : '')),
+      buscar: normal(pant.titulo + ' ' + (pant.grupo || '') + ' ' + plano(pant.descripcion)), ir: () => ir('pantallas/' + pant.id), peso: 0 });
+    (pant.zonas || []).forEach((z, k) => {
+      if (!z.caja) return;
+      items.push({ grupo: 'En las pantallas', ico: '🔍', titulo: z.titulo, sub: pant.titulo + (z.ref && z.ref.ruta ? ' · ' + refTexto(z.ref) : ''),
+        buscar: normal(z.titulo + ' ' + plano(z.que) + ' ' + (z.cambiar || []).map(plano).join(' ') + ' ' + [z.ref, ...(z.logica || []), ...(z.estilos || [])].filter(Boolean).map((r) => r.ruta).join(' ')),
+        ir: () => { ir('pantallas/' + pant.id); inspeccionarZona(k); }, peso: 1 });
+    });
+  });
+  FLUJOS.forEach((f) => {
+    items.push({ grupo: 'Flujos', ico: '🔀', titulo: f.titulo, sub: f.descripcion || '', buscar: normal(f.titulo + ' ' + (f.descripcion || '') + ' ' + (f.claves || '')), ir: () => ir('flujos/' + f.id), peso: 2 });
+    f.pasos.forEach((p) => items.push({ grupo: 'Pasos de flujos', ico: p.tipo === 'error' ? '⚠️' : '➜', titulo: p.titulo, sub: f.titulo + (p.sub ? ' · ' + p.sub : ''),
+      buscar: normal(p.titulo + ' ' + (p.sub || '') + ' ' + plano(p.que) + ' ' + (p.fuentes || []).map((r) => r.ruta + ' ' + plano(r.texto)).join(' ')),
+      ir: () => { ir('flujos/' + f.id); requestAnimationFrame(() => abrirPaso(p.id)); }, peso: 3 }));
+  });
+  AREAS.forEach((a) => {
+    items.push({ grupo: 'Partes del código', ico: a.ico || '🧩', titulo: a.titulo, sub: plano(a.corto), buscar: normal(a.titulo + ' ' + plano(a.corto) + ' ' + plano(a.desc)), ir: () => ir('codigo/' + a.id), peso: 2 });
+    Object.values(a.archivos || {}).flat().forEach((f) => items.push({
+      grupo: 'Archivos', ico: '📄', titulo: refTexto(f.ruta), sub: a.titulo + ' · ' + plano(f.que),
+      buscar: normal(refTexto(f.ruta) + ' ' + plano(f.que) + ' ' + (f.editar || []).map(plano).join(' ')), ir: () => ir('codigo/' + a.id), peso: 4 }));
+  });
+  RECETAS.forEach((r, i) => items.push({ grupo: 'Recetas', ico: '🧾', titulo: r.titulo, sub: plano(r.donde) || (r.archivos || []).map(refTexto).join(' · '),
+    buscar: normal(r.titulo + ' ' + plano(r.donde) + ' ' + (r.archivos || []).map((x) => x.ruta).join(' ') + ' ' + plano(r.despues)), ir: () => destacarReceta(i), peso: 3 }));
+  if (HAY.editar) DESPUES.tarjetas.forEach((t) => items.push({ grupo: 'Después de editar', ico: '⚙️', titulo: plano(t.titulo), sub: (t.pasos || []).map((p) => p.comando || plano(p.texto)).filter(Boolean).join(' · '),
+    buscar: normal(plano(t.titulo) + ' ' + (t.pasos || []).map((p) => plano(p.texto) + ' ' + (p.comando || '')).join(' ')), ir: () => ir('editar'), peso: 5 }));
+  return items;
+}
+let INDICE = null;
+const caja = $('#buscar'), lista = $('#resultados');
+let actuales = [], sel = 0;
+const ORDEN = ['Pantallas', 'En las pantallas', 'Flujos', 'Pasos de flujos', 'Partes del código', 'Recetas', 'Archivos', 'Después de editar'];
+function resaltar(texto, q) {
+  const t = String(texto || '');
+  const i = q ? normal(t).indexOf(q) : -1;
+  if (i < 0) return escapar(t);
+  return escapar(t.slice(0, i)) + '<mark>' + escapar(t.slice(i, i + q.length)) + '</mark>' + escapar(t.slice(i + q.length));
+}
+function abrirLista(si) { lista.classList.toggle('abierto', si); caja.setAttribute('aria-expanded', String(si)); }
+function buscarAhora() {
+  INDICE ||= armarIndice();
+  const q = normal(caja.value.trim());
+  if (!q) { abrirLista(false); return; }
+  const palabras = q.split(/\s+/);
+  const hallados = INDICE.filter((it) => palabras.every((w) => it.buscar.includes(w)));
+  const empieza = (it) => (normal(it.titulo).replace(/^[^a-z0-9]+/, '').startsWith(q) ? 1 : 0);
+  hallados.sort((a, b) => empieza(b) - empieza(a) || a.peso - b.peso);
+  const porGrupo = new Map();
+  for (const it of hallados) { const g = porGrupo.get(it.grupo) || []; if (g.length < 5) g.push(it); porGrupo.set(it.grupo, g); }
+  actuales = ORDEN.flatMap((g) => porGrupo.get(g) || []);
+  sel = 0;
+  const ejemplos = (MAPA.buscador && MAPA.buscador.ejemplos) || [];
+  lista.innerHTML = actuales.length
+    ? ORDEN.filter((g) => porGrupo.has(g)).map((g) => '<div class="res-grupo">' + escapar(g) + ' · ' + hallados.filter((h) => h.grupo === g).length + '</div>'
+      + porGrupo.get(g).map((it) => '<button type="button" class="res" role="option" data-k="' + actuales.indexOf(it) + '"><span class="ico" aria-hidden="true">' + escapar(it.ico) + '</span><span><b>' + resaltar(it.titulo, palabras[0]) + '</b><span class="sub">' + resaltar(it.sub, palabras[0]) + '</span></span></button>').join('')).join('')
+      + '<div class="res-pie">' + hallados.length + ' resultados · ↑ ↓ para moverte · Enter para abrir · Esc para cerrar</div>'
+    : '<div class="res-vacio">Nada coincide con “' + escapar(caja.value) + '”.' + (ejemplos.length ? ' Prueba con otra palabra: ' + escapar(ejemplos.join(', ')) + '…' : '') + '</div>';
+  abrirLista(true);
+  marcarSel();
+}
+function marcarSel() {
+  lista.querySelectorAll('.res').forEach((b) => { const s = Number(b.dataset.k) === sel; b.classList.toggle('sel', s); b.setAttribute('aria-selected', String(s)); });
+  const s = lista.querySelector('.res.sel'); if (s) s.scrollIntoView({ block: 'nearest' });
+}
+function elegir(k) { const it = actuales[k]; if (!it) return; abrirLista(false); caja.blur(); it.ir(); }
+let temporizador;
+caja.addEventListener('input', () => { clearTimeout(temporizador); temporizador = setTimeout(buscarAhora, 110); });
+caja.addEventListener('focus', () => { if (caja.value.trim()) buscarAhora(); });
+caja.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(actuales.length - 1, sel + 1); marcarSel(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); marcarSel(); }
+  else if (e.key === 'Enter') { e.preventDefault(); elegir(sel); }
+  else if (e.key === 'Escape') { abrirLista(false); caja.blur(); }
+});
+lista.addEventListener('mousedown', (e) => { const b = e.target.closest('.res'); if (b) { e.preventDefault(); elegir(Number(b.dataset.k)); } });
+document.addEventListener('click', (e) => { if (!e.target.closest('.zona-buscar')) abrirLista(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === '/' && document.activeElement !== caja && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); caja.focus(); }
+  if (e.key === 'Escape') { if (!insp.hidden) cerrarInspector(); else if (document.body.classList.contains('menu-abierto')) menu(false); }
+});
+
+enrutar();
+
+</script>
+</body>
+</html>

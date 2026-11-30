@@ -1,0 +1,38 @@
+{
+  "formato": "deveyes-plantilla/1",
+  "nombre": "Reel de producto",
+  "descripcion": "Vertical 9:16 de ~13 s: producto en acción, detalle, uso real y cierre con precio y llamado a la acción.",
+  "icono": "package",
+  "formato_video": {"ancho": 1080, "alto": 1920},
+  "duracion": 13,
+  "huecos": [
+    {"id": "P1", "tipo": "medio", "rol": "video", "titulo": "Producto en acción", "nota": "Toma llamativa para abrir (los primeros 3 s deciden si lo ven).", "dur": 3.0},
+    {"id": "P2", "tipo": "medio", "rol": "video", "titulo": "Detalle o acercamiento", "nota": "Textura, botón, acabado: lo que lo hace especial.", "dur": 2.5},
+    {"id": "P3", "tipo": "medio", "rol": "video", "titulo": "Alguien usándolo", "nota": "Uso real del producto.", "dur": 3.0},
+    {"id": "P4", "tipo": "medio", "rol": "imagen", "titulo": "Foto final del producto", "nota": "Fondo limpio; aquí va el precio y el llamado a la acción.", "dur": 4.5},
+    {"id": "MUSICA", "tipo": "audio", "rol": "musica", "titulo": "Música", "nota": "Opcional; si no, se usa la del kit de marca.", "opcional": true}
+  ],
+  "textos": {"producto": "TU PRODUCTO", "beneficio": "Hecho para durar", "precio": "$999", "cta": "PÍDELO HOY"},
+  "etiquetas_textos": {"producto": "Nombre del producto", "beneficio": "Beneficio principal", "precio": "Precio u oferta", "cta": "Llamado a la acción"},
+  "cuestionario": {"tipo_video": "producto", "formato": "9:16", "duracion_s": 13, "estilo_texto": "mayusculas_impacto", "energia_musica": "alegre"},
+  "plan": {
+    "formato": "deveyes/plan@1",
+    "titulo": "Reel de producto",
+    "proyecto": {"ancho": 1080, "alto": 1920, "fps": 30, "fundido_entrada": 0.2, "fundido_salida": 0.8,
+                 "look": {"contraste": 1.06, "saturacion": 1.15, "brillo": 0.01}},
+    "fuentes": {"P1": "{{hueco:P1}}", "P2": "{{hueco:P2}}", "P3": "{{hueco:P3}}", "P4": "{{hueco:P4}}", "musica": "{{hueco:MUSICA}}"},
+    "musica": {"fuente": "musica", "volumen": 0.9},
+    "timeline": [
+      {"id": "g1", "etiqueta": "gancho", "transicion": null, "tomas": [{"fuente": "P1", "inicio": 0, "dur": 3.0, "zoom": [1.0, 1.1]}]},
+      {"id": "g2", "etiqueta": "detalle", "transicion": {"tipo": "zoom_blur", "dur": 0.3}, "tomas": [{"fuente": "P2", "inicio": 0, "dur": 2.5, "zoom": [1.12, 1.0]}]},
+      {"id": "g3", "etiqueta": "uso", "transicion": {"tipo": "fade", "dur": 0.3}, "tomas": [{"fuente": "P3", "inicio": 0, "dur": 3.0}]},
+      {"id": "g4", "etiqueta": "cierre", "transicion": {"tipo": "fade", "dur": 0.4}, "tomas": [{"fuente": "P4", "inicio": 0, "dur": 4.5, "zoom": [1.0, 1.12]}]}
+    ]
+  },
+  "overlays": [
+    {"grupo": "g1", "texto": "{{producto}}", "estilo": "titulo", "pos": "tercio_superior", "anim": "punch", "t_in": 0.3, "t_out": "fin"},
+    {"grupo": "g2", "texto": "{{beneficio}}", "estilo": "barra", "pos": "tercio_inferior", "anim": "slide", "t_in": 0.2, "t_out": "fin"},
+    {"grupo": "g4", "texto": "{{precio}}", "estilo": "acento", "pos": "tercio_superior", "anim": "slam", "t_in": 0.3, "t_out": "fin"},
+    {"grupo": "g4", "texto": "{{cta}}", "estilo": "cierre", "pos": "tercio_inferior", "anim": "punch", "t_in": 0.9, "t_out": "fin"}
+  ]
+}

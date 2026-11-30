@@ -1,0 +1,1 @@
+three.js r186 (MIT) copiado desde npm three@0.186.1: build/three.module.js, build/three.core.js y examples/jsm (GLTFLoader, BufferGeometryUtils, SkeletonUtils) con el import 'three' reescrito a ruta relativa. Lo usa el actor modelo3d.js (Dev-eyes Studio).

@@ -1,0 +1,39 @@
+{
+  "formato": "deveyes-plantilla/1",
+  "nombre": "Anuncio de promoción",
+  "descripcion": "Cuadrado 1:1 de ~11 s para redes: arranque llamativo, la oferta en grande, dónde y hasta cuándo.",
+  "icono": "megaphone",
+  "formato_video": {"ancho": 1080, "alto": 1080},
+  "duracion": 11,
+  "huecos": [
+    {"id": "A1", "tipo": "medio", "rol": "video", "titulo": "Toma llamativa de arranque", "nota": "Movimiento o color fuerte.", "dur": 2.5},
+    {"id": "A2", "tipo": "medio", "rol": "video", "titulo": "El producto u oferta", "nota": "Lo que está en promoción.", "dur": 3.5},
+    {"id": "A3", "tipo": "medio", "rol": "imagen", "titulo": "Lugar, tienda o clientes", "nota": "Dónde conseguirlo.", "dur": 2.5, "opcional": true},
+    {"id": "A4", "tipo": "medio", "rol": "imagen", "titulo": "Cierre (producto o fachada)", "nota": "Aquí va el llamado a la acción.", "dur": 3.0},
+    {"id": "MUSICA", "tipo": "audio", "rol": "musica", "titulo": "Música", "nota": "Con energía.", "opcional": true}
+  ],
+  "textos": {"gancho": "¡NO TE LO PIERDAS!", "oferta": "-30% EN TODO", "vigencia": "Solo este fin de semana", "lugar": "En todas nuestras sucursales", "cta": "VISÍTANOS"},
+  "etiquetas_textos": {"gancho": "Frase de arranque", "oferta": "La oferta", "vigencia": "Vigencia", "lugar": "Dónde", "cta": "Llamado a la acción"},
+  "cuestionario": {"tipo_video": "marketing", "formato": "1:1", "duracion_s": 11, "estilo_texto": "mayusculas_impacto", "energia_musica": "alegre"},
+  "plan": {
+    "formato": "deveyes/plan@1",
+    "titulo": "Anuncio de promoción",
+    "proyecto": {"ancho": 1080, "alto": 1080, "fps": 30, "fundido_entrada": 0.1, "fundido_salida": 0.6,
+                 "look": {"contraste": 1.1, "saturacion": 1.25, "brillo": 0.02}},
+    "fuentes": {"A1": "{{hueco:A1}}", "A2": "{{hueco:A2}}", "A3": "{{hueco:A3}}", "A4": "{{hueco:A4}}", "musica": "{{hueco:MUSICA}}"},
+    "musica": {"fuente": "musica", "volumen": 1.0},
+    "timeline": [
+      {"id": "g1", "etiqueta": "gancho", "transicion": null, "tomas": [{"fuente": "A1", "inicio": 0, "dur": 2.5, "zoom": [1.0, 1.15]}]},
+      {"id": "g2", "etiqueta": "oferta", "transicion": {"tipo": "whip", "dur": 0.25}, "tomas": [{"fuente": "A2", "inicio": 0, "dur": 3.5}]},
+      {"id": "g3", "etiqueta": "lugar", "transicion": {"tipo": "fade", "dur": 0.3}, "tomas": [{"fuente": "A3", "inicio": 0, "dur": 2.5, "zoom": [1.08, 1.0]}]},
+      {"id": "g4", "etiqueta": "cierre", "transicion": {"tipo": "zoom_blur", "dur": 0.3}, "tomas": [{"fuente": "A4", "inicio": 0, "dur": 3.0, "zoom": [1.0, 1.1]}]}
+    ]
+  },
+  "overlays": [
+    {"grupo": "g1", "texto": "{{gancho}}", "estilo": "titulo", "pos": "centro", "anim": "slam", "t_in": 0.2, "t_out": "fin"},
+    {"grupo": "g2", "texto": "{{oferta}}", "estilo": "clave", "pos": "centro", "anim": "punch", "t_in": 0.2, "t_out": "fin"},
+    {"grupo": "g2", "texto": "{{vigencia}}", "estilo": "barra", "pos": "tercio_inferior", "anim": "slide", "t_in": 1.0, "t_out": "fin"},
+    {"grupo": "g3", "texto": "{{lugar}}", "estilo": "barra", "pos": "tercio_inferior", "anim": "fade", "t_in": 0.3, "t_out": "fin"},
+    {"grupo": "g4", "texto": "{{cta}}", "estilo": "cierre", "pos": "tercio_inferior", "anim": "punch", "t_in": 0.5, "t_out": "fin"}
+  ]
+}

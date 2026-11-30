@@ -1,0 +1,27 @@
+{
+  "formato": "defx/1",
+  "id": "gl.estatica_tv",
+  "version": "1.0.0",
+  "nombre": "Estática de TV",
+  "categoria": "Glitch",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Corte con estática de televisión.",
+  "autor": "Brandon Anzaldi",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'TVStatic' (https://gl-transitions.com/editor/TVStatic), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "offset",
+      "nombre": "offset",
+      "tipo": "num",
+      "defecto": 0.05,
+      "min": 0.0,
+      "max": 0.2,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "ae8b0bae61429506"
+}

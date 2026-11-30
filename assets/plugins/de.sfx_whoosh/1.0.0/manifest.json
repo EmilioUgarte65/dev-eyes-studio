@@ -1,0 +1,26 @@
+{
+  "formato": "defx/2",
+  "id": "de.sfx_whoosh",
+  "version": "1.0.0",
+  "nombre": "Whoosh (soplo que pasa)",
+  "categoria": "Sonido",
+  "tipo": "sonido",
+  "motor": "audio",
+  "descripcion": "Soplo de aire que cruza de izquierda a derecha (dos bandas de ruido que se cruzan). Para entradas, whips, barridos y cambios de toma; ancla en su centro.",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "origen": "Sintetizado en código con videostudio.musica_original (recetas de unos teasers del juego: soplo, golpe_seco, chasquidos); nada descargado.",
+  "codigo": "receta.json",
+  "parametros": [],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Debajo de un whip o de un título que entra disparado (−6 a −10 dB)."
+    }
+  ],
+  "critica": {
+    "puntaje": 7.09,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

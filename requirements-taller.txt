@@ -1,0 +1,19 @@
+# Dev-eyes Studio - Taller de creación (videostudio/taller): el cerebro crea efectos, fondos, filtros, gráficos,
+# sonidos y piezas y los deja en la biblioteca como código.
+# Probado el 9-nov-2026 con Python 3.12.10, numpy 2.5.1, OpenCV 5.0.0, Pillow 12.3 y ffmpeg 8.1 (libplacebo/Vulkan)
+# en Windows 11.
+#
+# No agrega dependencias obligatorias: usa lo que ya está en requirements.txt / requirements-analisis.txt.
+#   - GLSL (efectos, fondos, transiciones): ffmpeg con libplacebo (Vulkan). Sin Vulkan esos elementos no se prueban
+#     ni se aplican (aviso), como los plugins GLSL de siempre.
+#   - filtro_py: numpy + opencv en un proceso aparte (python -I) con Job Object de Windows (ctypes, sin pip).
+#   - grafico (html): el motor de escenas (videostudio/escenas, Playwright + Edge).
+#   - sonido: videostudio/musica_original (numpy/scipy).
+numpy>=2.0
+opencv-python>=4.9
+Pillow>=10.0
+
+# Opcional, NO adoptado: moderngl (+ glcontext) para GLSL dentro del bucle por cuadro.
+# Medido el 9-nov-2026 a 1080x1920 subiendo y leyendo cada cuadro: 27-35 c/s (el contexto sin ventana cae en la
+# Intel UHD, no en la RTX 3050), por debajo de los 60 c/s pedidos; se queda libplacebo en la 2.ª pasada.
+# moderngl==5.13.0

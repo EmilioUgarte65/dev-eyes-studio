@@ -1,0 +1,32 @@
+{
+  "formato": "defx/1",
+  "id": "de.destellos_js",
+  "version": "1.0.0",
+  "nombre": "Destellos pixel",
+  "categoria": "Overlay",
+  "tipo": "generador",
+  "motor": "js",
+  "descripcion": "Destellos de estrella pixel art que aparecen al azar (más en cada golpe).",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "parametros": [
+    {
+      "id": "cantidad",
+      "nombre": "Cantidad",
+      "tipo": "int",
+      "min": 1,
+      "max": 80,
+      "defecto": 18,
+      "animable": true
+    },
+    {
+      "id": "color",
+      "nombre": "Color",
+      "tipo": "color",
+      "defecto": "#FFE066",
+      "animable": false
+    }
+  ],
+  "codigo": "codigo.js",
+  "sha256": "3bb0886b94dddd7e"
+}

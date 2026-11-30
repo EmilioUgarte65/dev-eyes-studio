@@ -1,0 +1,26 @@
+{
+  "motor": "musica_original",
+  "capas": [
+    {
+      "sfx": "swish",
+      "t": 0.0,
+      "params": {
+        "dur": 0.46,
+        "f0": 800,
+        "f1": 6000,
+        "ataque": 0.4
+      }
+    },
+    {
+      "sfx": "cristal",
+      "t": 0.36,
+      "params": {
+        "dur": 0.1,
+        "granos": 7
+      },
+      "gan_db": -14
+    }
+  ],
+  "ancla": 0.4,
+  "semilla": 4
+}

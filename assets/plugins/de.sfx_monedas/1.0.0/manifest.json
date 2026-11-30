@@ -1,0 +1,26 @@
+{
+  "formato": "defx/2",
+  "id": "de.sfx_monedas",
+  "version": "1.0.0",
+  "nombre": "Monedas",
+  "categoria": "Sonido",
+  "tipo": "sonido",
+  "motor": "audio",
+  "descripcion": "Tintineo de varias monedas: 5 clics metálicos escalonados (cada vez más suaves) con granitos de brillo agudo; sin campanas ni cola. Para monedas que saltan, premios y contadores de dinero.",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "origen": "Sintetizado en código con videostudio.musica_original (recetas de unos teasers del juego: soplo, golpe_seco, chasquidos); nada descargado.",
+  "codigo": "receta.json",
+  "parametros": [],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "En cada ráfaga de monedas (de.monedas lo pide solo en 'aparece')."
+    }
+  ],
+  "critica": {
+    "puntaje": 7.33,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

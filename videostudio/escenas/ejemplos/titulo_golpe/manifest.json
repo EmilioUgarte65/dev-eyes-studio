@@ -1,0 +1,22 @@
+{
+  "formato": "defx/2",
+  "id": "demo.titulo_golpe",
+  "version": "1.0.0",
+  "nombre": "Título de golpe (ejemplo del motor)",
+  "descripcion": "Título que entra grande y aterriza con rebote, contorno grueso, sombra sólida y degradado.",
+  "tipo": "grafico",
+  "motor": "html",
+  "modo": "lienzo",
+  "codigo": "escena.js",
+  "plano": "texto",
+  "duracion_sugerida": 2.2,
+  "parametros": [
+    {"id": "texto", "tipo": "texto", "defecto": "¡HOLA!"},
+    {"id": "tamano", "tipo": "num", "defecto": 150, "min": 40, "max": 400},
+    {"id": "y", "tipo": "num", "defecto": 0.42, "min": 0.1, "max": 0.9},
+    {"id": "color", "tipo": "color", "defecto": "#FFD52E"},
+    {"id": "contorno", "tipo": "color", "defecto": "#0B1F4D"},
+    {"id": "sombra", "tipo": "color", "defecto": "#06123A"}
+  ],
+  "eventos_sonido": [{"en": "golpe", "sonido": "de.sfx_golpe@1.0.0", "gan_db": -4}]
+}

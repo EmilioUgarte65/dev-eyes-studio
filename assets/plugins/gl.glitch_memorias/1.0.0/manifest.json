@@ -1,0 +1,17 @@
+{
+  "formato": "defx/1",
+  "id": "gl.glitch_memorias",
+  "version": "1.0.0",
+  "nombre": "Glitch memorias",
+  "categoria": "Glitch",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Separación RGB y bloques que tiemblan.",
+  "autor": "Gunnar Roth",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'GlitchMemories' (https://gl-transitions.com/editor/GlitchMemories), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "070ea0ed7a2df0a1"
+}

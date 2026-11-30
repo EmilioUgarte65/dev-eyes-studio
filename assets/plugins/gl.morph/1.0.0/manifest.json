@@ -1,0 +1,27 @@
+{
+  "formato": "defx/1",
+  "id": "gl.morph",
+  "version": "1.0.0",
+  "nombre": "Morph",
+  "categoria": "Suaves",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Una imagen se deforma hacia la otra según sus colores.",
+  "autor": "paniq",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'morph' (https://gl-transitions.com/editor/morph), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "strength",
+      "nombre": "strength",
+      "tipo": "num",
+      "defecto": 0.1,
+      "min": 0.0,
+      "max": 0.4,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "2322a33bb383a78c"
+}

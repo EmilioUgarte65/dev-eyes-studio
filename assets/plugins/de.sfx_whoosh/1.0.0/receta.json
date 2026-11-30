@@ -1,0 +1,27 @@
+{
+  "motor": "musica_original",
+  "capas": [
+    {
+      "sfx": "whoosh",
+      "t": 0.0,
+      "params": {
+        "dur": 0.42,
+        "f0": 380,
+        "f1": 3600
+      }
+    },
+    {
+      "sfx": "swish",
+      "t": 0.16,
+      "params": {
+        "dur": 0.22,
+        "f0": 1800,
+        "f1": 6200,
+        "ataque": 0.06
+      },
+      "gan_db": -14
+    }
+  ],
+  "ancla": 0.21,
+  "semilla": 1
+}

@@ -1,0 +1,116 @@
+{
+  "formato": "defx/2",
+  "id": "de.karaoke_pop",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Karaoke pop",
+  "categoria": "Subtítulos",
+  "descripcion": "Subtítulo karaoke de 2-4 palabras: MAYÚSCULAS con borde grueso y sombra; la palabra que se dice se pinta en el color clave y salta; las palabras clave van en oro y más grandes; cada trozo entra con punch. Si no cabe baja de tamaño y luego parte en 2 renglones parejos. Los tiempos llegan en el parámetro trozos (los llena el compositor desde la línea de palabras).",
+  "origen": "Subtítulos karaoke del tráiler de una app (amarillo #FFC72C, 92 px, borde 11 px) y de una entrevista. Nunito-Black.ttf: Nunito (SIL Open Font License 1.1, ver OFL-Nunito.txt).",
+  "plano": "texto",
+  "duracion_sugerida": 6.0,
+  "zonas": {
+    "respeta_caras": true,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "trozos",
+      "nombre": "Trozos (los llena el compositor)",
+      "tipo": "trozos",
+      "defecto": []
+    },
+    {
+      "id": "texto_demo",
+      "nombre": "Texto de muestra si no hay trozos (palabra* = clave)",
+      "tipo": "texto",
+      "defecto": ""
+    },
+    {
+      "id": "tamano",
+      "nombre": "Tamaño (px@1080)",
+      "tipo": "num",
+      "min": 48,
+      "max": 140,
+      "defecto": 112,
+      "animable": false
+    },
+    {
+      "id": "altura",
+      "nombre": "Altura del centro",
+      "tipo": "num",
+      "min": 0.1,
+      "max": 0.95,
+      "defecto": 0.63,
+      "animable": false
+    },
+    {
+      "id": "color_texto",
+      "nombre": "Color del texto",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "color_clave",
+      "nombre": "Color de la palabra que se dice",
+      "tipo": "color",
+      "defecto": "#FFC72C",
+      "animable": false
+    },
+    {
+      "id": "color_contorno",
+      "nombre": "Borde",
+      "tipo": "color",
+      "defecto": "#0A0A14",
+      "animable": false
+    },
+    {
+      "id": "mayusculas",
+      "nombre": "Todo en mayúsculas",
+      "tipo": "bool",
+      "defecto": true,
+      "animable": false
+    },
+    {
+      "id": "tipografia",
+      "nombre": "Tipografía",
+      "tipo": "enum",
+      "opciones": [
+        "redonda",
+        "pesada"
+      ],
+      "defecto": "redonda",
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [],
+  "ejemplos": [
+    {
+      "params": {
+        "texto_demo": "esto cambia todo* para tu equipo"
+      },
+      "desc": "Vista previa sin línea de palabras (la palabra con * va en oro)."
+    },
+    {
+      "params": {
+        "color_clave": "#7CFF9A",
+        "altura": 0.72
+      },
+      "desc": "Karaoke verde un poco más arriba (libre la zona de botones de la red social)."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 6.8,
+    "ms_cuadro_p95": 100.3
+  },
+  "critica": {
+    "puntaje": 7.11,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

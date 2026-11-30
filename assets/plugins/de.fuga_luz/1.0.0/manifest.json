@@ -1,0 +1,165 @@
+{
+  "formato": "defx/2",
+  "id": "de.fuga_luz",
+  "version": "1.0.0",
+  "nombre": "Fuga de luz cálida",
+  "categoria": "Luz",
+  "tipo": "efecto",
+  "motor": "glsl",
+  "descripcion": "Light leak de película: manchas cálidas (ámbar, magenta, rojo-naranja) que barren el cuadro desde un borde, con textura orgánica y tinte que satura sin lavar. Para remates, cambios de tema y transiciones suaves.",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "origen": "Portado de la capa de luz de una entrevista v2 (luz.py, efecto 'leak').",
+  "plano": "post",
+  "orden": 40,
+  "duracion_sugerida": 0.9,
+  "zonas": {
+    "respeta_caras": true,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "fuerza",
+      "nombre": "Fuerza",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": true
+    },
+    {
+      "id": "angulo",
+      "nombre": "Dirección (°)",
+      "tipo": "num",
+      "min": -180,
+      "max": 360,
+      "defecto": 180,
+      "animable": false
+    },
+    {
+      "id": "desvio",
+      "nombre": "Desvío del centro",
+      "tipo": "num",
+      "min": -0.6,
+      "max": 0.6,
+      "defecto": 0.24,
+      "animable": false
+    },
+    {
+      "id": "calor",
+      "nombre": "Tinte cálido",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.55,
+      "animable": true
+    },
+    {
+      "id": "proteger",
+      "nombre": "Proteger zona (cara)",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.0,
+      "animable": false
+    },
+    {
+      "id": "zona_cara",
+      "nombre": "Centro de la zona protegida",
+      "tipo": "vec2",
+      "defecto": [
+        0.5,
+        0.4
+      ],
+      "animable": false
+    },
+    {
+      "id": "color_a",
+      "nombre": "Color principal",
+      "tipo": "color",
+      "defecto": "#FF8F14",
+      "animable": false
+    },
+    {
+      "id": "color_b",
+      "nombre": "Color secundario",
+      "tipo": "color",
+      "defecto": "#E01F6B",
+      "animable": false
+    },
+    {
+      "id": "color_c",
+      "nombre": "Color del borde",
+      "tipo": "color",
+      "defecto": "#FF470A",
+      "animable": false
+    },
+    {
+      "id": "semilla",
+      "nombre": "Semilla de textura",
+      "tipo": "num",
+      "min": 0,
+      "max": 100,
+      "defecto": 1,
+      "animable": false
+    },
+    {
+      "id": "al_golpe",
+      "nombre": "Late al golpe",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.6,
+      "animable": false
+    }
+  ],
+  "codigo": "shader.glsl",
+  "eventos_sonido": [
+    {
+      "en": "aparece",
+      "sonido": "de.sfx_whoosh@1.0.0",
+      "gan_db": -10
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 0.09
+  },
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Fuga ámbar que entra por la derecha y cruza en ~0.9 s (la de la entrevista)."
+    },
+    {
+      "params": {
+        "angulo": 90,
+        "desvio": 0.0,
+        "fuerza": 0.8
+      },
+      "desc": "Cae desde arriba con más fuerza: buena en un corte a una toma nueva."
+    },
+    {
+      "params": {
+        "proteger": 1.0,
+        "zona_cara": [
+          0.5,
+          0.38
+        ]
+      },
+      "desc": "Sobre una persona hablando: la luz se limita al 35 % sobre la cara."
+    },
+    {
+      "params": {
+        "color_a": "#5AC8FF",
+        "color_b": "#7A5CFF",
+        "color_c": "#2A6BFF",
+        "calor": 0.0
+      },
+      "desc": "Versión fría (azul-violeta) para tecnología o noche."
+    }
+  ],
+  "critica": {
+    "puntaje": 7.22,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

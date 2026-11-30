@@ -1,0 +1,12 @@
+{
+  "formato": "defx/2", "id": "usr.brillo_golpe", "version": "1.0.0", "nombre": "Brillo al golpe",
+  "categoria": "Luz", "tipo": "filtro_py", "motor": "py", "codigo": "filtro.py",
+  "descripcion": "Resplandor suave (bloom calculado a 1/4 de resolución) que se enciende en cada golpe y respira en reposo.",
+  "plano": "post", "zonas": {"respeta_caras": false, "respeta_texto": false},
+  "parametros": [
+    {"id": "fuerza", "nombre": "Fuerza", "tipo": "num", "min": 0, "max": 1, "defecto": 0.6},
+    {"id": "umbral", "nombre": "Umbral de brillo", "tipo": "num", "min": 0, "max": 1, "defecto": 0.6},
+    {"id": "color", "nombre": "Tinte", "tipo": "color", "defecto": "#FFE6A8"}
+  ],
+  "ejemplos": [{"params": {"fuerza": 0.7}, "desc": "golpe de luz cálida en cada beat"}]
+}

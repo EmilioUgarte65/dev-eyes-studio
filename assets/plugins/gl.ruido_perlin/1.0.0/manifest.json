@@ -1,0 +1,45 @@
+{
+  "formato": "defx/1",
+  "id": "gl.ruido_perlin",
+  "version": "1.0.0",
+  "nombre": "Ruido Perlin",
+  "categoria": "Disolución",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Disolución por manchas de ruido orgánico.",
+  "autor": "Rich Harris",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'perlin' (https://gl-transitions.com/editor/perlin), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "scale",
+      "nombre": "scale",
+      "tipo": "num",
+      "defecto": 4.0,
+      "min": 0.0,
+      "max": 16.0,
+      "animable": true
+    },
+    {
+      "id": "smoothness",
+      "nombre": "smoothness",
+      "tipo": "num",
+      "defecto": 0.01,
+      "min": 0.0,
+      "max": 0.04,
+      "animable": true
+    },
+    {
+      "id": "seed",
+      "nombre": "seed",
+      "tipo": "num",
+      "defecto": 12.9898,
+      "min": 0.0,
+      "max": 51.9592,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "1f345e771af3c404"
+}

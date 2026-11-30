@@ -1,0 +1,16 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Schema mínimo de respaldo (solo para pruebas del cerebro si no existe videostudio/schema/plan.schema.json)",
+ "type": "object",
+ "required": ["formato", "proyecto", "fuentes", "timeline"],
+ "properties": {
+  "formato": {"const": "deveyes/plan@1"},
+  "proyecto": {"type": "object", "properties": {"ancho": {"type": "integer"}, "alto": {"type": "integer"},
+               "fps": {"type": "integer"}, "duracion": {"type": "number"}}},
+  "fuentes": {"type": "object", "minProperties": 1},
+  "musica": {"type": "object"},
+  "timeline": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["tomas"],
+               "properties": {"tomas": {"type": "array", "minItems": 1}}}},
+  "overlays": {"type": "array", "items": {"type": "object", "required": ["t_in"]}}
+ }
+}

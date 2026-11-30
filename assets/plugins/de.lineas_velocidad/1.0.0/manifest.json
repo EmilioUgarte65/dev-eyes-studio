@@ -1,0 +1,161 @@
+{
+  "formato": "defx/2",
+  "id": "de.lineas_velocidad",
+  "version": "1.0.0",
+  "autor": "Dev-eyes Studio",
+  "licencia": "MIT",
+  "tipo": "grafico",
+  "motor": "html",
+  "codigo": "escena.js",
+  "nombre": "Líneas de velocidad",
+  "categoria": "Movimiento",
+  "descripcion": "Líneas de velocidad de anime: cuñas finas desde la orilla hacia un centro libre, distintas en cada cuadro, con desenfoque leve; o rayas horizontales para movimiento de lado. Para ganchos, impactos y presentaciones.",
+  "origen": "lineas_velocidad() de la persecución v3 (40-80 cuñas, blur 1.2 px, alfa 0.14-0.5).",
+  "plano": "delante",
+  "duracion_sugerida": 1.0,
+  "zonas": {
+    "respeta_caras": false,
+    "respeta_texto": false
+  },
+  "parametros": [
+    {
+      "id": "variante",
+      "nombre": "Variante",
+      "tipo": "enum",
+      "opciones": [
+        "radial",
+        "horizontal"
+      ],
+      "defecto": "radial",
+      "animable": false
+    },
+    {
+      "id": "cantidad",
+      "nombre": "Cantidad",
+      "tipo": "int",
+      "min": 4,
+      "max": 200,
+      "defecto": 70,
+      "animable": false
+    },
+    {
+      "id": "alfa",
+      "nombre": "Opacidad",
+      "tipo": "num",
+      "min": 0.05,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "color",
+      "nombre": "Color",
+      "tipo": "color",
+      "defecto": "#FFFFFF",
+      "animable": false
+    },
+    {
+      "id": "color_filo",
+      "nombre": "Color del filo (contraste)",
+      "tipo": "color",
+      "defecto": "#0B1A54",
+      "animable": false
+    },
+    {
+      "id": "x",
+      "nombre": "Centro x",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.5,
+      "animable": false
+    },
+    {
+      "id": "y",
+      "nombre": "Centro y",
+      "tipo": "num",
+      "min": 0,
+      "max": 1,
+      "defecto": 0.45,
+      "animable": false
+    },
+    {
+      "id": "radio_libre",
+      "nombre": "Centro libre (fracción del lado corto)",
+      "tipo": "num",
+      "min": 0.05,
+      "max": 0.9,
+      "defecto": 0.42,
+      "animable": false
+    },
+    {
+      "id": "grosor",
+      "nombre": "Grosor",
+      "tipo": "num",
+      "min": 0.3,
+      "max": 3,
+      "defecto": 1.0,
+      "animable": false
+    },
+    {
+      "id": "cada_cuadros",
+      "nombre": "Cambian cada N cuadros",
+      "tipo": "int",
+      "min": 1,
+      "max": 6,
+      "defecto": 1,
+      "animable": false
+    },
+    {
+      "id": "semilla_azar",
+      "nombre": "Semilla",
+      "tipo": "int",
+      "min": 0,
+      "max": 9999,
+      "defecto": 0,
+      "animable": false
+    },
+    {
+      "id": "area",
+      "nombre": "Dónde caen (segura = dentro del área segura de la red)",
+      "tipo": "enum",
+      "opciones": [
+        "segura",
+        "completa"
+      ],
+      "defecto": "segura",
+      "animable": false
+    }
+  ],
+  "eventos_sonido": [],
+  "ejemplos": [
+    {
+      "params": {},
+      "desc": "Líneas blancas alrededor del sujeto en un gancho o un congelado."
+    },
+    {
+      "params": {
+        "color": "#0B1A54",
+        "alfa": 0.5,
+        "cantidad": 80
+      },
+      "desc": "Líneas oscuras de impacto."
+    },
+    {
+      "params": {
+        "variante": "horizontal",
+        "alfa": 0.25
+      },
+      "desc": "Rayas de lado para algo que pasa corriendo."
+    }
+  ],
+  "costo": {
+    "ms_cuadro_1080x1920": 13.3,
+    "ms_cuadro_p95": 27.9
+  },
+  "critica": {
+    "puntaje": 6.51,
+    "ronda": 1,
+    "fecha": "2026-11-10"
+  }
+}

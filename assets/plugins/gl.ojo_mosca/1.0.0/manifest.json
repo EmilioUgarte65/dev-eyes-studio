@@ -1,0 +1,45 @@
+{
+  "formato": "defx/1",
+  "id": "gl.ojo_mosca",
+  "version": "1.0.0",
+  "nombre": "Ojo de mosca",
+  "categoria": "Deformación",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Mosaico de lentes con separación de color.",
+  "autor": "gre",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'flyeye' (https://gl-transitions.com/editor/flyeye), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "size",
+      "nombre": "size",
+      "tipo": "num",
+      "defecto": 0.04,
+      "min": 0.0,
+      "max": 0.16,
+      "animable": true
+    },
+    {
+      "id": "zoom",
+      "nombre": "zoom",
+      "tipo": "num",
+      "defecto": 50.0,
+      "min": 0.0,
+      "max": 200.0,
+      "animable": true
+    },
+    {
+      "id": "colorSeparation",
+      "nombre": "colorSeparation",
+      "tipo": "num",
+      "defecto": 0.3,
+      "min": 0.0,
+      "max": 1.2,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "1c7da7763711e28b"
+}

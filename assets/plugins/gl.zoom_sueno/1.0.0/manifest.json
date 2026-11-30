@@ -1,0 +1,36 @@
+{
+  "formato": "defx/1",
+  "id": "gl.zoom_sueno",
+  "version": "1.0.0",
+  "nombre": "Zoom de sueño",
+  "categoria": "Zoom",
+  "tipo": "transicion",
+  "motor": "glsl",
+  "descripcion": "Zoom con giro y desvanecido suave.",
+  "autor": "Zeh Fernando",
+  "licencia": "MIT",
+  "origen": "gl-transitions 'DreamyZoom' (https://gl-transitions.com/editor/DreamyZoom), paquete npm gl-transitions@1.71.0. Copyright (c) sus autores; licencia MIT.",
+  "parametros": [
+    {
+      "id": "rotation",
+      "nombre": "rotation",
+      "tipo": "num",
+      "defecto": 6.0,
+      "min": 0.0,
+      "max": 24.0,
+      "animable": true
+    },
+    {
+      "id": "scale",
+      "nombre": "scale",
+      "tipo": "num",
+      "defecto": 1.2,
+      "min": 0.0,
+      "max": 4.8,
+      "animable": true
+    }
+  ],
+  "duracion_sugerida": 0.6,
+  "codigo": "shader.glsl",
+  "sha256": "68e1c558056821d9"
+}
