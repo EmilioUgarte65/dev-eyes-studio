@@ -157,6 +157,8 @@ class TestDeteccion(unittest.TestCase):
         self.assertTrue(aj["manual"]); self.assertAlmostEqual(aj["boca"]["x"], b["x"] + 5)
 
     def test_pixel_art_m_y_n(self):
+        if not (os.path.isfile(RIG_M) and os.path.isfile(RIG_N)):
+            self.skipTest("sin los rigs de ejemplo")
         for rig, (bx, by), metodo in [(RIG_M, (262, 214), None), (RIG_N, (240, 258), "heuristica")]:
             s = D.cara_para_rig(rig, guardar=False)
             self.assertEqual(s["estilo"], "pixel")
