@@ -532,4 +532,8 @@ def capturar(url: str, carpeta_proyecto: str, *, progreso=None, cancelar=None, o
             raise procesos.Cancelado() from None
         raise
     finally:
-        shutil.rmtree(os.path.join(cap.base, ".nav"), ignore_errors=True)
+        for _ in range(12):             # en Windows el navegador tarda en soltar su carpeta
+            shutil.rmtree(os.path.join(cap.base, ".nav"), ignore_errors=True)
+            if not os.path.exists(os.path.join(cap.base, ".nav")):
+                break
+            time.sleep(0.5)

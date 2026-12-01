@@ -136,6 +136,11 @@ class ChatTest(unittest.TestCase):
 
 
 class McpTest(unittest.TestCase):
+    def setUp(self):
+        q = mock.patch.dict(os.environ, {"DEVEYES_SIN_JUEZ": "1"})
+        q.start()
+        self.addCleanup(q.stop)
+
     def _llamar(self, nombre, **a):
         return mcp_server.manejar({"id": 1, "method": "tools/call", "params": {"name": nombre, "arguments": a}})["result"]
 
@@ -179,9 +184,21 @@ class McpTest(unittest.TestCase):
         with mock.patch.object(lienzo, "revisar_cuadros", return_value=(b"jpg", ["2.0 s: «x» queda tapado"])), mock.patch.object(mv, "preparar_voz", return_value={}), \
                 mock.patch("webbrowser.open") as ab, mock.patch.object(mv, "renderizar", return_value={}) as rd:
             ej = open(os.path.join(lienzo.AQUI, "ejemplo.js"), encoding="utf-8").read()
-            r = self._llamar("crear_video", guion=GUION, codigo=ej)
-            self.assertIn("queda tapado", r["content"][0]["text"])                 # con defectos medidos no hay MP4
+            mcp_server._vistas.clear()
+            mcp_server._vueltas.clear()
+            self.assertIn("no se ha visto", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])
+            with mock.patch.object(mcp_server, "_juez", return_value={"nota": 5.0, "problemas": ["el cono está al revés"]}):
+                self.assertIn("el cono está al revés", self._llamar("ver_pelicula", guion=GUION, codigo=ej)["content"][0]["text"])
+            self.assertIn("queda tapado", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])      # con defectos medidos no hay MP4
+            mcp_server._vistas[mcp_server._huella({"guion": GUION, "codigo": ej})]["medido"] = []
+            self.assertIn("5.0 de 10", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])
+            self.assertIn("no se ha visto", self._llamar("crear_video", guion=GUION, codigo=ej + "//otro")["content"][0]["text"])
             rd.assert_not_called()
+            self.assertIn("de antemano no cuenta", self._llamar("crear_video", guion=GUION, codigo=ej, aceptada=True)["content"][0]["text"])
+            mcp_server._vistas[mcp_server._huella({"guion": GUION, "codigo": ej})]["enseñada"] = True
+            with mock.patch.object(mcp_server, "_nombre_archivo", return_value="x.mp4"), mock.patch("videostudio.lienzo.objetos.guardar_de", return_value=[]):
+                self.assertFalse(self._llamar("crear_video", guion=GUION, codigo=ej, aceptada=True)["isError"])
+            rd.assert_called_once()
             self.assertIn("falta «guion»", self._llamar("ver_mockup", codigo="x")["content"][0]["text"])
             r = self._llamar("ver_pelicula", guion=GUION, codigo=open(os.path.join(lienzo.AQUI, "ejemplo.js"), encoding="utf-8").read(), abrir=True)
             self.assertFalse(r["isError"], r)

@@ -65,7 +65,7 @@ class McpTest(unittest.TestCase):
         self.assertEqual(r["result"]["serverInfo"]["name"], "dev-eyes-studio")
         nombres = {t["name"] for t in self._llamar("tools/list")["result"]["tools"]}
         for n in ("estado_estudio", "pedir_al_agente", "renderizar_hyperframes", "renderizar_remotion",
-                  "vista_previa_ligera", "exportar_video", "listar_proyectos", "crear_proyecto", "iniciar_estudio"):
+                  "listar_proyectos", "crear_proyecto", "iniciar_estudio"):
             self.assertIn(n, nombres)
 
     def test_notificacion_sin_respuesta(self):

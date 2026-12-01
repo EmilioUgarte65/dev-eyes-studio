@@ -78,6 +78,19 @@ def _patron(v, papel: str, avisos: list, defecto: str) -> str:
     return defecto
 
 
+def _percusion(x) -> dict | None:
+    """Una «pista» que en realidad es percusión (palmas, claves, shaker…): {pieza: rejilla}. Sin rejilla propia usa la de un ritmo que la tenga."""
+    d = G.pista(x) if isinstance(x, str) and "|" in x else {"instrumento": x} if isinstance(x, str) else x
+    if not isinstance(d, dict):
+        return None
+    nom = I.normal(_txt(d.get("instrumento", d.get("nombre", "")), 60))
+    pieza = next((y for y in [I.buscar_pieza(nom)] + [I.buscar_pieza(w) for w in nom.split() if len(w) > 3] if y), None)
+    if not pieza or I.buscar(nom, None):
+        return None
+    propia = _rejilla_ok(_txt(d.get("patron", d.get("rejilla", "")), 400), _VB)
+    return {pieza: propia or next((r for b in P.BATERIAS.values() for k, r in b.items() if k.split("@")[0] == pieza), ".... X... .... X...")}
+
+
 def _pista(p, i: int, base: list, avisos: list) -> dict | None:
     if isinstance(p, str):
         p = G.pista(p) if "|" in p else {"instrumento": p}
@@ -145,7 +158,8 @@ def _bateria(b, base_bat: str, base_kit: str, avisos: list) -> tuple:
             if k is None:
                 import difflib
                 m = difflib.get_close_matches(n, list(P.BATERIAS), 1, 0.6)
-                k = m[0] if m else None
+                dentro = [x for x in P.BATERIAS if f" {I.normal(x)} " in f" {n} "]      # «pop latino ligero» → «pop latino» o «pop»
+                k = max(dentro, key=len) if dentro else m[0] if m else None
             if k is None:
                 avisos.append(f"batería «{pat[:30]}» desconocida; se usa «{base_bat}»")
             else:
@@ -321,6 +335,10 @@ def validar(partitura) -> dict:
                 out["bateria"] = {**(out["bateria"] if bat_p is not None else {}), **r2}
                 out["kit"] = kit2
                 bat_p = x
+                continue
+            per = _percusion(x)
+            if per:
+                out["bateria"] = {**out["bateria"], **per}
                 continue
             y = _pista(x, i, base, avisos)
             if y:

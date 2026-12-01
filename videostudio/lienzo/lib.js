@@ -31,6 +31,11 @@ const U = (() => {
   o.arco = (X, Y, r, a0, a1, c, g) => { o.x.beginPath(); o.x.arc(X, Y, Math.max(0, r), a0, a1); pinta(c, g); };
   o.rayos = (X, Y, n, r, c, giro = 0, ancho = .5) => { const x = o.x; x.fillStyle = c; x.beginPath(); for (let i = 0; i < n; i++) { const a = giro + i * TAU / n, b = a + TAU / n * ancho; x.moveTo(X, Y); x.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); x.lineTo(X + Math.cos(b) * r, Y + Math.sin(b) * r); } x.fill(); };
   o.grupo = ({ x: X = 0, y: Y = 0, rot = 0, s = 1, sx = 1, sy = 1, alfa = 1 }, f) => { const x = o.x; x.save(); x.translate(X, Y); x.rotate(rot); x.scale(s * sx, s * sy); x.globalAlpha *= cl(alfa); f(); x.restore(); };
+  o.bulto = (d, c, q = {}) => {          // forma con cuerpo: color, media luna de sombra y canto de luz, planos (luz arriba a la izquierda)
+    const x = o.x, p = new Path2D(typeof d === "string" ? d : undefined), g = q.g || 34; if (typeof d !== "string") d(p);
+    const borde = (dx, dy, k) => { const f = new Path2D(); f.rect(-9e3, -9e3, 18e3, 18e3); f.addPath(p, { e: dx, f: dy }); x.fillStyle = k; x.fill(f, "evenodd"); };
+    x.save(); x.fillStyle = c; x.fill(p); x.clip(p); if (q.dentro) q.dentro(); borde(-g * .8, -g, o.alfa(q.sombra || o.mezcla(c, "#1a0f2e", .5), .42)); borde(g * .22, g * .28, o.alfa(q.luz || o.mezcla(c, "#ffffff", .75), .6)); x.restore();
+  };
   o.dentro = (marca, f) => { const x = o.x; x.save(); x.beginPath(); marca(x); x.clip(); f(); x.restore(); };  // recorta: marca(x) traza la forma
   // formas que se transforman: todas con 120 puntos
   const N = 120, remu = (P) => { const L = [0]; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; L.push(L[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); } const tot = L[P.length], out = []; let j = 0; for (let i = 0; i < N; i++) { const d = tot * i / N; while (j < P.length - 1 && L[j + 1] < d) j++; const u = (d - L[j]) / Math.max(1e-6, L[j + 1] - L[j]), a = P[j], b = P[(j + 1) % P.length]; out.push([m(a[0], b[0], u), m(a[1], b[1], u)]); } return out; };

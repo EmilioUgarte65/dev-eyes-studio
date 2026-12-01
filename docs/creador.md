@@ -48,3 +48,12 @@ Orden: guion → **mock-up** (`lienzo/maqueta.py`: `toma(x, i, U)`, un cuadro fi
 ## Objetos que se guardan
 
 `lienzo/objetos.py`: al aprobar un video, cada función marcada con `// objeto:` se guarda con su miniatura en `%APPDATA%\DevEyesStudio\objetos` y aparece en «Mis elementos». La siguiente película recibe los que le sirven.
+
+## Conectores: un solo camino
+
+Claude, ChatGPT y Antigravity ven las mismas herramientas y en el mismo orden: `guia_de_guion` → `revisar_guion` → `ver_mockup` → `componer_musica` → `ver_pelicula` → `crear_video`.
+
+- `crear_video` solo exporta la película que ya pasó por `ver_pelicula` (misma huella de guion y código).
+- Se niega si hay defectos medidos o si el juez independiente da menos de 7. `aceptada: true` solo vale si el usuario ya la vio (`abrir: true`) o después de tres vueltas de corrección.
+- El juez es el Claude de la PC, si está instalado, y solo actúa cuando quien trabaja es otro modelo. `DEVEYES_SIN_JUEZ=1` lo apaga.
+- La ruta vieja por `pieza` sigue funcionando para clientes anteriores, pero ya no se ofrece.

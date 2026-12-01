@@ -131,7 +131,8 @@ class MovimientoTest(unittest.TestCase):
         self.assertEqual([c["type"] for c in r["content"]], ["text", "image"])
         self.assertEqual(r["structuredContent"]["pieza"]["estilo"], "producto")
         ts = mcp_server.manejar({"id": 2, "method": "tools/list"})["result"]["tools"]
-        vp = next(x for x in ts if x["name"] == "vista_previa")
+        self.assertNotIn("vista_previa", [x["name"] for x in ts])              # un solo camino para hacer un video
+        vp = {"_meta": {"ui": {"resourceUri": mcp_server.RECURSO_PREVIA}}}
         uri = vp["_meta"]["ui"]["resourceUri"]
         c = mcp_server.manejar({"id": 3, "method": "resources/read", "params": {"uri": uri}})["result"]["contents"][0]
         self.assertEqual(c["mimeType"], "text/html;profile=mcp-app")

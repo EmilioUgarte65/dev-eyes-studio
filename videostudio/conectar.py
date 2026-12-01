@@ -67,12 +67,50 @@ def _toml(e: dict) -> str:
             f"startup_timeout_sec = 60\ntool_timeout_sec = 120\n\n[mcp_servers.{NOMBRE}.env]\n{env}\n")
 
 
+HABILIDAD = """---
+name: dev-eyes-studio
+description: Hacer o editar videos con Dev-eyes Studio (anuncios, promos, videos animados con voz y musica, modelos 3D, o editar un video del usuario). Usar SIEMPRE que el usuario diga Dev-eyes Studio o pida un video con el. Se usa con las herramientas MCP dev-eyes-studio, nunca con control de escritorio.
+---
+
+# Dev-eyes Studio
+
+No es un programa que se maneje con el raton: se usa con las herramientas del servidor MCP `dev-eyes-studio`. No uses control de escritorio, navegador ni terminal.
+
+Video animado (en este orden, sin saltarte pasos):
+1. `guia_de_guion` -> escribe el guion -> `revisar_guion` -> ensenaselo al usuario en una tabla y espera su visto bueno.
+2. `guia_de_lienzo` con `mockup: true` -> escribe `toma` -> `ver_mockup`. Mira la imagen, corrige los defectos medidos y lo que veas mal (2 o 3 vueltas). Ensenaselo y espera a que lo autorice.
+3. `componer_musica` (sin partitura te ensena; con partitura la mide).
+4. `guia_de_lienzo` con el guion -> escribe `cuadro` -> `ver_pelicula`. Corrige hasta que no haya defectos y cada cuadro parezca cartel. Con `abrir: true` la ve el usuario; espera su visto bueno.
+5. `crear_video` con el MISMO guion y codigo que se vio (si se niega, arregla el codigo y vuelve al paso 4; nunca cambies de camino) y, mientras conteste «en_curso», `resultado_trabajo`. Da la ruta del MP4.
+
+Pasa en `archivos` todo lo que el usuario de o nombre por su ruta: fotos, SVG, modelos 3D, videos, letras o carpetas.
+Editar un video del usuario: `iniciar_estudio` -> `crear_proyecto` -> `agregar_archivo` -> `pedir_al_agente` -> `avance_proyecto` -> `video_final`.
+"""
+
+
+def _habilidad(quitar: bool) -> None:
+    """La habilidad de ChatGPT/Codex: sin ella cree que es un programa de escritorio e intenta manejarlo con el ratón."""
+    d = os.path.join(os.path.dirname(ruta("chatgpt")), "skills", NOMBRE)
+    f = os.path.join(d, "SKILL.md")
+    if quitar:
+        if os.path.isfile(f):
+            os.remove(f)
+            if not os.listdir(d):
+                os.rmdir(d)
+        return
+    os.makedirs(d, exist_ok=True)
+    with open(f, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(HABILIDAD)
+
+
 def conectar(app: str, quitar: bool = False) -> str:
     """Escribe (o quita) la entrada y devuelve la ruta del archivo."""
     if app not in ("chatgpt", "antigravity"):
         raise ValueError("app desconocida: usa chatgpt o antigravity")
     p = ruta(app)
     txt = _leer(p)
+    if app == "chatgpt" and quitar:
+        _habilidad(True)
     if quitar and NOMBRE not in txt:     # nunca se conectó: nada que quitar
         return p
     if app == "chatgpt":
@@ -91,6 +129,8 @@ def conectar(app: str, quitar: bool = False) -> str:
         nuevo = json.dumps(d, ensure_ascii=False, indent=2) + "\n"
     if nuevo != txt:
         _escribir(p, nuevo)
+    if app == "chatgpt" and not quitar:
+        _habilidad(False)
     return p
 
 

@@ -247,7 +247,7 @@
      },
      {
       "ruta": "videostudio/mcp_server.py",
-      "que": "Herramientas guia_de_video, vista_previa y crear_video."
+      "que": "Herramientas guia_de_guion, revisar_guion, guia_de_lienzo, ver_mockup, componer_musica, ver_pelicula y crear_video (solo exporta lo que se vio; `_vistas`, `_huella`, `_juez`)."
      }
     ],
     "datos": [

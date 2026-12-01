@@ -37,8 +37,11 @@ class ConectarTest(unittest.TestCase):
         s = d["mcp_servers"][conectar.NOMBRE]
         self.assertEqual((s["args"], s["cwd"], s["env"]["PYTHONPATH"]), (["-m", "videostudio.mcp_server"], conectar.RAIZ, conectar.RAIZ))
         self.assertTrue(glob.glob(p + ".bak-*"))
+        h = os.path.join(os.path.dirname(p), "skills", conectar.NOMBRE, "SKILL.md")
+        self.assertIn("ver_mockup", conectar._leer(h))
         conectar.conectar("chatgpt", quitar=True)
         self.assertEqual(tomllib.loads(conectar._leer(p)), tomllib.loads(TOML))
+        self.assertFalse(os.path.exists(os.path.dirname(h)))
 
     def test_antigravity(self):
         p = self._poner("antigravity", '{"mcpServers":{"a":{"command":"x"}},"z":1}')
