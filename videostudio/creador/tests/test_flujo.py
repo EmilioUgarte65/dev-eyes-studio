@@ -137,7 +137,7 @@ class ChatTest(unittest.TestCase):
 
 class McpTest(unittest.TestCase):
     def setUp(self):
-        q = mock.patch.dict(os.environ, {"DEVEYES_SIN_JUEZ": "1"})
+        q = mock.patch.dict(os.environ, {"DEVEYES_JUEZ": ""})
         q.start()
         self.addCleanup(q.stop)
 
@@ -191,6 +191,8 @@ class McpTest(unittest.TestCase):
                 self.assertIn("el cono está al revés", self._llamar("ver_pelicula", guion=GUION, codigo=ej)["content"][0]["text"])
             self.assertIn("queda tapado", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])      # con defectos medidos no hay MP4
             mcp_server._vistas[mcp_server._huella({"guion": GUION, "codigo": ej})]["medido"] = []
+            self.assertIn("primera versión", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])
+            mcp_server._vistas[mcp_server._huella({"guion": GUION, "codigo": ej})]["n"] = 2
             self.assertIn("5.0 de 10", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])
             self.assertIn("no se ha visto", self._llamar("crear_video", guion=GUION, codigo=ej + "//otro")["content"][0]["text"])
             rd.assert_not_called()

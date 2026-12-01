@@ -133,7 +133,7 @@ def _titulo(a: dict) -> str:
 
 def _juez(rubrica: str, jpg: bytes, guion: dict) -> dict | None:
     """Calificación independiente de los cuadros (Claude de esta PC) cuando quien trabaja es otro modelo. None si no hay o no se pudo."""
-    if "claude" in _cliente["nombre"].lower() or os.environ.get("DEVEYES_SIN_JUEZ"):
+    if "claude" in _cliente["nombre"].lower() or os.environ.get("DEVEYES_JUEZ") != "1":      # apagado: gasta del plan de Claude del usuario
         return None
     import tempfile
     try:
@@ -346,7 +346,7 @@ def _vista_previa(a: dict) -> dict:
         juez = _juez(lienzo._RUBRICA, cuadros, a["guion"])
         _vueltas["n"] = 1 if _vueltas.get("t") != _titulo(a) else _vueltas["n"] + 1
         _vueltas["t"] = _titulo(a)
-        _vistas[_huella(a)] = {"medido": medido, "nota": juez and juez["nota"], "enseñada": bool(a.get("abrir")) or _vueltas["n"] >= 3}
+        _vistas[_huella(a)] = {"medido": medido, "nota": juez and juez["nota"], "enseñada": bool(a.get("abrir")) or _vueltas["n"] >= 3, "n": _vueltas["n"]}
     else:
         cuadros = mv.previa_imagen(crudo, 8, max_kb=200)
     jpg = base64.b64encode(cuadros).decode("ascii")
@@ -506,6 +506,9 @@ def _crear_video(a: dict) -> dict:
             if v["medido"]:
                 raise ValueError("Todavía no: corrige estos defectos medidos y vuelve a ver_pelicula, o manda aceptada: true solo si el usuario ya los vio y la quiere así:\n- "
                                  + "\n- ".join(v["medido"]))
+            if v["n"] < 2 and not v["enseñada"]:
+                raise ValueError("Todavía no: es la primera versión y nadie la ha visto. Enséñasela al usuario (ver_pelicula con abrir: true) o mejórala: mira cada cuadro, corrige lo más flojo "
+                                 "(objetos que son solo círculos o triángulos, texto sobre objetos, cuadros casi iguales, menos de 10 s) y vuelve a ver_pelicula.")
             if v["nota"] is not None and v["nota"] < 7:
                 raise ValueError(f"Todavía no: el juez independiente le dio {v['nota']} de 10. Corrige lo que señaló y vuelve a ver_pelicula, o manda aceptada: true solo si el usuario "
                                  "ya la vio y la quiere así.")

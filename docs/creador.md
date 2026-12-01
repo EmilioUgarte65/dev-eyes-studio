@@ -55,5 +55,5 @@ Claude, ChatGPT y Antigravity ven las mismas herramientas y en el mismo orden: `
 
 - `crear_video` solo exporta la película que ya pasó por `ver_pelicula` (misma huella de guion y código).
 - Se niega si hay defectos medidos o si el juez independiente da menos de 7. `aceptada: true` solo vale si el usuario ya la vio (`abrir: true`) o después de tres vueltas de corrección.
-- El juez es el Claude de la PC, si está instalado, y solo actúa cuando quien trabaja es otro modelo. `DEVEYES_SIN_JUEZ=1` lo apaga.
+- El juez es el Claude de la PC y solo actúa cuando quien trabaja es otro modelo. Viene apagado porque gasta del plan de Claude del usuario; `DEVEYES_JUEZ=1` lo enciende.
 - La ruta vieja por `pieza` sigue funcionando para clientes anteriores, pero ya no se ofrece.
