@@ -89,10 +89,59 @@ def _esquema(props: dict | None = None, requeridos: list | None = None) -> dict:
 
 _MODO = {"type": "string", "enum": ["ligero", "final"], "description": "ligero = vista previa 540p rápida; final = 1080p"}
 
-_LIENZO = {"guion": {"type": "object", "description": "el guion aprobado (con «direccion»), junto con `codigo`"},
-           "codigo": {"type": "string", "description": "JavaScript `function cuadro(x,T,U)` como dice guia_de_lienzo"},
-           "marca": {"type": "object"}, "archivos": {"type": "object", "description": "{alias: ruta en esta PC} de lo que dio el usuario: fotos, SVG, modelos 3D "
-           "(glb gltf obj stl ply 3mf fbx blend usd…), videos, letras, o una carpeta con varios"}}
+# Esquemas descritos campo por campo: Gemini (Antigravity) no acepta objetos sin propiedades y solo llena lo que se declara. Lo que es
+# libre (partitura, pieza, dibujo) viaja como JSON en texto; `_entender` acepta las dos formas.
+_T = {"type": "string"}
+_N = {"type": "number"}
+_JSON = lambda que: {"type": "string", "description": f"{que}, como JSON en texto"}
+_MARCA = {"type": "object", "description": "marca del negocio", "properties": {"nombre": _T, "color": {"type": "string", "description": "#RRGGBB"},
+          "color2": {"type": "string", "description": "#RRGGBB"}, "logo": {"type": "string", "description": "ruta del logo en esta PC"}}}
+_GOLPES = {"type": "array", "description": "momentos que pegan", "items": {"type": "object", "properties": {"t": {"type": "number", "description": "segundo"},
+           "tipo": {"type": "string", "enum": ["principal", "corte"]}, "fuerza": _N}, "required": ["t"]}}
+_GUION = {"type": "object", "description": "guion deveyes-guion/1", "properties": {
+    "concepto": _T, "dur": _N, "aspecto": {"type": "string", "enum": ["9:16", "1:1", "4:5", "16:9"]}, "tono": _T,
+    "musica": {"type": "string", "description": "en una frase, la pista que necesita; o el JSON {\"partitura\":…,\"golpes\":…} que salió de componer_musica"},
+    "direccion": {"type": "object", "properties": {"tipo": {"type": "string", "enum": ["grafico", "papel", "producto", "ilustrado"]},
+                  "paleta": {"type": "array", "items": _T, "description": "3 o 4 colores #RRGGBB"}, "motivo": _T, "transformaciones": {"type": "array", "items": _T},
+                  "prohibido": {"type": "array", "items": _T}}},
+    "escenas": {"type": "array", "items": {"type": "object", "properties": {"voz": _T, "se_ve": _T, "texto": _T, "elementos": {"type": "array", "items": _T}, "pausa": _N},
+                                           "required": ["se_ve"]}}}, "required": ["concepto", "escenas"]}
+_ARCHIVOS = {"type": "array", "description": "lo que dio el usuario: fotos, SVG, modelos 3D (glb gltf obj stl ply 3mf fbx blend usd…), videos, letras, o una carpeta",
+             "items": {"type": "object", "properties": {"alias": {"type": "string", "description": "nombre corto para el código: foto1, modelo1…"},
+                                                         "ruta": {"type": "string", "description": "ruta completa en esta PC"}}, "required": ["ruta"]}}
+_LIENZO = {"guion": _GUION, "codigo": {"type": "string", "description": "JavaScript como dice guia_de_lienzo"}, "marca": _MARCA, "archivos": _ARCHIVOS}
+
+
+def _entender(a: dict) -> dict:
+    """Los argumentos como los manda cada cliente: objetos o JSON en texto, archivos en lista o en mapa."""
+    a = dict(a)
+    for k in ("guion", "marca", "archivos", "imagenes", "golpes", "partitura", "pieza", "dibujo"):
+        v = a.get(k)
+        if isinstance(v, str) and v.strip()[:1] in ("{", "["):
+            try:
+                a[k] = json.loads(v)
+            except ValueError as e:
+                raise ValueError(f"«{k}» no es un JSON válido: {e}")
+        elif isinstance(v, str) and k in ("archivos", "imagenes") and v.strip():
+            a[k] = [v.strip()]
+        elif isinstance(v, str) and k in ("guion", "golpes", "pieza", "dibujo"):
+            raise ValueError(f"«{k}» debe ser un JSON")
+    for k in ("archivos", "imagenes"):
+        if isinstance(a.get(k), list):
+            m: dict = {}
+            for n, x in enumerate(a[k], 1):
+                r = x.get("ruta") if isinstance(x, dict) else x
+                if isinstance(r, str) and r.strip():
+                    m[str((x.get("alias") if isinstance(x, dict) else "") or f"archivo{n}")] = r.strip().strip('"')
+            a[k] = m
+    g = a.get("guion")
+    if isinstance(g, dict) and isinstance(g.get("musica"), str) and g["musica"].strip().startswith("{"):
+        try:
+            a["guion"] = {**g, "musica": json.loads(g["musica"])}
+        except ValueError:
+            pass                                  # se queda como texto: el compositor lo toma como descripción
+    return a
+
 
 HERRAMIENTAS = {
     "estado_estudio": ("Estado de Dev-eyes Studio: si la app está abierta, motores disponibles (HyperFrames, Remotion), "
@@ -119,14 +168,13 @@ HERRAMIENTAS = {
                       "`revisar_guion`, enséñaselo al usuario en una tabla (lo que se oye / lo que se ve / lo que se dibuja) y espera su "
                       "visto bueno ANTES de dibujar.", _esquema()),
     "revisar_guion": ("Revisa un guion: errores, puntos flojos que debes mejorar y la lista de elementos, diciendo cuáles ya existen.",
-                      _esquema({"guion": {"type": "object"}}, ["guion"])),
+                      _esquema({"guion": _GUION}, ["guion"])),
     "guia_de_lienzo": ("CÓMO SE DIRIGE la película (lo recomendado): código de dibujo de pantalla completa, sincronizado con la voz. Con `guion` "
                        "te da además los tiempos reales de cada palabra. Después usa `ver_pelicula` con `guion` y `codigo`, MIRA los cuadros y "
-                       "corrige hasta que cada uno parezca un cartel de agencia.", _esquema({"guion": {"type": "object"}, "mockup": {"type": "boolean"}, "archivos": _LIENZO["archivos"]})),
+                       "corrige hasta que cada uno parezca un cartel de agencia.", _esquema({"guion": _GUION, "mockup": {"type": "boolean"}, "archivos": _ARCHIVOS})),
     "componer_musica": ("La pista indicada para ESTE video. Sin `partitura` te enseña a componer con los segundos reales de la película. Con "
                         "`partitura` y `golpes` la toca con la voz encima, la mide y te dice qué corregir; cuando quede, pon "
-                        "{partitura, golpes} en guion.musica.", _esquema({"guion": {"type": "object"}, "partitura": {"type": "object"},
-                                                                          "golpes": {"type": "array", "items": {"type": "object"}}}, ["guion"])),
+                        "{partitura, golpes} en guion.musica.", _esquema({"guion": _GUION, "partitura": _JSON("la partitura"), "golpes": _GOLPES}, ["guion"])),
     "guia_de_elementos": ("Cómo se DIBUJA un elemento nuevo (objeto, personaje, adorno, escenario). Léelo una vez antes de `dibujar_elemento`.",
                           _esquema({"estilo": {"type": "string"}})),
     "buscar_elementos": ("Busca en los elementos ya dibujados (los de fábrica y los del usuario).",
@@ -135,13 +183,13 @@ HERRAMIENTAS = {
                          "ve y se mueve, con medidas. Mírala con ojo exigente: si no es digna de un comercial, corrige el dibujo y vuelve a "
                          "llamar (2 o 3 vueltas es normal). Con `guardar`: true queda en la biblioteca y te da su `ref`. Cualquier cosa que "
                          "el cuento necesite se puede dibujar.",
-                         _esquema({"dibujo": {"type": "object"}, "estilo": {"type": "string"}, "marca": {"type": "object"},
+                         _esquema({"dibujo": _JSON("el dibujo"), "estilo": {"type": "string"}, "marca": _MARCA,
                                    "guardar": {"type": "boolean"}}, ["dibujo"])),
     "guia_de_video": ("Antes de hacer un video con animación, lee esto una vez: cómo se escribe la pieza, los 14 estilos y sus "
                       "reglas.", _esquema()),
     "vista_previa": ("Vista previa INMEDIATA y en movimiento de un video animado (2 a 4 s, sin renderizar). Muéstrala SIEMPRE "
                      "antes de `crear_video` y pregunta si así o qué cambia. `pieza` se escribe como dice `guia_de_video`.",
-                     _esquema({"pieza": {"type": "object"}}, ["pieza"])),
+                     _esquema({"pieza": _JSON("la pieza")}, ["pieza"])),
     "ver_mockup": ("MOCK-UP para autorizar el diseño ANTES de animar: escribe `codigo` con `function toma(x, i, U)` (el cartel fijo de la escena i, como "
                    "dice guia_de_lienzo con `mockup`: true) y te devuelve la imagen con todas las escenas. MÍRALA, corrígela y enséñasela al "
                    "usuario; espera su autorización antes de escribir `cuadro`.", _esquema(_LIENZO, ["guion", "codigo"])),
@@ -149,7 +197,8 @@ HERRAMIENTAS = {
                      "`abrir`: true la abre además en el navegador del usuario, en movimiento, con voz y música: hazlo cuando ya te convenza y "
                      "pide visto bueno.", _esquema({**_LIENZO, "abrir": {"type": "boolean"}}, ["guion", "codigo"])),
     "crear_video": ("Renderiza en MP4 la pieza ya aprobada en la vista previa, con música y efectos. Devuelve la ruta del video.",
-                    _esquema({"pieza": {"type": "object"}, **_LIENZO, "nombre": {"type": "string", "description": "nombre del archivo"},
+                    _esquema({"pieza": _JSON("la pieza (solo si no usas guion y codigo)"), **_LIENZO, "nombre": {"type": "string", "description": "nombre del archivo"},
+                              "aceptada": {"type": "boolean", "description": "el usuario ya vio los defectos medidos y la quiere así"},
                               "calidad": {"type": "string", "enum": ["rapido", "alta", "maxima", "4k"]},
                               "proyecto_id": {"type": "string", "description": "opcional: lo agrega a ese proyecto"}})),
     "resultado_trabajo": ("Espera el resultado de una herramienta que contestó «en_curso» (hasta 45 s por llamada).",
@@ -176,7 +225,7 @@ HERRAMIENTAS = {
 
 
 RECURSO_PREVIA = "ui://dev-eyes-studio/previa.html"
-INSTRUCCIONES = ("Dev-eyes Studio hace y edita videos en esta PC. Para un video animado nuevo: guia_de_guion → revisar_guion → enseña el guion "
+INSTRUCCIONES = ("Dev-eyes Studio hace y edita videos en esta PC. Para un video animado NO hace falta abrir la app (iniciar_estudio es solo para editar un video del usuario). Para un video animado nuevo: guia_de_guion → revisar_guion → enseña el guion "
                  "y espera el visto bueno → guia_de_lienzo con mockup: true → ver_mockup (enséñalo y espera la autorización) → componer_musica (una pista original para ese video) → guia_de_lienzo (con el guion) → escribe `codigo` → ver_pelicula (mira los cuadros y "
                  "corrige 2 o 3 veces; pasa siempre en `archivos` las fotos, modelos 3D, videos o carpetas que el usuario nombre; luego con abrir: true y pide visto bueno) → crear_video. Si piden personajes o cuento: guia_de_elementos, "
                  "dibujar_elemento y guia_de_video. Nunca entregues solo texto que se mueve: siempre voz, historia y elementos que actúan. Para editar un video del usuario: iniciar_estudio si hace falta → crear_proyecto → "
@@ -228,7 +277,7 @@ def _vista_previa(a: dict) -> dict:
     import tempfile
     from videostudio import movimiento as mv
     crudo = _pieza(a)
-    avisos = [str(x) for x in mv.avisos(crudo)][:6]
+    avisos = [] if a.get("codigo") else [str(x) for x in mv.avisos(crudo)][:6]      # en un lienzo los tiempos salen de la voz
     try:
         voz = mv.preparar_voz(crudo, calidad="rapida") or {}
         if voz.get("aviso"):
@@ -243,15 +292,24 @@ def _vista_previa(a: dict) -> dict:
     with open(html, "w", encoding="utf-8") as f:
         f.write(mv.previa_html(crudo))
     lz = bool(a.get("codigo"))
-    jpg = base64.b64encode(mv.previa_imagen(crudo, 20 if lz else 8, max_kb=700 if lz else 200)).decode("ascii")
+    medido: list[str] = []
+    if lz:
+        from videostudio import lienzo
+        cuadros, medido = lienzo.revisar_cuadros(a["guion"], a["codigo"], marca=a.get("marca"), recursos=_recursos(a))
+    else:
+        cuadros = mv.previa_imagen(crudo, 8, max_kb=200)
+    jpg = base64.b64encode(cuadros).decode("ascii")
+    ruta_jpg = os.path.join(tempfile.gettempdir(), "dev-eyes-cuadros.jpg")      # para clientes que no enseñan imágenes
+    with open(ruta_jpg, "wb") as f:
+        f.write(cuadros)
     dur = p.get("duracion") or sum(float(e.get("dur") or 0) for e in p.get("escenas") or [])
     if lz and a.get("abrir"):
         import webbrowser
         webbrowser.open("file:///" + html.replace("\\", "/"))
     return {"_resultado_mcp": {
         "content": [{"type": "text", "text": f"Vista previa lista ({float(dur):.0f} s, {p.get('aspecto')}). En movimiento, en el "
-                     f"navegador: {html}\nSi le gusta al usuario, usa crear_video con la misma pieza."
-                     + ("\nAvisos: " + "; ".join(avisos) if avisos else "")},
+                     f"navegador: {html}\nCuadros (imagen): {ruta_jpg}\nSi le gusta al usuario, usa crear_video con la misma pieza."
+                     + ("\nAvisos: " + "; ".join(avisos) if avisos else "") + ("\n" + _juicio(lienzo._RUBRICA, medido) if lz else "")},
                     {"type": "image", "data": jpg, "mimeType": "image/jpeg"}],
         **({} if lz else {"structuredContent": {"pieza": p}, "_meta": {"pieza": {**p, "audio": mv.audio_previa(p)}}}), "isError": False}}
 
@@ -300,6 +358,13 @@ def _recursos(a: dict) -> dict:
     return rec
 
 
+def _juicio(rubrica: str, medido: list[str]) -> str:
+    """Lo que el modelo tiene que hacer con lo que acaba de ver: calificar con rigor y corregir lo medido."""
+    return ("DEFECTOS MEDIDOS en los pixeles (son reales; corrígelos TODOS antes de seguir):\n- " + "\n- ".join(medido) + "\n" if medido else "Revisión automática: sin textos ilegibles, tapados, "
+            "encimados ni cortados, y sin pantallas vacías.\n") + ("Ahora MIRA la imagen como un director de arte que no perdona (tiendes a calificarte alto: un objeto al revés, "
+            "irreconocible, chiquito o flotando es 5) y califica con esto:\n" + rubrica.split("Responde {")[0])
+
+
 def _ver_mockup(a: dict) -> dict:
     import base64
     import tempfile
@@ -308,11 +373,12 @@ def _ver_mockup(a: dict) -> dict:
     errs = maqueta.validar(a.get("codigo"))
     if errs:
         raise ValueError("Corrige el código: " + "; ".join(errs))
-    jpg = maqueta.imagen(g, a["codigo"], marca=a.get("marca"), recursos=_recursos(a))
+    jpg, medido = maqueta.revisada(g, a["codigo"], marca=a.get("marca"), recursos=_recursos(a))
     ruta = os.path.join(tempfile.gettempdir(), "dev-eyes-mockup.jpg")
     with open(ruta, "wb") as f:
         f.write(jpg)
-    return {"_resultado_mcp": {"content": [{"type": "text", "text": f"Mock-up: {ruta}\nMíralo, corrígelo si hace falta y enséñaselo al usuario. No animes hasta que lo autorice."},
+    return {"_resultado_mcp": {"content": [{"type": "text", "text": f"Mock-up: {ruta}\n" + _juicio(maqueta._RUBRICA, medido)
+                                             + "\nCuando llegue a 8 enséñaselo al usuario. No animes hasta que lo autorice."},
                                            {"type": "image", "data": base64.b64encode(jpg).decode("ascii"), "mimeType": "image/jpeg"}], "isError": False}}
 
 
@@ -323,6 +389,11 @@ def _con_vista(texto: str, rec: dict):
     if not b:
         return texto
     import base64
+    import tempfile
+    ruta = os.path.join(tempfile.gettempdir(), "dev-eyes-archivos.jpg")
+    with open(ruta, "wb") as f:
+        f.write(b)
+    texto += f"\n\nImagen con los archivos del usuario: {ruta}"
     return {"_resultado_mcp": {"content": [{"type": "text", "text": texto}, {"type": "image", "data": base64.b64encode(b).decode("ascii"), "mimeType": "image/jpeg"}],
                                "isError": False}}
 
@@ -371,9 +442,15 @@ def _crear_video(a: dict) -> dict:
     from videostudio import movimiento as mv
     from videostudio.engine import procesos
     p = _pieza(a)
+    if a.get("codigo") and not a.get("aceptada"):
+        from videostudio import lienzo
+        medido = lienzo.revisar_cuadros(a["guion"], a["codigo"], marca=a.get("marca"), recursos=_recursos(a))[1]
+        if medido:
+            raise ValueError("Todavía no: corrige estos defectos medidos y vuelve a ver_pelicula, o manda aceptada: true solo si el usuario ya los vio y la quiere así:\n- "
+                             + "\n- ".join(medido))
     salida = _nombre_archivo(p, a.get("nombre"), ".mp4")
     with procesos.tarea("mcp-" + uuid.uuid4().hex[:6]):
-        r = mv.renderizar(p, salida, modo=a.get("calidad") or "alta")
+        r = mv.renderizar(p, salida, modo=a.get("calidad") or "alta", voz="rapida" if a.get("codigo") else "final")      # lo aprobado en la previa es lo que sale
     out = {"video": salida, "segundos": (r or {}).get("segundos"), "duracion_s": (r or {}).get("duracion") or mv.duracion(mv.normalizar(p))}
     if a.get("codigo"):
         from videostudio.lienzo import objetos
@@ -487,6 +564,10 @@ _DE_APP = ("listar_proyectos", "crear_proyecto", "pedir_al_agente", "agregar_arc
 
 
 def llamar_herramienta(nombre: str, a: dict):
+    a = _entender(a)
+    faltan = [k for k in (HERRAMIENTAS.get(nombre) or ("", {}))[1].get("required") or [] if a.get(k) in (None, "", {}, [])]
+    if faltan:
+        raise ValueError("falta " + ", ".join(f"«{k}»" for k in faltan))
     if nombre == "guia_de_guion":
         from videostudio.creador import guion as G, refinar
         return refinar.metodo() + "\n\n" + G.prompt()
@@ -525,7 +606,7 @@ def llamar_herramienta(nombre: str, a: dict):
         bat = os.path.join(RAIZ, "iniciar.bat")
         flags = 0x00004000 | 0x00000008 | 0x08000000 if os.name == "nt" else 0   # BELOW_NORMAL | DETACHED | NO_WINDOW
         subprocess.Popen(["cmd", "/c", bat, "--sin-navegador"] if os.name == "nt" else [bat], cwd=RAIZ,
-                         creationflags=flags, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                         creationflags=flags, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return {"iniciando": True, "url": url_app(), "nota": "Espera unos segundos y vuelve a llamar estado_estudio."}
     if nombre in _DE_APP and not _app_abierta():
         raise RuntimeError("Dev-eyes Studio no está abierto. Usa la herramienta `iniciar_estudio` (o ejecuta iniciar.bat).")
@@ -609,19 +690,33 @@ def manejar(msg: dict) -> dict | None:
     return {"jsonrpc": "2.0", "id": id_, "error": {"code": -32601, "message": f"Método no soportado: {metodo}"}}
 
 
+def _canales_propios():
+    """Entrada y salida del protocolo en copias privadas (no heredables). La entrada estándar queda vacía y la salida estándar va a stderr:
+    así ni un `print` ni un programa que se abra (la app, Edge, ffmpeg…) puede leer las peticiones ni ensuciar las respuestas."""
+    try:
+        e, s = os.dup(sys.stdin.fileno()), os.dup(sys.stdout.fileno())
+        nulo = os.open(os.devnull, os.O_RDONLY)
+        os.dup2(nulo, 0)
+        os.close(nulo)
+        os.dup2(2, 1)
+        entrada = os.fdopen(e, "r", encoding="utf-8", errors="replace", newline=None)
+        salida = os.fdopen(s, "w", encoding="utf-8", errors="replace", newline="\n")
+        sys.stdin = open(os.devnull, encoding="utf-8")
+    except (OSError, ValueError, AttributeError):      # sin descriptores reales (pruebas): se usan tal cual
+        entrada, salida = sys.stdin, sys.stdout
+    sys.stdout = sys.stderr
+    return entrada, salida
+
+
 def main() -> None:
     sys.path.insert(0, RAIZ)
-    # el protocolo va por la salida real; cualquier print de la app se desvía a stderr para no ensuciarlo
-    salida, sys.stdout = sys.stdout, sys.stderr
-    for f in (sys.stdin, salida):
-        if hasattr(f, "reconfigure"):
-            f.reconfigure(encoding="utf-8", errors="replace", newline="\n" if f is salida else None)
+    entrada, salida = _canales_propios()
     try:
         from videostudio.motores_externos.recursos import bajar_prioridad_actual
         bajar_prioridad_actual()
     except Exception as e:
         print(f"[Dev-eyes Studio] no se pudo bajar la prioridad: {e}", file=sys.stderr)
-    for linea in sys.stdin:
+    for linea in entrada:
         linea = linea.strip().lstrip("\ufeff")
         if not linea:
             continue

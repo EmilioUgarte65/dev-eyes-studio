@@ -15,7 +15,7 @@ const MOV = {
     T.forEach((t, i) => { p.dibujar(t, Math.round(t * p.fps)); p.aPantalla(0); const x = g + (i % cs) * (W + g), y = g + floor(i / cs) * (H + g); c.drawImage(c0.cv, x, y); if (!sinTiempo) { c.font = "600 15px Segoe UI, sans-serif"; const s = t.toFixed(1) + " s", w = c.measureText(s).width; c.fillStyle = "rgba(0,0,0,.62)"; c.fillRect(x + 6, y + H - 28, w + 14, 22); c.fillStyle = "#fff"; c.fillText(s, x + 13, y + H - 12); } });
     c0.progs = p.G.progs; p.G.soltar(); for (const id in p.G.tgts) { const q = p.G.tgts[id]; p.G.gl.deleteTexture(q.t); p.G.gl.deleteFramebuffer(q.f); if (q.d) p.G.gl.deleteRenderbuffer(q.d); }
     let q = calidad, b = ""; for (let i = 0; i < 6; i++) { b = out.toDataURL("image/jpeg", q).split(",")[1]; if (b.length * 0.75 <= max_kb * 1024) break; q -= 0.12; }
-    return { jpeg: b, dur: D, eventos: p.eventos() };
+    return { jpeg: b, dur: D, eventos: p.eventos(), avisos: (p.cacheU && p.cacheU.avisos) || [] };
   },
   async eventos(datos) { const p = await abrir(datos, document.createElement("canvas"), { W: 64, H: 64, vista: true }); const r = { eventos: p.eventos(), dur: p.dur }; p.cerrar(); return r; },
   // cuadros [a,b) de la pieza -> POST binario I420 al servidor local

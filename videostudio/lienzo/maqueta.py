@@ -33,17 +33,25 @@ def validar(codigo) -> list[str]:
     return v(codigo + "\nfunction cuadro(x, T, U) {}")
 
 
-def pieza(guion: dict, codigo: str, *, marca: dict | None = None, imgs: dict | None = None, base_dir: str | None = None, recursos: dict | None = None) -> dict:
+def pieza(guion: dict, codigo: str, *, marca: dict | None = None, imgs: dict | None = None, base_dir: str | None = None, recursos: dict | None = None, revisa: bool = False) -> dict:
     from . import pieza_de
     n = len(guion["escenas"])
     g = {**guion, "musica": False, "voz": False, "escenas": [{"dur": 3.2} for _ in range(n)]}
-    return pieza_de(g, codigo + f"\nfunction cuadro(x, T, U) {{ toma(x, U.cl(Math.floor(T / 3.2), 0, {n - 1}), U); }}", marca=marca, imgs=imgs, base_dir=base_dir, recursos=recursos)
+    return pieza_de(g, codigo + f"\nfunction cuadro(x, T, U) {{ toma(x, U.cl(Math.floor(T / 3.2), 0, {n - 1}), U); }}", marca=marca, imgs=imgs, base_dir=base_dir, recursos=recursos, revisa=revisa)
+
+
+def revisada(guion: dict, codigo: str, **k) -> tuple[bytes, list[str]]:
+    """La imagen del mock-up y sus defectos medidos."""
+    from videostudio.movimiento import salida
+    from . import resumen_revision
+    n = len(guion["escenas"])
+    b, av = salida.hoja_revisada(pieza(guion, codigo, revisa=True, **k), base_dir=k.get("base_dir"), n=n, tiempos=[3.2 * i + 1.6 for i in range(n)], sinTiempo=True,
+                                 max_kb=600, cols=min(n, 4))
+    return b, resumen_revision(av, fijo=True)
 
 
 def imagen(guion: dict, codigo: str, **k) -> bytes:
-    from videostudio.movimiento import salida
-    n = len(guion["escenas"])
-    return salida.hoja(pieza(guion, codigo, **k), base_dir=k.get("base_dir"), n=n, tiempos=[3.2 * i + 1.6 for i in range(n)], sinTiempo=True, max_kb=600, cols=min(n, 4))
+    return revisada(guion, codigo, **k)[0]
 
 
 def prompt() -> str:
@@ -77,7 +85,7 @@ def crear(guion: dict, *, marca: dict | None = None, imgs: dict | None = None, b
             errs = validar(cod)
             if not errs:
                 try:
-                    img = imagen(guion, cod, **k)
+                    img, medido = revisada(guion, cod, **k)
                     break
                 except Cancelado:
                     raise
@@ -94,12 +102,12 @@ def crear(guion: dict, *, marca: dict | None = None, imgs: dict | None = None, b
         try:
             with os.fdopen(fd, "wb") as f:
                 f.write(img)
-            r = llamar(_RUBRICA + "\n\n" + base + "\n\nCódigo actual:\n" + cod, [ruta], _E_REV, "maqueta:revision")["json"]
+            r = llamar(_RUBRICA + ("\nDEFECTOS MEDIDOS en los pixeles (son reales: corrígelos todos):\n- " + "\n- ".join(medido) if medido else "") + "\n\n" + base + "\n\nCódigo actual:\n" + cod, [ruta], _E_REV, "maqueta:revision")["json"]
         finally:
             os.remove(ruta)
-        p = float(r["puntaje"])
+        p = float(r["puntaje"]) - min(1.5, 0.3 * len(medido))
         if mejor is None or p > mejor["puntaje"]:
-            mejor = {"codigo": cod, "imagen": img, "puntaje": round(p, 1), "problemas": [str(x)[:200] for x in r.get("problemas") or []][:6]}
+            mejor = {"codigo": cod, "imagen": img, "puntaje": round(p, 1), "problemas": (medido + [str(x)[:200] for x in r.get("problemas") or []])[:6]}
         if p >= META or not r.get("codigo"):
             break
         cod = r["codigo"]

@@ -165,6 +165,27 @@ class MovimientoTest(unittest.TestCase):
 
 
 class McpLargoTest(unittest.TestCase):
+    def test_un_programa_abierto_no_lee_las_peticiones(self):
+        """Regresión: la app que abría `iniciar_estudio` heredaba la entrada del conector y se comía las peticiones."""
+        cod = ("import subprocess,sys,time\nfrom videostudio import mcp_server as m\n"
+               "def her(n,a):\n subprocess.Popen([sys.executable,'-c','import sys;sys.stdin.read()']); subprocess.run([sys.executable,'-c','print(1)']); print('ruido'); return 'hola'\n"
+               "m.llamar_herramienta=her\nm.main()")
+        raiz = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        p = subprocess.Popen([sys.executable, "-c", cod], cwd=raiz, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                             env={**os.environ, "PYTHONPATH": raiz})
+        v = threading.Timer(60, p.kill)
+        v.start()
+        try:
+            for i in range(1, 4):
+                p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {"name": "guia_de_guion", "arguments": {}}}) + "\n")
+                p.stdin.flush()
+                r = json.loads(p.stdout.readline())
+                self.assertEqual((r["id"], r["result"]["content"][0]["text"]), (i, "hola"))
+        finally:
+            v.cancel()
+            p.kill()
+            p.communicate()
+
     def test_lo_largo_se_recoge_despues(self):
         suelta = threading.Event()
 

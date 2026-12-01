@@ -32,15 +32,21 @@ class LienzoTest(unittest.TestCase):
     def test_mira_corrige_y_se_queda_la_mejor(self):
         resp = iter([{"codigo": "function cuadro(x,T,U){fetch('a')}"}, {"codigo": EJ}, {"puntaje": 7.2, "problemas": ["a"], "codigo": EJ + "//2"},
                      {"puntaje": 6.1, "problemas": ["b"], "codigo": EJ + "//3"}, {"puntaje": 6.5, "problemas": ["c"], "codigo": None}])
-        with mock.patch.object(lienzo, "_hoja", return_value=b"jpg"), mock.patch.object(mv, "preparar_voz"):
+        with mock.patch.object(lienzo, "_hoja", return_value=(b"jpg", [])), mock.patch.object(mv, "preparar_voz"):
             r = lienzo.crear(G, marca={"nombre": "Café Luna"}, musica=False, llamar=lambda t, i, e, et: {"json": next(resp)})
         self.assertEqual((r["puntaje"], r["codigo"], r["aprobado"]), (7.2, EJ, True))
 
     def test_un_cambio_es_una_llamada(self):
         resp = iter([{"codigo": EJ + "//x"}])
-        with mock.patch.object(lienzo, "_hoja", return_value=b"jpg"), mock.patch.object(mv, "preparar_voz"):
+        with mock.patch.object(lienzo, "_hoja", return_value=(b"jpg", [])), mock.patch.object(mv, "preparar_voz"):
             r = lienzo.crear(G, codigo=EJ, cambios="más grande", rondas=1, musica=False, llamar=lambda t, i, e, et: {"json": next(resp)})
         self.assertTrue(r["codigo"].endswith("//x"))
+
+    def test_una_transicion_no_es_defecto(self):
+        a = [{"t": 2.0, "tipo": "tapado", "txt": "x"}, {"t": 2.05, "tipo": "tapado", "txt": "x"}]
+        self.assertEqual(lienzo.resumen_revision(a), [])
+        self.assertEqual(len(lienzo.resumen_revision(a + [{"t": 2.8, "tipo": "tapado", "txt": "x"}])), 1)
+        self.assertEqual(len(lienzo.resumen_revision(a, fijo=True)), 1)
 
     def test_lo_que_no_corre_se_dice(self):
         with mock.patch.object(lienzo, "_hoja", side_effect=RuntimeError("U.nada is not a function")), mock.patch.object(mv, "preparar_voz"), \
@@ -51,6 +57,22 @@ class LienzoTest(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("DEVEYES_PRUEBAS_PESADAS") == "1", "define DEVEYES_PRUEBAS_PESADAS=1")
 class DibujaTest(unittest.TestCase):
+    def test_mide_los_defectos_de_verdad(self):
+        from videostudio.lienzo import maqueta
+        g = {**G, "escenas": G["escenas"][:1] * 6}
+        cod = """function toma(x,i,U){U.fondo('#ffffff');U.circ(540,400,200,'#111111');
+ if(i===0)U.texto('claro',540,1200,{tam:200,color:'#eeeeee'});
+ if(i===1){U.texto('debajo',540,1200,{tam:200,color:'#000'});U.rect(100,1000,880,300,'#f00');}
+ if(i===2){U.texto('uno',540,1200,{tam:200,color:'#000'});U.texto('dos',560,1220,{tam:200,color:'#00f'});}
+ if(i===3)U.texto('cortadísimo',900,1200,{tam:200,color:'#000'});
+ if(i===4)U.fondo('#ffffff');
+ if(i===5)U.texto('bien',540,1200,{tam:200,color:'#000'});}"""
+        m = maqueta.revisada(g, cod)[1]
+        for e, q in ((1, "no se lee"), (2, "tapado"), (3, "encimados"), (4, "se sale"), (5, "vacía")):
+            self.assertTrue(any(x.startswith(f"escena {e}:") and q in x for x in m), (e, q, m))
+        self.assertFalse(any(x.startswith("escena 6") for x in m), m)
+        self.assertEqual(lienzo.revisar_cuadros(G, EJ, marca={"nombre": "Café Luna"}, n=16)[1], [])      # el ejemplo no da falsas alarmas
+
     def test_se_dibuja_de_verdad(self):
         import io
         import numpy as np

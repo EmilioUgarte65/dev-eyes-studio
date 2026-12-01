@@ -208,6 +208,11 @@ def cerrar() -> None:
 
 
 def hoja(pieza: dict, *, base_dir=None, **op) -> bytes:
+    return hoja_revisada(pieza, base_dir=base_dir, **op)[0]
+
+
+def hoja_revisada(pieza: dict, *, base_dir=None, **op) -> tuple[bytes, list[dict]]:
+    """La hoja y lo que el lienzo midió al dibujarla ([{t, tipo, txt}], solo si la pieza se armó con `revisa`)."""
     p = normalizar(pieza, base_dir)
     arg = {"datos": paquete.sin_codigo(p), **op}
     if any(s.get("codigo") for s in p["escenas"]) or _tibio.ocupado:   # código propio (va como archivo) o render en curso: página aparte
@@ -222,7 +227,7 @@ def hoja(pieza: dict, *, base_dir=None, **op) -> bytes:
             t.cerrar()
     else:
         r = _tibio.pedir(arg)
-    return base64.b64decode(r["jpeg"])
+    return base64.b64decode(r["jpeg"]), r.get("avisos") or []
 
 
 # ---------------------------------------------------------------- codificador
@@ -385,6 +390,8 @@ def renderizar(pieza: dict, salida: str, modo: str = "alta", progreso=None, *, b
         aviso_voz = rv["aviso"]
     p = normalizar(pieza, base_dir)
     M = MODOS[modo]
+    if all(e.get("codigo") for e in p["escenas"]):      # el lienzo ya sale con bordes suaves: dibujarlo al doble solo lo hace lento
+        M = {**M, "ss": 1}
     W, H = _medidas(p["aspecto"], M["corto"])
     t0, dur, fps = time.perf_counter(), duracion(p), p["fps"]
     a, b = int(round(desde * fps)), int(round(min(dur, hasta if hasta is not None else dur) * fps))

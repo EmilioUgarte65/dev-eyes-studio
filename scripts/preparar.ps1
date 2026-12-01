@@ -36,6 +36,7 @@ function Bajar($url, $destino, $sha) {
   throw "No se pudo descargar un componente. Revisa tu internet y usa Reparar Dev-eyes Studio."
 }
 try {
+  Set-Location -LiteralPath $raiz      # rutas relativas: uv corta las de -c en los espacios (la carpeta se llama Dev-eyes Studio)
   $libre = (Get-PSDrive ($raiz.Substring(0, 1))).Free / 1GB
   if ($libre -lt 5 -and -not (Test-Path (Join-Path $motor 'instalado.json'))) { throw ("Hacen falta 5 GB libres en el disco (tienes {0:N1})." -f $libre) }
   $uv = Join-Path $motor 'uv.exe'
@@ -52,10 +53,10 @@ try {
     Correr $uv @('venv', (Join-Path $motor 'venv'), '--python', $base.FullName, '--clear')
   }
   Paso 2 'Instalando el editor...'
-  Correr $uv @('pip', 'install', '--python', $py, '-r', "$raiz\requirements.txt", '-r', "$raiz\requirements-app.txt", '-r', "$raiz\requirements-captura.txt", 'psutil', 'numba', 'scipy', 'soundfile', '-c', "$raiz\constraints-probado.txt")
+  Correr $uv @('pip', 'install', '--python', $py, '-r', 'requirements.txt', '-r', 'requirements-app.txt', '-r', 'requirements-captura.txt', 'psutil', 'numba', 'scipy', 'soundfile', '-c', 'constraints-probado.txt')
   Paso 3 'Instalando el analisis de video (es lo mas pesado)...'
   Correr $uv @('pip', 'install', '--python', $py, 'torch==2.13.0', 'torchvision==0.28.0', '--index-url', 'https://download.pytorch.org/whl/cpu')
-  Correr $uv @('pip', 'install', '--python', $py, '-r', "$raiz\requirements-analisis.txt", '-r', "$raiz\requirements-taller.txt", 'faster-whisper', 'silero-vad', 'matplotlib', 'flatbuffers', 'sounddevice', 'kokoro-onnx==0.6.1', '-c', "$raiz\constraints-probado.txt")
+  Correr $uv @('pip', 'install', '--python', $py, '-r', 'requirements-analisis.txt', '-r', 'requirements-taller.txt', 'faster-whisper', 'silero-vad', 'matplotlib', 'flatbuffers', 'sounddevice', 'kokoro-onnx==0.6.1', '-c', 'constraints-probado.txt')
   Correr $uv @('pip', 'install', '--python', $py, '--no-deps', 'mediapipe==1.0.1', 'absl-py')
   Paso 4 'Instalando el motor de video...'
   if (-not (Test-Path (Join-Path $motor 'ffmpeg\bin\ffmpeg.exe'))) {

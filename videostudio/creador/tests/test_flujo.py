@@ -145,18 +145,44 @@ class McpTest(unittest.TestCase):
             t = self._llamar("revisar_guion", guion=GUION)["content"][0]["text"]
         self.assertIn("de.banderines@1", t)
 
+    def test_esquemas_para_gemini_y_formas_de_cada_cliente(self):
+        def revisa(q, camino):
+            if q.get("type") == "object" and camino.count("/") > 1:
+                self.assertTrue(q.get("properties"), camino)                # Gemini rechaza objetos sin propiedades
+            if q.get("type") == "array":
+                self.assertTrue((q.get("items") or {}).get("type"), camino)
+                revisa(q["items"], camino + "/[]")
+            for k, v in (q.get("properties") or {}).items():
+                self.assertIn("type", v, camino + "/" + k)
+                revisa(v, camino + "/" + k)
+        for n, (_d, e) in mcp_server.HERRAMIENTAS.items():
+            revisa(e, n + "/")
+            self.assertTrue(set(e["required"]) <= set(e["properties"]), n)
+        import json
+        e = mcp_server._entender({"guion": json.dumps({**GUION, "musica": '{"partitura":{"genero":"funk"}}'}), "archivos": [{"alias": "m", "ruta": "C:/a.glb"}, "C:/b.png"], "golpes": "[]"})
+        self.assertEqual((e["guion"]["musica"]["partitura"]["genero"], e["archivos"], e["golpes"]), ("funk", {"m": "C:/a.glb", "archivo2": "C:/b.png"}, []))
+        self.assertEqual(mcp_server._entender({"archivos": {"x": "C:/a.glb"}, "guion": GUION})["archivos"], {"x": "C:/a.glb"})
+        with self.assertRaises(ValueError):
+            mcp_server._entender({"guion": "{roto"})
+
     def test_mockup(self):
         from videostudio.lienzo import maqueta
-        with mock.patch.object(maqueta, "imagen", return_value=b"jpg"):
+        with mock.patch.object(maqueta, "revisada", return_value=(b"jpg", ["escena 1: «x» no se lee"])):
             r = self._llamar("ver_mockup", guion=GUION, codigo="function toma(x, i, U) { U.fondo(U.pal[0]); }")
+            self.assertIn("escena 1: «x» no se lee", r["content"][0]["text"])
             self.assertEqual([c["type"] for c in r["content"]], ["text", "image"])
         self.assertTrue(self._llamar("ver_mockup", guion=GUION, codigo="function toma(){fetch('x')}")["isError"])
         self.assertIn("function toma", self._llamar("guia_de_lienzo", mockup=True)["content"][0]["text"])
 
     def test_pelicula(self):
         from videostudio import lienzo
-        with mock.patch.object(mv, "previa_imagen", return_value=b"jpg"), mock.patch.object(mv, "preparar_voz", return_value={}), \
-                mock.patch("webbrowser.open") as ab:
+        with mock.patch.object(lienzo, "revisar_cuadros", return_value=(b"jpg", ["2.0 s: «x» queda tapado"])), mock.patch.object(mv, "preparar_voz", return_value={}), \
+                mock.patch("webbrowser.open") as ab, mock.patch.object(mv, "renderizar", return_value={}) as rd:
+            ej = open(os.path.join(lienzo.AQUI, "ejemplo.js"), encoding="utf-8").read()
+            r = self._llamar("crear_video", guion=GUION, codigo=ej)
+            self.assertIn("queda tapado", r["content"][0]["text"])                 # con defectos medidos no hay MP4
+            rd.assert_not_called()
+            self.assertIn("falta «guion»", self._llamar("ver_mockup", codigo="x")["content"][0]["text"])
             r = self._llamar("ver_pelicula", guion=GUION, codigo=open(os.path.join(lienzo.AQUI, "ejemplo.js"), encoding="utf-8").read(), abrir=True)
             self.assertFalse(r["isError"], r)
             self.assertEqual([c["type"] for c in r["content"]], ["text", "image"])
@@ -174,7 +200,7 @@ class McpTest(unittest.TestCase):
             g.assert_not_called()
             self.assertIn("usr.x@1", self._llamar("dibujar_elemento", dibujo={"a": 1}, guardar=True)["content"][0]["text"])
         with mock.patch.object(E, "validar", return_value=["sin partes"]):
-            r = self._llamar("dibujar_elemento", dibujo={})
+            r = self._llamar("dibujar_elemento", dibujo={"a": 1})
             self.assertTrue(r["isError"])
             self.assertIn("sin partes", r["content"][0]["text"])
 

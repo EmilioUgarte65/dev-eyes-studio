@@ -45,4 +45,5 @@ try:
 except Exception:
     import traceback
     traceback.print_exc()
-    aviso("No se pudo abrir Dev-eyes Studio.\nUsa «Reparar Dev-eyes Studio» en el menú Inicio.")
+    if "--silencio" not in sys.argv:      # al desinstalar no se abre nada: detendria la desinstalacion
+        aviso("No se pudo abrir Dev-eyes Studio.\nUsa «Reparar Dev-eyes Studio» en el menú Inicio.")

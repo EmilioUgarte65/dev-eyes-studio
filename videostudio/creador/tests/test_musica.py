@@ -48,7 +48,7 @@ class MusicaTest(unittest.TestCase):
             self.assertTrue(sonido.musica(n, d)["ruta"])
 
     def test_se_compone_mientras_se_dibuja_y_cambio_solo_de_musica(self):
-        with mock.patch.object(lienzo, "_hoja", return_value=b"jpg"), mock.patch.object(mv, "preparar_voz"), \
+        with mock.patch.object(lienzo, "_hoja", return_value=(b"jpg", [])), mock.patch.object(mv, "preparar_voz"), \
                 mock.patch.object(musica, "componer", return_value={"musica": {"partitura": {}, "golpes": [], "por_que": "x"}, "puntaje": 90, "problemas": []}) as c:
             r = lienzo.crear(G, llamar=lambda t, i, e, et: {"json": {"codigo": EJ} if not i else {"puntaje": 9, "problemas": [], "codigo": None}})
             self.assertEqual(r["pieza"]["musica"]["por_que"], "x")

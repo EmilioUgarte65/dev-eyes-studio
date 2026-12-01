@@ -59,15 +59,15 @@ export default {
     const C = ctx.cache, S = ctx.compartido; U.x = ctx.lienzo.getContext("2d");
     if (!C.listo) C.listo = (async () => { C.imgs = {}; C.vids = {}; for (const n in S.imgs || {}) C.imgs[n] = await ctx.cargarImagen(S.imgs[n]); for (const n in S.videos || {}) C.vids[n] = { fps: S.videos[n].fps, c: await Promise.all(S.videos[n].cuadros.map((q) => ctx.cargarImagen(q))) };
       for (const n in S.letras || {}) { const s = atob(S.letras[n]), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); const f = new FontFace("DEU" + n, u.buffer); await f.load(); document.fonts.add(f); } if (U.prepara3d) await U.prepara3d(S.modelos); })();
-    await C.listo; U.imgs = { ...C.imgs }; U.vids = C.vids; for (const n in S.letras || {}) U.F[n] = "DEU" + n; },
-  dibujar(t) { const x = U.x; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.filter = "none"; x.shadowBlur = 0; x.clearRect(0, 0, U.ctx.W, U.ctx.H); x.setTransform(U.k, 0, 0, U.k, 0, 0); x.save(); cuadro(x, U.ctx.t0 + t, U); x.restore(); },
+    await C.listo; if (p.revisa) U.rev = C.avisos || (C.avisos = []); U.imgs = { ...C.imgs }; U.vids = C.vids; for (const n in S.letras || {}) U.F[n] = "DEU" + n; },
+  dibujar(t) { const x = U.x; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.filter = "none"; x.shadowBlur = 0; x.clearRect(0, 0, U.ctx.W, U.ctx.H); x.setTransform(U.k, 0, 0, U.k, 0, 0); U.T = U.ctx.t0 + t; U.txs = []; x.save(); cuadro(x, U.T, U); x.restore(); if (U.rev) { x.setTransform(1, 0, 0, 1, 0, 0); U.finRev(); } },
   rapidos() { return 0; },
   eventos() { const a = U.ctx.t0, b = a + U.ctx.dur; return (typeof sonidos === "function" ? sonidos(U) : []).filter((e) => e && e.t >= a && e.t < b).map((e) => ({ t: e.t - a, tipo: String(e.tipo), fuerza: U.cl(+e.fuerza || 1, .3, 2) })); },
 };
 """)
 
 
-def pieza_de(guion: dict, codigo: str, *, marca: dict | None = None, imgs: dict | None = None, base_dir: str | None = None, recursos: dict | None = None) -> dict:
+def pieza_de(guion: dict, codigo: str, *, marca: dict | None = None, imgs: dict | None = None, base_dir: str | None = None, recursos: dict | None = None, revisa: bool = False) -> dict:
     """Pieza del motor: una escena por toma del guion (cada una con su voz), todas con el mismo código continuo."""
     d = guion.get("direccion") or {}
     marca = {k: v for k, v in (marca or {}).items() if k in ("nombre", "color", "color2", "logo") and v}
@@ -80,7 +80,7 @@ def pieza_de(guion: dict, codigo: str, *, marca: dict | None = None, imgs: dict 
         from videostudio.movimiento.pieza import _imagen
         fotos[n] = _imagen(v, base_dir, 1200)
     mod = _modulo(codigo)
-    par = {"paleta": pal, "marca": {"nombre": marca.get("nombre") or ""}, "tam": list(_TAM[asp]), "continuo": True, "fuentes": list(FUENTES)}
+    par = {"paleta": pal, "marca": {"nombre": marca.get("nombre") or ""}, "tam": list(_TAM[asp]), "continuo": True, "fuentes": list(FUENTES), **({"revisa": True} if revisa else {})}
     rec = recursos or {}
     pesado = {"imgs": {**(rec.get("imgs") or {}), **fotos}, **{k: rec[k] for k in ("modelos", "videos", "letras") if rec.get(k)}}      # va una vez, en la primera escena
     esc = []
@@ -102,7 +102,7 @@ TIEMPO: manda la voz. U.escena(i) → {t0,t1}; U.en("palabra", n=0) = segundo en
 FORMAS: U.fondo(c) circ(x,y,r,c,grosor?) elipse rect(x,y,w,h,c,r) linea(P,c,g) poli(P,c) ruta("M…",c) arco(x,y,r,a0,a1,c,g) rayos(x,y,n,r,c,giro) grupo({x,y,rot,s,sx,sy,alfa},()=>{}) dentro(x=>x.arc(…),()=>{}) sombra(dx,dy,color,c=>{dibuja la forma en c}) trama(c,paso,r,(x,y)=>0..1) partes(n,semilla,(i,h)=>{… h(k) 0..1}) foto("logo",x,y,w) grano(.07,T).
 3D: U.modelo("alias",{x,y,tam,giro:[rx,ry,rz],luz:"estudio|dramatica|suave|dorada|neon",fov,camara:[x,y,z],color,material:"mate|brillante|metal|espejo|plastico|vidrio",sombra,alfa}) dibuja un modelo del usuario; U.objeto3d("nombre",(T,g)=>{ g.add(new T.Mesh(new T.CylinderGeometry(…),new T.MeshPhysicalMaterial({…}))) },{…lo mismo, anima:(g)=>{g.children[0].rotation.y=…}}) construye el tuyo (T = three.js; caben en ±1; úsalo cuando el objeto gane con volumen y luz). U.video("clip1",segundo,x,y,ancho).
 TRANSFORMAR: U.morf(A,B,u) con U.pts.circulo rect regular(x,y,r,n) estrella gota luna corazon hoja poli([[x,y]…]) → U.poli(puntos,color).
-TEXTO: U.texto("línea\\nlínea",x,y,{tam,ancho:autoajusta,llena:true,color,alinea:"centro|izq|der",fuente:"cartel|ancha|alta|condensada|limpia|fina|mano|tecno|elegante",inter,track,revela:0..1,modo:"sube|mascara|escala|tecla|cae"}); y = línea base. COLOR: U.pal[0..] (la paleta del guion), U.mezcla(a,b,u), U.alfa(c,a). También todo x.* de canvas.
+TEXTO: U.texto("línea\\nlínea",x,y,{tam,ancho:autoajusta,llena:true,color,alinea:"centro|izq|der",fuente:"cartel|ancha|alta|condensada|limpia|fina|mano|tecno|elegante",inter,track,revela:0..1,modo:"sube|mascara|escala|tecla|cae",seTapa:true si la historia lo tapa a propósito}); y = línea base. COLOR: U.pal[0..] (la paleta del guion), U.mezcla(a,b,u), U.alfa(c,a). También todo x.* de canvas.
 OFICIO (lo que separa un cartel de agencia de una plantilla):
 1. Cada toma es UN cartel: 1-2 formas GIGANTES que sangran fuera del margen, una jerarquía clara, mucho contraste de escala, 3-4 colores planos. Nada de objetos chiquitos flotando al centro, ni degradados de cielo, brillos o relieve inflado.
 2. El objeto se reconoce al instante: dibújalo con 6-20 formas bien proporcionadas (cuerpo, grosor, sombra plana, 2-3 detalles que lo hacen ser eso). Cada objeto es su función, centrada en X,Y, de tamaño s (radio), que se dibuja sola con lo que trae por omisión, y con una línea antes:
@@ -156,9 +156,35 @@ def vista_de(recursos: dict | None):
         yield [r]
 
 
-def _hoja(pieza: dict, base_dir) -> bytes:
-    from videostudio import movimiento as mv
-    return mv.previa_imagen(pieza, 20, base_dir=base_dir, max_kb=900)
+_QUE = {"ilegible": "no se lee: casi el mismo color que lo que tiene detrás", "tapado": "queda tapado por algo que se dibuja encima", "encimado": "textos encimados",
+        "corta": "se sale del cuadro", "vacio": "pantalla vacía o de un solo color"}
+
+
+def resumen_revision(avisos: list[dict], *, fijo: bool = False) -> list[str]:
+    """Lo medido en los cuadros → defectos en palabras. En movimiento un defecto cuenta si dura (2 cuadros o más): una transición no."""
+    g: dict = {}
+    for a in avisos or []:
+        g.setdefault((a.get("tipo"), a.get("txt") or ""), set()).add(round(float(a.get("t") or 0), 1))
+    out = []
+    for (tipo, txt), ts in g.items():
+        ts = sorted(ts)
+        # los subcuadros de un mismo instante cuentan como uno
+        n = sum(1 for i, t in enumerate(ts) if not i or t - ts[i - 1] > 0.15)
+        if tipo in _QUE and (fijo or n >= 2 or (tipo == "vacio" and ts[0] < 0.6)):
+            cuando = f"escena {int(ts[0] // 3.2) + 1}" if fijo else (f"{ts[0]:.1f} s" if n == 1 else f"{ts[0]:.1f}–{ts[-1]:.1f} s")
+            out.append(f"{cuando}: " + (f"«{txt}» " if txt else "") + _QUE[tipo])
+    return sorted(out, key=lambda s: s)[:12]
+
+
+def revisar_cuadros(guion: dict, codigo: str, *, n: int = 20, **k) -> tuple[bytes, list[str]]:
+    """Los cuadros de la película y sus defectos medidos (textos ilegibles, tapados, encimados o cortados; pantallas vacías)."""
+    from videostudio.movimiento import salida
+    b, av = salida.hoja_revisada(pieza_de(guion, codigo, revisa=True, **k), base_dir=k.get("base_dir"), n=n, max_kb=900)
+    return b, resumen_revision(av)
+
+
+def _hoja(guion: dict, codigo: str, **k) -> tuple[bytes, list[str]]:
+    return revisar_cuadros(guion, codigo, **k)
 
 
 def tiempos(guion: dict, *, marca: dict | None = None, imgs: dict | None = None, base_dir: str | None = None) -> list[dict]:
@@ -239,7 +265,7 @@ def crear(guion: dict, *, marca: dict | None = None, imgs: dict | None = None, b
             if not errs:
                 try:
                     avisa(f"Mirando cómo quedó (vuelta {k})")
-                    hoja = _hoja(pieza, base_dir)
+                    hoja, medido = _hoja(guion, cod, marca=marca, imgs=imgs, base_dir=base_dir, recursos=recursos)
                     break
                 except Exception as e:
                     from videostudio.engine.procesos import Cancelado
@@ -257,12 +283,13 @@ def crear(guion: dict, *, marca: dict | None = None, imgs: dict | None = None, b
         try:
             with os.fdopen(fd, "wb") as f:
                 f.write(hoja)
-            r = llamar(_RUBRICA + "\n\n" + base + "\n\nCódigo actual:\n" + cod, [ruta], _E_REV, "lienzo:revision")["json"]
+            r = llamar(_RUBRICA + ("\nDEFECTOS MEDIDOS en los pixeles (son reales: corrígelos todos):\n- " + "\n- ".join(medido) if medido else "") + "\n\n" + base
+                       + "\n\nCódigo actual:\n" + cod, [ruta], _E_REV, "lienzo:revision")["json"]
         finally:
             os.remove(ruta)
-        p = float(r["puntaje"])
+        p = float(r["puntaje"]) - min(1.5, 0.3 * len(medido))
         if mejor is None or p > mejor["puntaje"]:
-            mejor = {"codigo": cod, "pieza": pieza, "puntaje": round(p, 1), "problemas": [str(x)[:240] for x in r.get("problemas") or []][:6], "hoja": hoja}
+            mejor = {"codigo": cod, "pieza": pieza, "puntaje": round(p, 1), "problemas": (medido + [str(x)[:240] for x in r.get("problemas") or []])[:6], "hoja": hoja}
         if p >= META or not r.get("codigo"):
             break
         cod = r["codigo"]

@@ -97,6 +97,8 @@ begin
   end;
 end;
 procedure CurUninstallStepChanged(Paso: TUninstallStep);
+var
+  R: Integer;
 begin
   if Paso = usPostUninstall then
   begin
@@ -104,6 +106,9 @@ begin
     DelTree(ExpandConstant('{app}\motor'), True, True, True);
     DelTree(ExpandConstant('{app}\videostudio'), True, True, True);
     DelTree(ExpandConstant('{app}\.cache'), True, True, True);
+    { rutas de mas de 260 letras que DelTree no alcanza (licencias de torch) }
+    if DirExists(ExpandConstant('{app}\motor')) then
+      Exec(ExpandConstant('{cmd}'), '/c rd /s /q "\\?\' + ExpandConstant('{app}\motor') + '"', '', SW_HIDE, ewWaitUntilTerminated, R);
     RemoveDir(ExpandConstant('{app}'));
   end;
 end;
