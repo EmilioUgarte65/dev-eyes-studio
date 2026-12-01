@@ -12,13 +12,13 @@ New-Item -ItemType Directory -Force $motor | Out-Null
 $log = Join-Path $motor 'instalacion.log'
 function Nota($t) { Add-Content -Path $log -Value ("{0:HH:mm:ss} {1}" -f (Get-Date), $t) -Encoding UTF8 }
 function Paso($n, $t) { Write-Host "PASO $n/6 $t"; Nota "PASO $n $t" }
-function Correr([string]$exe, [string[]]$a, [int]$veces = 3) {
+function Correr([string]$exe, [string[]]$a, [int]$veces = 5) {
   for ($i = 1; $i -le $veces; $i++) {
     $ErrorActionPreference = 'Continue'
     & $exe @a 2>&1 | ForEach-Object { Nota "$_" }
     $c = $LASTEXITCODE; $ErrorActionPreference = 'Stop'
     if ($c -eq 0) { return }
-    Nota "intento $i fallo ($c): $exe $a"; Start-Sleep -Seconds (3 * $i)
+    Nota "intento $i fallo ($c): $exe $a"; Start-Sleep -Seconds (6 * $i)
   }
   throw "No se pudo completar un paso. Revisa tu internet y usa Reparar Dev-eyes Studio. (detalle en $log)"
 }
@@ -92,6 +92,7 @@ try {
 } catch {
   Remove-Item (Join-Path $motor 'instalado.json') -ErrorAction SilentlyContinue
   Nota "ERROR $($_.Exception.Message)"
+  Copy-Item $log (Join-Path $env:TEMP 'Dev-eyes-instalacion.log') -Force -ErrorAction SilentlyContinue     # aunque se quite la app, queda el porque
   Write-Host "ERROR $($_.Exception.Message)"
   exit 1
 }
