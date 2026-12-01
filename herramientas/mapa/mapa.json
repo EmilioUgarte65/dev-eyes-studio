@@ -442,6 +442,16 @@
  ],
  "recetas": [
   {
+   "titulo": "Cambiar los derechos o la licencia del repositorio",
+   "area": "motores",
+   "donde": "`LICENSE` (hoy: todos los derechos reservados) y la sección «Derechos» al final de `README.md`. Lo de terceros conserva su licencia.",
+   "archivos": [
+    "LICENSE",
+    "README.md#Derechos"
+   ],
+   "despues": "Confirma y sube; el instalador la incluye la próxima vez que se arme."
+  },
+  {
    "titulo": "Cambiar lo que la IA tiene que enseñarle al usuario antes de exportar (guion, mock-up, vista previa) o la pregunta de la voz",
    "area": "motores",
    "donde": "`videostudio/aprobaciones.py` (textos y reglas, iguales para el conector y la terminal). Las instrucciones que lee una IA con solo la liga del repo están en `AGENTS.md`; las de ChatGPT, en `conectar.py` (HABILIDAD).",

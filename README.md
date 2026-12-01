@@ -185,3 +185,7 @@ sin red ni tokens).
 - **Puerto ocupado**: el lanzador usa el siguiente libre, o fuerza uno con `iniciar.bat --puerto 8766`.
 - **mediapipe rompe opencv**: instálalo solo con `--no-deps` (ver `requirements-caras.txt`).
 - **Render lento**: sin GPU NVIDIA se usa libx264 y torch en CPU; es normal que tarde más.
+
+## Derechos
+
+© 2026 EmilioUgarte65. Todos los derechos reservados; ver [LICENSE](LICENSE). Lo de terceros conserva su propia licencia.
