@@ -53,12 +53,12 @@ class PasoTest(unittest.TestCase):
         self.assertEqual(self.corre("aprobar", "guion", "--dijo", "sí")[0], 3)      # no se ha sacado la tabla
         rc, t = self.corre("guion")
         self.assertIn("| 1 | ¿Una bola? |", t)
-        self.assertIn("Créala tú", t)
+        self.assertIn("Get your API key", t)
         self.assertIn("fish.audio", t)
         self.assertEqual(self.corre("aprobar", "guion")[0], 3)                      # sin las palabras del usuario no
         self.assertEqual(self.corre("aprobar", "guion", "--dijo", "así está bien")[0], 0)
         rc, t = self.corre("mockup")
-        self.assertEqual((rc, "abro mi navegador" in t), (0, True))                 # el mock-up no espera a la voz, pero la pide
+        self.assertEqual((rc, "Get your API key" in t), (0, True))                 # el mock-up no espera a la voz, pero la pide
         self.assertEqual(self.corre("aprobar", "mockup", "--dijo", "va")[0], 0)
         self.assertEqual([self.corre("guia", "musica")[0], self.corre("guia", "pelicula")[0], self.corre("previa")[0]], [3, 3, 3])
         self.pon("mockup.js", "function toma(x, i, U) { U.fondo(U.pal[1]); }")

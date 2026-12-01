@@ -15,18 +15,17 @@ Si el usuario te dio este repositorio y te pidió **hacer un video**, este archi
 5. Si una orden responde `ALTO`, haz lo que dice y termina tu turno. Si responde `ERROR` o `DEFECTOS MEDIDOS`, corrige y repite esa misma orden.
 6. Antes de enseñar una imagen o un video, míralo tú y corrígelo hasta que parezca cartel de agencia. Usa el logo y los archivos que dio el usuario. Sin personajes, salvo que los pida.
 
-## Configurar la voz (lo haces tú, una sola vez)
+## Configurar la voz (una sola vez)
 
-No mandes al usuario a menús ni le abras ventanas.
-
-1. Pregúntale: **A)** ya tiene clave de Fish Audio y te la pega, o **B)** la creas tú.
-2. Si es **B**, con tu navegador:
-   1. abre https://fish.audio y entra a *Sign up*; usa el correo que él te dé o su Google;
-   2. contraseña, códigos, captcha y aceptar términos son del usuario: pídele que tome el control y después sigues tú;
-   3. entra a https://fish.audio/app/api-keys/ , crea una clave llamada «Dev-eyes Studio» y cópiala;
-   4. no contrates nada de pago. Si no tienes navegador, dilo y usa A;
-   5. si el usuario no puede tomar el control o la pestaña no le abre, **no lo reintentes** ni le pidas solo iniciar sesión por su lado (eso no te da la clave). Dile: «1) abre https://fish.audio/app/api-keys/ en tu navegador; 2) *Create API key*; 3) pégamela aquí», y tú la guardas.
-3. Guárdala: herramienta `conectar_voz` con `clave`, o en terminal `printf '%s' "$CLAVE" | python -m videostudio.paso clave mi-video`. Debe contestar que quedó conectada. No la escribas en archivos del proyecto ni la repitas en el chat.
+1. Con el guion, dale estas instrucciones tal cual (si ya tiene clave, que la pegue y listo):
+   > Para narrar tu video hace falta una clave (API key) de Fish Audio. Es gratis y no pide tarjeta.
+   > 1. Abre https://fish.audio/app/developers/get-started/ en tu navegador.
+   > 2. Crea tu cuenta (con Google o con tu correo). Si te llega un correo para confirmarla, confírmala y vuelve a abrir esa página.
+   > 3. Pícale a «Get your API key».
+   > 4. Cópiala en ese momento: solo se ve una vez.
+   > 5. Pégala aquí en el chat y yo la dejo configurada.
+2. No abras tu navegador ni crees la cuenta por él, no lo mandes a menús ni le abras ventanas. Si se atora, pídele captura y ayúdale con ese paso. Mientras, sigue con el mock-up.
+3. Guarda la clave tú: herramienta `conectar_voz` con `clave`, o en terminal `printf '%s' "$CLAVE" | python -m videostudio.paso clave mi-video`. Debe contestar que quedó conectada. No la escribas en archivos del proyecto ni la repitas en el chat.
 4. Pregúntale **cómo quiere la voz** (hombre o mujer, edad, tono) o si ya tiene una liga de fish.audio. Busca con `elegir_voz` (`buscar`) o `python -m videostudio.paso voces mi-video "locutora cálida"`.
 5. Dale de 3 a 5 opciones con su liga para oírlas. No elijas por él ni sugieras voces de famosos o de personajes ajenos.
 6. Guarda la que diga: `elegir_voz` con `id`, o `python -m videostudio.paso voz mi-video <liga>`.

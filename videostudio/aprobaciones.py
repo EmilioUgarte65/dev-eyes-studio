@@ -8,20 +8,19 @@ from __future__ import annotations
 import hashlib
 import json
 
-PAGINA_FISH = "https://fish.audio/app/api-keys/"
+PAGINA_FISH = "https://fish.audio/app/developers/get-started/"
 PREGUNTA_VOZ = (
-    "Para narrar tu video hay que conectar una voz de Fish Audio (tiene un modelo sin costo, de uso justo). Yo lo configuro; ¿cómo le hacemos?\n"
-    "A) Ya tengo una clave (API key): pégamela aquí y yo la dejo configurada.\n"
-    "B) Créala tú: abro mi navegador, creo tu cuenta contigo, tomo la clave y la configuro.")
+    "Para narrar tu video hace falta una clave (API key) de Fish Audio. Es gratis y no pide tarjeta. Si ya tienes una, pégamela aquí. Si no, se saca así:\n"
+    "1. Abre " + PAGINA_FISH + " en tu navegador.\n"
+    "2. Crea tu cuenta (con Google o con tu correo). Si te llega un correo para confirmarla, confírmala y vuelve a abrir esa página.\n"
+    "3. Pícale a «Get your API key».\n"
+    "4. Cópiala en ese momento: solo se ve una vez.\n"
+    "5. Pégala aquí en el chat y yo la dejo configurada.\n"
+    "Dime también cómo quieres la voz (hombre o mujer, joven o adulta, seria, alegre, cálida…) y te busco opciones para que las escuches.")
 COMO_CLAVE = (
-    "TÚ haces la configuración; no mandes al usuario a menús ni le abras ventanas.\n"
-    "Si contesta A: guarda la clave que te dé.\n"
-    "Si contesta B: con tu navegador abre https://fish.audio , crea la cuenta con el correo que él te dé o con su Google, entra a " + PAGINA_FISH + ", crea una clave llamada «Dev-eyes Studio» "
-    "y cópiala. La contraseña, los códigos, el captcha y aceptar los términos le tocan al usuario: ahí pídele que tome el control y luego sigues tú. No contrates nada de pago. Si en tu entorno "
-    "no tienes navegador, dilo y usa A.\n"
-    "Si no puede tomar el control o la pestaña no abre, NO lo reintentes ni le pidas solo que inicie sesión en su navegador (eso no te da la clave). Dile de una vez: «1) abre " + PAGINA_FISH +
-    " en tu navegador y entra o crea tu cuenta; 2) Create API key; 3) cópiala y pégamela aquí», y tú la guardas. Mientras, sigue con el mock-up: no necesita la voz.\n"
-    "Guárdala así: herramienta `conectar_voz` con `clave`; o en terminal, `printf '%s' \"$CLAVE\" | python -m videostudio.paso clave <carpeta>`. Debe contestar que quedó conectada.\n"
+    "Dale esas instrucciones tal cual, con la liga. No abras tu navegador ni crees la cuenta por él, no lo mandes a menús ni le abras ventanas. Si se atora en un paso, pídele captura y ayúdale con ese "
+    "paso. Mientras, sigue con el mock-up: no necesita la voz.\n"
+    "Cuando te pegue la clave, guárdala: herramienta `conectar_voz` con `clave`; o en terminal, `printf '%s' \"$CLAVE\" | python -m videostudio.paso clave <carpeta>`. Debe contestar que quedó conectada.\n"
     "La clave no se escribe en ningún archivo del proyecto ni se repite en el chat. No uses otra voz ni entregues el video mudo, salvo que el usuario pida que no lleve voz.")
 ELEGIR_VOZ = (
     "Ya hay clave de Fish Audio, pero el usuario no ha elegido voz. Pregúntale cómo la quiere (hombre o mujer, joven o adulta, seria, alegre, cálida, de locutor…) o si ya tiene una liga de "
@@ -57,12 +56,12 @@ def voz(elegida: str | None) -> str:
         return "fish"
     if hay_fish():
         raise FaltaUsuario("ALTO: " + ELEGIR_VOZ)
-    raise FaltaUsuario("ALTO: falta conectar la voz. Pregúntale al usuario, tal cual, y espera su respuesta:\n\n" + PREGUNTA_VOZ + "\n\n" + COMO_CLAVE)
+    raise FaltaUsuario("ALTO: falta conectar la voz. Pásale esto al usuario, tal cual, y espera su respuesta:\n\n" + PREGUNTA_VOZ + "\n\n" + COMO_CLAVE)
 
 
 def aviso_voz() -> str:
     return ("VOZ: ya está conectada la voz de Fish Audio que eligió el usuario." if hay_voz() else "VOZ: " + ELEGIR_VOZ if hay_fish() else
-            "VOZ: no hay clave de Fish Audio y sin ella no se puede pasar del mock-up. Junto con el guion, hazle al usuario esta pregunta, tal cual, y espera su respuesta:\n\n" + PREGUNTA_VOZ + "\n\n" + COMO_CLAVE + "\nDespués: " + ELEGIR_VOZ)
+            "VOZ: no hay clave de Fish Audio y sin ella no se puede pasar del mock-up. Junto con el guion, pásale esto al usuario, tal cual, y espera su respuesta:\n\n" + PREGUNTA_VOZ + "\n\n" + COMO_CLAVE + "\nDespués: " + ELEGIR_VOZ)
 
 
 def respuesta(txt, que: str, como: str) -> str:

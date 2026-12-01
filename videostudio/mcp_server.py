@@ -164,7 +164,7 @@ def _conectar_voz(a: dict):
         return fish.conectar(str(a["clave"])) if a.get("clave") else fish.probar_clave()
     if A.hay_fish():
         return {"conectada": True, "nota": "Ya hay clave de Fish Audio." + ("" if A.hay_voz() else " " + A.ELEGIR_VOZ)}
-    raise A.FaltaUsuario("ALTO: pregúntale al usuario, tal cual, y espera su respuesta:\n\n" + A.PREGUNTA_VOZ + "\n\n" + A.COMO_CLAVE)
+    raise A.FaltaUsuario("ALTO: pásale esto al usuario, tal cual, y espera su respuesta:\n\n" + A.PREGUNTA_VOZ + "\n\n" + A.COMO_CLAVE)
 
 
 def _titulo(a: dict) -> str:
@@ -248,8 +248,8 @@ HERRAMIENTAS = {
     "video_final": ("Lanza el render final del proyecto (calidad completa, con revisión automática). Consulta el avance con "
                     "`avance_proyecto`.", _esquema({"proyecto_id": {"type": "string"}}, ["proyecto_id"])),
     "cancelar": ("Cancela la tarea en curso del proyecto.", _esquema({"proyecto_id": {"type": "string"}}, ["proyecto_id"])),
-    "conectar_voz": ("Dev-eyes Studio: TÚ configuras la voz. Con `clave` (la que te dio el usuario, o la que creaste con tu navegador en fish.audio con su permiso) la guarda cifrada y la prueba. "
-                     "Con `comprobar`: true dice si ya funciona. Sin nada, te dice qué preguntarle.", _esquema({"comprobar": {"type": "boolean"}, "clave": {"type": "string", "description": "la clave (API key) de Fish Audio"}})),
+    "conectar_voz": ("Dev-eyes Studio: TÚ configuras la voz. Con `clave` (la que te pegó el usuario) la guarda cifrada y la prueba. "
+                     "Con `comprobar`: true dice si ya funciona. Sin nada, te da las instrucciones que le tienes que pasar para sacarla.", _esquema({"comprobar": {"type": "boolean"}, "clave": {"type": "string", "description": "la clave (API key) de Fish Audio"}})),
     "elegir_voz": ("Dev-eyes Studio: la voz que narra la elige el usuario en Fish Audio. Con `buscar` (cómo la quiere: «locutora cálida», «hombre serio») da opciones con liga para oírlas; "
                    "enséñale 3 a 5 y con `id` (o su liga) guarda la que elija.", _esquema({"buscar": {"type": "string"}, "id": {"type": "string"}})),
     "guia_de_guion": ("Dev-eyes Studio: hacer un video animado, anuncio, promo o explicativo. Empieza aquí (no uses control de escritorio). PRIMER PASO de todo video animado: cómo pensar la idea y escribir el guion. Escríbelo, pásalo por "
@@ -322,7 +322,7 @@ HERRAMIENTAS = {
 RECURSO_PREVIA = "ui://dev-eyes-studio/previa.html"
 INSTRUCCIONES = ("Dev-eyes Studio hace y edita videos en esta PC y se usa SOLO con las herramientas de este conector: no lo abras ni lo manejes con control "
                  "de escritorio, navegador ni terminal. Para un video animado NO hace falta abrir la app (iniciar_estudio es solo para editar un video del usuario). Para un video animado nuevo: guia_de_guion → revisar_guion → enseña el guion "
-                 "y, si no hay clave de Fish Audio, pregunta cómo conectarla (conectar_voz, o la creas tú con tu navegador) y qué voz quiere (elegir_voz); termina tu turno y espera → guia_de_lienzo con mockup: true → ver_mockup (con ensenar: true; "
+                 "y, si no hay clave de Fish Audio, dale las instrucciones para sacarla (conectar_voz) y pregúntale qué voz quiere (elegir_voz); termina tu turno y espera → guia_de_lienzo con mockup: true → ver_mockup (con ensenar: true; "
                  "pon la imagen en el chat, termina tu turno y espera la autorización) → componer_musica (una pista original para ese video) → guia_de_lienzo (con el guion) → escribe `codigo` → ver_pelicula (mira los cuadros y "
                  "corrige 2 o 3 veces, siempre el mismo camino: si crear_video se niega, arregla `codigo` y vuelve a ver_pelicula; pasa siempre en `archivos` las fotos, modelos 3D, videos o carpetas que el usuario nombre; luego con ensenar: true sale un video de muestra: entrégaselo en el chat, termina tu turno y espera) → crear_video. En respuesta_guion, respuesta_mockup y respuesta_previa va lo que el usuario escribió "
                  "después de ver cada cosa: nunca lo inventes. Si piden personajes o cuento: guia_de_elementos, "

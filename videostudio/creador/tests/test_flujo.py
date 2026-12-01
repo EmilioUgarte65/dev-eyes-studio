@@ -180,7 +180,7 @@ class McpTest(unittest.TestCase):
             self.assertIn("no ha autorizado el guion", self._llamar("ver_mockup", guion=GUION, codigo=cod)["content"][0]["text"])
             mcp_server._voces.clear()
             t = self._llamar("componer_musica", guion=GUION)["content"][0]["text"]
-            self.assertIn("Créala tú", t)
+            self.assertIn("Get your API key", t)
             self.assertIn("fish.audio", t)
             self.assertIn("conectar_voz", self._llamar("guia_de_lienzo", guion=GUION)["content"][0]["text"])
             self.assertIn("ALTO", self._llamar("ver_mockup", guion=GUION, codigo=cod, respuesta_guion="sí", voz="sin_voz", ensenar=True)["content"][0]["text"])
