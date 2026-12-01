@@ -58,7 +58,10 @@ class PasoTest(unittest.TestCase):
         self.assertEqual(self.corre("aprobar", "guion")[0], 3)                      # sin las palabras del usuario no
         self.assertEqual(self.corre("aprobar", "guion", "--dijo", "así está bien")[0], 0)
         rc, t = self.corre("mockup")
-        self.assertEqual((rc, "abro mi navegador" in t), (3, True))                 # la voz la conecta el usuario
+        self.assertEqual((rc, "abro mi navegador" in t), (0, True))                 # el mock-up no espera a la voz, pero la pide
+        self.assertEqual(self.corre("aprobar", "mockup", "--dijo", "va")[0], 0)
+        self.assertEqual([self.corre("guia", "musica")[0], self.corre("guia", "pelicula")[0], self.corre("previa")[0]], [3, 3, 3])
+        self.pon("mockup.js", "function toma(x, i, U) { U.fondo(U.pal[1]); }")
         self.assertEqual(self.corre("voz", "fish")[0], 3)
         self.assertEqual(self.corre("voz", "local")[0], 3)                          # no hay voz de repuesto
         self.fish.return_value = True

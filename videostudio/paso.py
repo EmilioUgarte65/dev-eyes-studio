@@ -131,12 +131,15 @@ def guia(v: Video, cual: str = "guion", *_):
         v.exige("guion", "Enséñale el guion en una tabla.")
         print(maqueta.prompt() + extra + objetos.referencia(g) + f"\n\nEscríbelo en {v.r('mockup.js')} y corre: python -m videostudio.paso mockup \"{v.d}\"")
     elif cual == "musica":
+        v.exige("mockup", "Enséñale mockup.jpg.")
+        A.voz(v.e.get("voz"))
         from videostudio import compositor_musica as cm
         from videostudio.creador import musica as Mu
         print(cm.prompt_para_ia() + "\n\nCOMPÓN SOLO PARA ESTA PELÍCULA:\n" + Mu._pelicula(g, lienzo.tiempos(g))
               + f"\n\nEscribe {{\"partitura\":…,\"golpes\":[…]}} en {v.r('musica.json')} y corre: python -m videostudio.paso musica \"{v.d}\"")
     elif cual == "pelicula":
         v.exige("mockup", "Enséñale mockup.jpg.")
+        A.voz(v.e.get("voz"))
         print(lienzo.prompt() + extra + "\n\nTIEMPOS REALES de la voz: " + json.dumps(lienzo.tiempos(g), ensure_ascii=False) + objetos.referencia(g)
               + f"\n\nEscríbelo en {v.r('pelicula.js')} (con las mismas funciones del mock-up autorizado) y corre: python -m videostudio.paso previa \"{v.d}\"")
     else:
@@ -207,7 +210,6 @@ def _defectos(medido: list[str], que: str) -> None:
 def mockup(v: Video, *_):
     from videostudio.lienzo import maqueta
     v.exige("guion", "Enséñale el guion en una tabla.")
-    v.e["voz"] = A.voz(v.e.get("voz"))
     cod = v.codigo("mockup.js", "mockup")
     errs = maqueta.validar(cod)
     if errs:
@@ -222,7 +224,7 @@ def mockup(v: Video, *_):
     v.ensenado("mockup")
     print(maqueta._RUBRICA.split("Responde {")[0] + "\nMÍRALA tú primero con esa rúbrica y corrige hasta que llegue a 8.\n"
           "ALTO. Enséñale al usuario LA IMAGEN mockup.jpg en el chat (adjunta o incrustada, no descrita) y pregúntale si así o qué cambia. TERMINA TU TURNO AQUÍ. "
-          f"Cuando conteste:\n  python -m videostudio.paso aprobar \"{v.d}\" mockup --dijo \"sus palabras\"")
+          f"Cuando conteste:\n  python -m videostudio.paso aprobar \"{v.d}\" mockup --dijo \"sus palabras\"" + ("" if A.hay_voz() or v.e.get("voz") == "sin_voz" else "\n\n" + A.aviso_voz()))
 
 
 def musica(v: Video, *_):
@@ -231,6 +233,7 @@ def musica(v: Video, *_):
     m = _leer(v.r("musica.json"))
     if not isinstance(m, dict) or not m.get("partitura"):
         raise ValueError(f"Falta musica.json. Primero: python -m videostudio.paso guia \"{v.d}\" musica")
+    A.voz(v.e.get("voz"))
     ts = lienzo.tiempos(v.guion())
     r = Mu.tocar({"partitura": m["partitura"], "golpes": Mu.limpiar_golpes(m.get("golpes"), ts[-1]["t1"])}, ts, v.r("musica.wav"))
     print(json.dumps({k: x for k, x in r.items() if k != "ruta"}, ensure_ascii=False, default=str)[:3000])

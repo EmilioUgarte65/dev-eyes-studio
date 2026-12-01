@@ -178,10 +178,11 @@ class McpTest(unittest.TestCase):
         mcp_server._maquetas.clear()
         with mock.patch.object(maqueta, "revisada", return_value=(b"jpg", [])), mock.patch.object(mcp_server, "_carpeta_muestras", return_value=tempfile.mkdtemp()), mock.patch.object(A, "hay_fish", return_value=False):
             self.assertIn("no ha autorizado el guion", self._llamar("ver_mockup", guion=GUION, codigo=cod)["content"][0]["text"])
-            t = self._llamar("ver_mockup", guion=GUION, codigo=cod, respuesta_guion="sí")["content"][0]["text"]
+            mcp_server._voces.clear()
+            t = self._llamar("componer_musica", guion=GUION)["content"][0]["text"]
             self.assertIn("Créala tú", t)
             self.assertIn("fish.audio", t)
-            self.assertIn("conectar_voz", self._llamar("ver_mockup", guion=GUION, codigo=cod, respuesta_guion="sí", voz="fish")["content"][0]["text"])
+            self.assertIn("conectar_voz", self._llamar("guia_de_lienzo", guion=GUION)["content"][0]["text"])
             self.assertIn("ALTO", self._llamar("ver_mockup", guion=GUION, codigo=cod, respuesta_guion="sí", voz="sin_voz", ensenar=True)["content"][0]["text"])
             mcp_server._voces.clear()
         self.assertEqual(len(mcp_server._maquetas), 1)
@@ -194,6 +195,11 @@ class McpTest(unittest.TestCase):
 
     def test_pelicula(self):
         from videostudio import lienzo
+        from videostudio import aprobaciones as A
+        q = mock.patch.object(A, "hay_voz", return_value=True)
+        q.start()
+        self.addCleanup(q.stop)
+        mcp_server._voces.clear()
         with mock.patch.object(lienzo, "revisar_cuadros", return_value=(b"jpg", ["2.0 s: «x» queda tapado"])), mock.patch.object(mv, "preparar_voz", return_value={"ok": True}) as pv, \
                 mock.patch.object(mcp_server, "_carpeta_muestras", return_value=tempfile.mkdtemp()), mock.patch.object(mv, "renderizar", return_value={}) as rd:
             ej = open(os.path.join(lienzo.AQUI, "ejemplo.js"), encoding="utf-8").read()

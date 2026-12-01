@@ -401,6 +401,7 @@ def _vista_previa(a: dict) -> dict:
         if _que(a) not in _maquetas:
             raise A.FaltaUsuario("ALTO: el usuario no ha visto el mock-up de este guion. Llama ver_mockup con ensenar: true, enséñaselo, termina tu turno y espera su respuesta.")
         A.respuesta(a.get("respuesta_mockup"), "el mock-up", "Ponle la imagen en el chat y pregúntale si así o qué cambia.")
+        A.voz(_voces.get(_que(a)))
     medido: list[str] = []
     juez = None
     if lz:
@@ -445,11 +446,18 @@ def _revisar_guion(a: dict) -> dict:
     return {**r, "elementos": els, "voz": A.aviso_voz(), "nota": "Enséñale el guion al usuario y espera su visto bueno antes de dibujar." if not r["errores"] else None}
 
 
+def _exige_voz(a: dict) -> None:
+    """La música y la película van sobre los segundos reales de la voz: aquí ya tiene que estar conectada."""
+    from videostudio import aprobaciones as A
+    A.voz(_voces.get(_que(a)))
+
+
 def _componer_musica(a: dict):
     import tempfile
     from videostudio import compositor_musica as cm, lienzo
     from videostudio.creador import musica as Mu
     g = json.loads(a["guion"]) if isinstance(a["guion"], str) else a["guion"]
+    _exige_voz(a)
     ts = lienzo.tiempos(g)
     if not a.get("partitura"):
         return cm.prompt_para_ia() + "\n\nCOMPÓN SOLO PARA ESTA PELÍCULA:\n" + Mu._pelicula(g, ts)
@@ -493,9 +501,9 @@ def _ver_mockup(a: dict) -> dict:
         raise ValueError("Corrige el código: " + "; ".join(errs))
     from videostudio import aprobaciones as A
     A.respuesta(a.get("respuesta_guion"), "el guion", "Enséñaselo en una tabla (lo que se oye / lo que se ve / el texto).")
-    voz = A.voz(a.get("voz"))
-    _voces[_que(a)] = voz
-    if voz == "sin_voz":
+    if a.get("voz") == "sin_voz":
+        _voces[_que(a)] = "sin_voz"
+    if _voces.get(_que(a)) == "sin_voz":
         g = {**g, "voz": False}
     jpg, medido = maqueta.revisada(g, a["codigo"], marca=a.get("marca"), recursos=_recursos(a))
     juez = _juez(maqueta._RUBRICA, jpg, g)
@@ -539,6 +547,7 @@ def _guia_lienzo(a: dict):
         return _con_vista(maqueta.prompt() + extra + (objetos.referencia(g) if g else ""), rec)
     if not g:
         return _con_vista(lienzo.prompt() + extra, rec)
+    _exige_voz(a)
     return _con_vista(lienzo.prompt() + extra + "\n\nTIEMPOS REALES de la voz: " + json.dumps(lienzo.tiempos(g), ensure_ascii=False) + objetos.referencia(g), rec)
 
 

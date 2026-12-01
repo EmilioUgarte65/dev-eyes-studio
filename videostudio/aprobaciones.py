@@ -19,6 +19,8 @@ COMO_CLAVE = (
     "Si contesta B: con tu navegador abre https://fish.audio , crea la cuenta con el correo que él te dé o con su Google, entra a " + PAGINA_FISH + ", crea una clave llamada «Dev-eyes Studio» "
     "y cópiala. La contraseña, los códigos, el captcha y aceptar los términos le tocan al usuario: ahí pídele que tome el control y luego sigues tú. No contrates nada de pago. Si en tu entorno "
     "no tienes navegador, dilo y usa A.\n"
+    "Si no puede tomar el control o la pestaña no abre, NO lo reintentes ni le pidas solo que inicie sesión en su navegador (eso no te da la clave). Dile de una vez: «1) abre " + PAGINA_FISH +
+    " en tu navegador y entra o crea tu cuenta; 2) Create API key; 3) cópiala y pégamela aquí», y tú la guardas. Mientras, sigue con el mock-up: no necesita la voz.\n"
     "Guárdala así: herramienta `conectar_voz` con `clave`; o en terminal, `printf '%s' \"$CLAVE\" | python -m videostudio.paso clave <carpeta>`. Debe contestar que quedó conectada.\n"
     "La clave no se escribe en ningún archivo del proyecto ni se repite en el chat. No uses otra voz ni entregues el video mudo, salvo que el usuario pida que no lleve voz.")
 ELEGIR_VOZ = (
@@ -60,7 +62,7 @@ def voz(elegida: str | None) -> str:
 
 def aviso_voz() -> str:
     return ("VOZ: ya está conectada la voz de Fish Audio que eligió el usuario." if hay_voz() else "VOZ: " + ELEGIR_VOZ if hay_fish() else
-            "VOZ: no hay clave de Fish Audio y sin ella no se puede seguir. Junto con el guion, hazle al usuario esta pregunta, tal cual, y espera su respuesta:\n\n" + PREGUNTA_VOZ + "\n\n" + COMO_CLAVE + "\nDespués: " + ELEGIR_VOZ)
+            "VOZ: no hay clave de Fish Audio y sin ella no se puede pasar del mock-up. Junto con el guion, hazle al usuario esta pregunta, tal cual, y espera su respuesta:\n\n" + PREGUNTA_VOZ + "\n\n" + COMO_CLAVE + "\nDespués: " + ELEGIR_VOZ)
 
 
 def respuesta(txt, que: str, como: str) -> str:
