@@ -174,6 +174,8 @@ def preparar(pieza: dict, *, calidad: str = "rapida", progreso=None) -> dict:
     try:
         from videostudio.voces import tomas
         gen = tomas.generador(voz_de(pieza) or None)
+        if voz_de(pieza) is None and gen.motor != "fish" and os.environ.get("DEVEYES_VOZ_LOCAL") != "1":
+            raise RuntimeError("falta conectar Fish Audio (tu clave)")
     except Exception as ex:
         return {"ok": False, "tomas": 0, "voces": buscar(pieza), "aviso": f"Sin voz: {str(ex)[:160]}. El video usa tiempos estimados."}
     n = MAX_TOMAS_FINAL if calidad == "final" else 1

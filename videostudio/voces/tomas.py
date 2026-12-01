@@ -455,6 +455,8 @@ def generador(voz=None, *, emocion: str | None = None, opciones: dict | None = N
     if not disp.get("ok"):
         raise VocesError(f"{m.nombre}: {disp.get('motivo')}")
     voz_motor = d.get("voz") or m.voz_defecto()
+    if m.id == "fish" and not voz_motor:
+        raise VocesError("Falta elegir la voz de Fish Audio")
     emo = (emocion or d.get("emocion")) if m.capacidades.get("emocion") else None
     op = {**(d.get("opciones") or {}), **(opciones or {})}
     extra = None

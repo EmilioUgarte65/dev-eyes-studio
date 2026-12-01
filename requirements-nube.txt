@@ -1,0 +1,15 @@
+# Lo mínimo para hacer videos animados con `python -m videostudio.paso` (Linux, la nube o una PC sin instalar la app).
+# Aparte hacen falta ffmpeg y un navegador (chromium, Edge o Chrome).
+-r requirements.txt
+numpy
+scipy
+numba
+soundfile
+psutil
+httpx
+requests
+lxml
+playwright
+trimesh
+fast-simplification
+networkx

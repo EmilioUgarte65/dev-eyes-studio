@@ -33,6 +33,7 @@ _FLAGS_COMUNES = ["--disable-background-timer-throttling", "--disable-renderer-b
                   "--disable-features=Translate,msEdgeSidebarV2,EdgeCollections,msShowCopilot,"
                   "CalculateNativeWinOcclusion,MediaRouter,OptimizationHints",
                   "--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none",
+                  *(["--no-sandbox", "--disable-dev-shm-usage"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []),      # contenedor sin otro usuario
                   "--disable-gpu-shader-disk-cache", "--deny-permission-prompts", "--no-default-browser-check"]
 _FLAGS = {
     "gpu": ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu-rasterization", "--enable-webgl",
@@ -50,10 +51,13 @@ def buscar_navegador() -> str | None:
                  os.path.join(base, "Google", "Chrome", "Application", "chrome.exe")]
     pw = os.path.join(os.environ.get("LOCALAPPDATA", ""), "ms-playwright")
     cand += sorted(glob.glob(os.path.join(pw, "chromium-*", "chrome-win*", "chrome.exe")), reverse=True)
+    if os.name != "nt":
+        base = os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or os.path.expanduser("~/.cache/ms-playwright")
+        cand += sorted(glob.glob(os.path.join(base, "chromium-*", "chrome-linux*", "chrome")), reverse=True)
     for c in cand:
         if c and os.path.isfile(c):
             return c
-    for n in ("msedge", "chrome", "chromium"):
+    for n in ("msedge", "chrome", "chromium", "google-chrome", "google-chrome-stable", "chromium-browser", "microsoft-edge"):
         p = shutil.which(n)
         if p:
             return p

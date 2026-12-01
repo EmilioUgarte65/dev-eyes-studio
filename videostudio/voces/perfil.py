@@ -9,7 +9,7 @@ Definición de una voz:
 Las predefinidas (narrador_estudio, m, n, narrador_mx, narrador_fish) existen siempre; si el usuario las edita, su versión se
 guarda en el perfil.
 
-Narrador predeterminado: `narrador_defecto()` -> "narrador_fish" (Fish Audio «09 Chica enérgica») cuando Fish tiene llave
+Narrador predeterminado: `narrador_defecto()` -> "narrador_fish" (la voz de Fish Audio que eligió el usuario) cuando Fish tiene llave
 y está activo; si no, "narrador_estudio" (Kokoro, local). `voces_del_perfil()` la marca con `predeterminada: True` y la pone
 primero, con una descripción que la IA lee en «Recursos › Voces».
 """
@@ -36,12 +36,9 @@ PREDEFINIDAS: dict[str, dict] = {
     "narrador_mx": {"nombre": "Narrador México (Piper)", "motor": "piper", "voz": "es_MX-ald-medium", "velocidad": 1.0,
                     "tono": 0.0, "emocion": "neutral", "efectos": [], "personaje": None,
                     "descripcion": "Acento mexicano (Piper es_MX ald)"},
-    "narrador_fish": {"nombre": "Chica enérgica (Fish)", "motor": "fish", "voz": "35929683c49c4ec0bf779dc07d22620b",
-                      "velocidad": 1.1, "tono": 0.0, "emocion": "neutral", "efectos": [], "personaje": None,
-                      "descripcion": "Voz oficial de las promos (Fish Audio «09 Chica enérgica»): locutora joven, natural y "
-                                     "enérgica, español de México. Emoción POR FRASE con `emocion` o una etiqueta al inicio "
-                                     "del texto: excited, shouting, curious, confident, proud, whispering (no se lee en voz "
-                                     "alta); para dirección, más formal con confident. Usa la cuenta de Fish del usuario"},
+    "narrador_fish": {"nombre": "Mi voz de Fish Audio", "motor": "fish", "voz": None, "velocidad": 1.0, "tono": 0.0, "emocion": "neutral", "efectos": [],
+                      "personaje": None, "descripcion": "La voz que eligió el usuario en Fish Audio. Emoción POR FRASE con `emocion` o una etiqueta al inicio "
+                                                        "del texto: excited, shouting, curious, confident, proud, whispering (no se lee en voz alta)"},
 }
 NARRADOR_LOCAL = "narrador_estudio"
 NARRADOR_FISH = "narrador_fish"

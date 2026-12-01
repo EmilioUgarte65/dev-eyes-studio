@@ -18,7 +18,7 @@ TMP = tempfile.mkdtemp(prefix="deveyes_voces_test_")
 os.environ["DEVEYES_PERFILES_DIR"] = os.path.join(TMP, "perfiles")
 os.environ["DEVEYES_CACHE_VOCES"] = os.path.join(TMP, "cache")
 os.environ["DEVEYES_VOCES_PRUEBA"] = "1"
-os.environ["DEVEYES_FISH_RESPALDO"] = ""   # sin la llave real de Fish (~/.dexter/tts.json): pruebas herméticas
+os.environ["DEVEYES_FISH_RESPALDO"] = ""   # sin la llave real de Fish: pruebas herméticas
 os.environ.pop("ELEVENLABS_API_KEY", None)
 
 from videostudio import voces  # noqa: E402

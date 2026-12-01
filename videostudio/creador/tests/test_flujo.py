@@ -37,7 +37,8 @@ class ChatTest(unittest.TestCase):
         q = mock.patch.object(maqueta, "crear", return_value={"codigo": "function toma(x,i,U){}", "imagen": b"jpg", "puntaje": 8.0, "problemas": []})
         self.mq = q.start()
         self.addCleanup(q.stop)
-        for q in (mock.patch.object(api, "_en_hilo", lambda a, b, txt, fn: (fn(), api._trabajos.pop(a, None))), mock.patch.object(api, "_chat_de", lambda _p: self.c)):
+        from videostudio import aprobaciones
+        for q in (mock.patch.object(aprobaciones, "hay_voz", return_value=True), mock.patch.object(api, "_en_hilo", lambda a, b, txt, fn: (fn(), api._trabajos.pop(a, None))), mock.patch.object(api, "_chat_de", lambda _p: self.c)):
             q.start()
             self.addCleanup(q.stop)
 
@@ -172,8 +173,20 @@ class McpTest(unittest.TestCase):
 
     def test_mockup(self):
         from videostudio.lienzo import maqueta
-        with mock.patch.object(maqueta, "revisada", return_value=(b"jpg", ["escena 1: «x» no se lee"])):
-            r = self._llamar("ver_mockup", guion=GUION, codigo="function toma(x, i, U) { U.fondo(U.pal[0]); }")
+        from videostudio import aprobaciones as A
+        cod = "function toma(x, i, U) { U.fondo(U.pal[0]); }"
+        mcp_server._maquetas.clear()
+        with mock.patch.object(maqueta, "revisada", return_value=(b"jpg", [])), mock.patch.object(mcp_server, "_carpeta_muestras", return_value=tempfile.mkdtemp()), mock.patch.object(A, "hay_fish", return_value=False):
+            self.assertIn("no ha autorizado el guion", self._llamar("ver_mockup", guion=GUION, codigo=cod)["content"][0]["text"])
+            t = self._llamar("ver_mockup", guion=GUION, codigo=cod, respuesta_guion="sí")["content"][0]["text"]
+            self.assertIn("Créala tú", t)
+            self.assertIn("fish.audio", t)
+            self.assertIn("conectar_voz", self._llamar("ver_mockup", guion=GUION, codigo=cod, respuesta_guion="sí", voz="fish")["content"][0]["text"])
+            self.assertIn("ALTO", self._llamar("ver_mockup", guion=GUION, codigo=cod, respuesta_guion="sí", voz="sin_voz", ensenar=True)["content"][0]["text"])
+            mcp_server._voces.clear()
+        self.assertEqual(len(mcp_server._maquetas), 1)
+        with mock.patch.object(maqueta, "revisada", return_value=(b"jpg", ["escena 1: «x» no se lee"])), mock.patch.object(mcp_server, "_carpeta_muestras", return_value=tempfile.mkdtemp()), mock.patch.object(A, "hay_fish", return_value=True), mock.patch.object(A, "hay_voz", return_value=True):
+            r = self._llamar("ver_mockup", guion=GUION, codigo=cod, respuesta_guion="sí", ensenar=True)
             self.assertIn("escena 1: «x» no se lee", r["content"][0]["text"])
             self.assertEqual([c["type"] for c in r["content"]], ["text", "image"])
         self.assertTrue(self._llamar("ver_mockup", guion=GUION, codigo="function toma(){fetch('x')}")["isError"])
@@ -181,32 +194,39 @@ class McpTest(unittest.TestCase):
 
     def test_pelicula(self):
         from videostudio import lienzo
-        with mock.patch.object(lienzo, "revisar_cuadros", return_value=(b"jpg", ["2.0 s: «x» queda tapado"])), mock.patch.object(mv, "preparar_voz", return_value={}), \
-                mock.patch("webbrowser.open") as ab, mock.patch.object(mv, "renderizar", return_value={}) as rd:
+        with mock.patch.object(lienzo, "revisar_cuadros", return_value=(b"jpg", ["2.0 s: «x» queda tapado"])), mock.patch.object(mv, "preparar_voz", return_value={"ok": True}) as pv, \
+                mock.patch.object(mcp_server, "_carpeta_muestras", return_value=tempfile.mkdtemp()), mock.patch.object(mv, "renderizar", return_value={}) as rd:
             ej = open(os.path.join(lienzo.AQUI, "ejemplo.js"), encoding="utf-8").read()
             mcp_server._vistas.clear()
             mcp_server._vueltas.clear()
             self.assertIn("no se ha visto", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])
+            mcp_server._maquetas.clear()
+            self.assertIn("no ha visto el mock-up", self._llamar("ver_pelicula", guion=GUION, codigo=ej)["content"][0]["text"])
+            mcp_server._maquetas.add(mcp_server._que({"guion": GUION}))
+            self.assertIn("no ha autorizado el mock-up", self._llamar("ver_pelicula", guion=GUION, codigo=ej)["content"][0]["text"])
             with mock.patch.object(mcp_server, "_juez", return_value={"nota": 5.0, "problemas": ["el cono está al revés"]}):
-                self.assertIn("el cono está al revés", self._llamar("ver_pelicula", guion=GUION, codigo=ej)["content"][0]["text"])
-            self.assertIn("queda tapado", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])      # con defectos medidos no hay MP4
-            mcp_server._vistas[mcp_server._huella({"guion": GUION, "codigo": ej})]["medido"] = []
-            self.assertIn("primera versión", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])
-            mcp_server._vistas[mcp_server._huella({"guion": GUION, "codigo": ej})]["n"] = 2
-            self.assertIn("5.0 de 10", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])
+                self.assertIn("el cono está al revés", self._llamar("ver_pelicula", guion=GUION, codigo=ej, respuesta_mockup="me gusta")["content"][0]["text"])
+            v = mcp_server._vistas[mcp_server._huella({"guion": GUION, "codigo": ej})]
+            self.assertIn("no ha visto la vista previa", self._llamar("crear_video", guion=GUION, codigo=ej, respuesta_previa="dale")["content"][0]["text"])
+            v["enseñada"] = True
+            self.assertIn("no ha autorizado la vista previa", self._llamar("crear_video", guion=GUION, codigo=ej)["content"][0]["text"])
+            self.assertIn("queda tapado", self._llamar("crear_video", guion=GUION, codigo=ej, respuesta_previa="dale")["content"][0]["text"])      # con defectos medidos no hay MP4
+            v["medido"] = []
+            self.assertIn("5.0 de 10", self._llamar("crear_video", guion=GUION, codigo=ej, respuesta_previa="dale")["content"][0]["text"])
             self.assertIn("no se ha visto", self._llamar("crear_video", guion=GUION, codigo=ej + "//otro")["content"][0]["text"])
             rd.assert_not_called()
-            self.assertIn("de antemano no cuenta", self._llamar("crear_video", guion=GUION, codigo=ej, aceptada=True)["content"][0]["text"])
-            mcp_server._vistas[mcp_server._huella({"guion": GUION, "codigo": ej})]["enseñada"] = True
             with mock.patch.object(mcp_server, "_nombre_archivo", return_value="x.mp4"), mock.patch("videostudio.lienzo.objetos.guardar_de", return_value=[]):
-                self.assertFalse(self._llamar("crear_video", guion=GUION, codigo=ej, aceptada=True)["isError"])
+                self.assertFalse(self._llamar("crear_video", guion=GUION, codigo=ej, aceptada=True, respuesta_previa="dale")["isError"])
             rd.assert_called_once()
             self.assertIn("falta «guion»", self._llamar("ver_mockup", codigo="x")["content"][0]["text"])
-            r = self._llamar("ver_pelicula", guion=GUION, codigo=open(os.path.join(lienzo.AQUI, "ejemplo.js"), encoding="utf-8").read(), abrir=True)
+            r = self._llamar("ver_pelicula", guion=GUION, codigo=open(os.path.join(lienzo.AQUI, "ejemplo.js"), encoding="utf-8").read(), ensenar=True, respuesta_mockup="va")
             self.assertFalse(r["isError"], r)
             self.assertEqual([c["type"] for c in r["content"]], ["text", "image"])
             self.assertNotIn("structuredContent", r)                     # el código no viaja a la página del cliente
-            ab.assert_called_once()
+            self.assertIn("VIDEO DE MUESTRA", r["content"][0]["text"])
+            pv.return_value = {"ok": False, "aviso": "sin red"}
+            self.assertIn("no se pudo generar", self._llamar("ver_pelicula", guion=GUION, codigo=ej, respuesta_mockup="va")["content"][0]["text"])
+            pv.return_value = {"ok": True}
             self.assertTrue(self._llamar("ver_pelicula", guion=GUION, codigo="function cuadro(){fetch('x')}")["isError"])
         with mock.patch.object(mv, "preparar_voz"):
             self.assertIn("TIEMPOS REALES", self._llamar("guia_de_lienzo", guion=GUION)["content"][0]["text"])

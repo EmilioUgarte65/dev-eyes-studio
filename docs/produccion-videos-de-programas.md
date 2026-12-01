@@ -119,7 +119,7 @@ final** (R16). Sin tiempos muertos (R3).
 
 ### 1.5 Voz
 
-- **Una voz de marca** elegida por el usuario con muestras (en VideoStudio, Fish Audio; por defecto «Chica
+- **Una voz de marca** elegida por el usuario con muestras (en VideoStudio, Fish Audio; por defecto «la que elija
   enérgica», ver `docs/voces.md`). Si ninguna muestra le gusta, se buscan mejores (R43). **Nunca** voces robóticas ni
   edge-tts (R42, R47).
 - **Una etiqueta de emoción por frase**, al inicio: `[excited]`, `[shouting]`, `[confident]`, `[curious]`,

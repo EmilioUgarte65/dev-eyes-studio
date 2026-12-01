@@ -1,5 +1,8 @@
 # Dev-eyes Studio
 
+> **¿Eres una IA y te pidieron un video con este repositorio?** Lee y sigue [AGENTS.md](AGENTS.md) antes de hacer nada: son 4 entregas
+> (guion → imagen del mock-up → video de muestra → video final) y en cada una te detienes a que el usuario la autorice. La voz (Fish Audio) la conecta el usuario.
+
 Editor de video local para Windows con IA: arrastras tus grabaciones, música y logo, platicas con la IA (Claude
 Code o Codex) y arma un video editable (línea de tiempo tipo Premiere/CapCut, efectos, textos, animación 2D,
 voces, subtítulos) que se exporta a MP4 o a un proyecto de Premiere / DaVinci Resolve. La interfaz es una página
@@ -97,7 +100,7 @@ primera vez.
   de las promos). Las claves se escriben en Ajustes y se guardan cifradas con DPAPI.
 - **Voz Fish Audio** ([docs/voces.md](docs/voces.md) §9): en **Voces › Motores › Fish Audio** pega la llave,
   actívalo y «Probar llave» (se guarda con DPAPI en `fish.key`; también vale `DEVEYES_FISH_KEY` o, como respaldo,
-  `~/.dexter/tts.json` campo `fish_api_key`). Con la llave, la voz `narrador_fish` («Chica enérgica») pasa a ser la
+  `el archivo de `DEVEYES_FISH_RESPALDO`` campo `fish_api_key`). Con la llave, la voz `narrador_fish` (la voz que elija el usuario) pasa a ser la
   **predeterminada** para narrar: la IA la ve en su lista de voces, pone la emoción por frase (`[excited]`,
   `[shouting]`…) y la app elige la mejor de 3 tomas con whisper (~45 s por frase la primera vez). Sin llave se usa
   Kokoro (local). El modelo `s2.1-pro-free` es de uso justo para pruebas: confirma tu plan si publicas mucho.

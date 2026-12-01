@@ -77,10 +77,10 @@ description: Hacer o editar videos con Dev-eyes Studio (anuncios, promos, videos
 No es un programa que se maneje con el raton: se usa con las herramientas del servidor MCP `dev-eyes-studio`. No uses control de escritorio, navegador ni terminal.
 
 Video animado (en este orden, sin saltarte pasos):
-1. `guia_de_guion` -> escribe el guion -> `revisar_guion` -> ensenaselo al usuario en una tabla y espera su visto bueno.
-2. `guia_de_lienzo` con `mockup: true` -> escribe `toma` -> `ver_mockup`. Mira la imagen, corrige los defectos medidos y lo que veas mal (2 o 3 vueltas). Ensenaselo y espera a que lo autorice.
+1. `guia_de_guion` -> escribe el guion -> `revisar_guion` -> ensenaselo al usuario en una tabla. Si `revisar_guion` dice que no hay clave de Fish Audio, preguntale ahi mismo como conectarla: que te pegue su clave o que tu la crees con tu navegador (el pone contrasena, codigos y acepta terminos; tu tomas la clave y la mandas en `conectar_voz`). La voz la elige el: `elegir_voz` busca opciones con liga para oirlas y guarda la que diga. Ninguna viene puesta. Termina tu turno y espera.
+2. `guia_de_lienzo` con `mockup: true` -> escribe `toma` -> `ver_mockup`. Mira la imagen, corrige los defectos medidos y lo que veas mal (2 o 3 vueltas). Cuando te convenza, llamalo con `ensenar: true` y pon LA IMAGEN en el chat. Termina tu turno y espera a que lo autorice.
 3. `componer_musica` (sin partitura te ensena; con partitura la mide).
-4. `guia_de_lienzo` con el guion -> escribe `cuadro` -> `ver_pelicula`. Corrige hasta que no haya defectos y cada cuadro parezca cartel. Con `abrir: true` la ve el usuario; espera su visto bueno.
+4. `guia_de_lienzo` con el guion -> escribe `cuadro` -> `ver_pelicula`. Corrige hasta que no haya defectos y cada cuadro parezca cartel. Con `ensenar: true` sale un video de muestra con voz y musica; entregaselo en el chat, termina tu turno y espera su visto bueno.
 5. `crear_video` con el MISMO guion y codigo que se vio (si se niega, arregla el codigo y vuelve al paso 4; nunca cambies de camino) y, mientras conteste «en_curso», `resultado_trabajo`. Da la ruta del MP4.
 
 Pasa en `archivos` todo lo que el usuario de o nombre por su ruta: fotos, SVG, modelos 3D, videos, letras o carpetas.

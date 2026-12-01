@@ -4,7 +4,7 @@
 **API:** `/api/voces/*` (`videostudio/voces/api.py`) · **Dependencias:** `requirements-voces.txt` ·
 **Pruebas:** `python -m unittest videostudio.voces.tests.test_voces` (23 pruebas), `…test_fish` (16) y `…test_tomas` (12)
 
-> **9-nov-2026: Fish Audio y elección de tomas.** La voz de las promos es Fish Audio «09 Chica enérgica» (motor `fish`,
+> **9-nov-2026: Fish Audio y elección de tomas.** La voz de las promos es Fish Audio (la voz que elija el usuario) (motor `fish`,
 > voz del perfil `narrador_fish`), que pasa a ser la **narradora predeterminada** cuando hay llave. `voces/tomas.py` pide
 > varias tomas por frase y se queda con la mejor (whisper). Todo en el §9.
 
@@ -57,7 +57,7 @@ vuelve a sintetizar.
 | **Piper** (`piper-tts` 1.8, OHF-Voice/piper1-gpl) | **GPL-3.0** (el repo MIT de rhasspy se archivó en oct-2025) / voces aparte | Sí: el audio generado no queda bajo la GPL. Uso interno sin problema. Si algún día se **distribuye** la app a terceros con Piper dentro, hay que cumplir la GPL o quitar este motor | **es_MX**: `ald` (dataset Unlicense, dominio público; afinado desde es_ES davefx) y `claude` (la ficha dice apache-2.0, pero el dataset sale de un Space de HF sin origen documentado: **usar con cautela**, se prefiere `ald`) | **Implementado** |
 | **Chatterbox multilingüe** (Resemble AI) | **MIT** | Sí | Sí (23 idiomas), con emoción (`exaggeration`) y clonación zero-shot. Trae la marca de agua PerTh | **Adaptador opcional, no instalado** (ver §2.3) |
 | ElevenLabs (API) | Servicio de pago | Solo en planes de pago (el plan gratis exige atribución y no permite uso comercial) | Sí (`eleven_multilingual_v2`) | **Adaptador opcional, desactivado sin clave** |
-| **Fish Audio** (API, 9-nov-2026) | Servicio en la nube | Según el plan de la cuenta del usuario (la que ya paga). `s2.1-pro-free` cuesta $0 con «uso justo» para desarrollo | Sí: «09 Chica enérgica», es-MX, con etiquetas de emoción | **Implementado** (la voz de las promos; ver §9) |
+| **Fish Audio** (API, 9-nov-2026) | Servicio en la nube | Según el plan de la cuenta del usuario (la que ya paga). `s2.1-pro-free` cuesta $0 con «uso justo» para desarrollo | Sí: la voz elegida, es-MX, con etiquetas de emoción | **Implementado** (la voz de las promos; ver §9) |
 | XTTS-v2 (Coqui) | Coqui Public Model License | **No** (solo uso no comercial) | Sí | **Descartado** |
 | F5-TTS | Código MIT, pero los **pesos** preentrenados son CC-BY-NC (dataset Emilia) | **No** | Sí | **Descartado** |
 
@@ -123,7 +123,7 @@ si se editan, su versión queda en el perfil y se puede **restaurar**:
 | `m` (personaje **M**) | Kokoro, mezcla `em_santa` 0.6 + `em_alex` 0.4 | tono −2, alegre, 8-bit suave |
 | `n` (personaje **N**) | Kokoro `ef_dora` | tono +3, velocidad 1.1, emocionado, caricatura 0.5 |
 | `narrador_mx` | Piper `es_MX-ald-medium` | acento mexicano |
-| `narrador_fish` | Fish Audio `35929683c49c4ec0bf779dc07d22620b` («09 Chica enérgica») | velocidad 1.1, neutral (la emoción va por frase) |
+| `narrador_fish` | Fish Audio: la voz que elija cada usuario | velocidad 1.0, neutral (la emoción va por frase) |
 
 **Narradora predeterminada** (`perfil.narrador_defecto()`): `narrador_fish` si Fish tiene llave y está activo (y no se
 borró del perfil); si no, `narrador_estudio`. `voces_del_perfil()` agrega `disponible` y `predeterminada` a cada voz y pone la
@@ -329,7 +329,7 @@ Con la voz de Fish conviene pedir la **mejor de N tomas**: el mismo endpoint ace
 
 ## 9. Fish Audio: la voz de las promos (9-nov-2026)
 
-El usuario eligió **Fish Audio «09 Chica enérgica»** para todos los videos (nada robótico, nunca edge-tts). Es el servicio
+El usuario eligió **Fish Audio (la voz que elija el usuario)** para todos los videos (nada robótico, nunca edge-tts). Es el servicio
 que ya paga, así que VideoStudio lo usa directo. Archivos: `voces/motores/fish.py` (motor), `voces/tomas.py` (elección de
 tomas), `voces/perfil.py` (`narrador_fish` y la predeterminada), `voces/api.py` y la tarjeta en `voces_panel.js`.
 
@@ -341,7 +341,7 @@ La llave se busca en este orden y gana la primera que exista:
    usuario de Windows, con `ajustes/sistema._dpapi`). Se guarda desde Voces › Motores › Fish Audio o con
    `POST /api/voces/fish {"clave": "..."}`;
 2. variable de entorno `DEVEYES_FISH_KEY`;
-3. respaldo: `~/.dexter/tts.json`, campo `fish_api_key` (`DEVEYES_FISH_RESPALDO` cambia la ruta; vacía = sin respaldo).
+3. respaldo: `el archivo de `DEVEYES_FISH_RESPALDO``, campo `fish_api_key` (`DEVEYES_FISH_RESPALDO` cambia la ruta; vacía = sin respaldo).
 
 La llave **nunca** se devuelve por la API (solo `configurada: true/false` y de dónde salió, `clave_de`), no se guarda en
 el objeto del motor, no aparece en errores ni registros (si el servidor la repite en un error, se tapa con `***`) y no se
@@ -362,7 +362,7 @@ WAV (o MP3 con `opciones={"formato": "mp3"}`); se lee con soundfile (o ffmpeg) y
 - Timeouts: 15 s para conectar, 120 s para leer.
 - **Reintentos:** 429 y 5xx, y fallas de red, hasta 3 veces más con espera de 3, 6 y 12 s (Fish no manda `Retry-After`).
   401 (llave), 402 (saldo) y 403 (permiso) no se reintentan y dan un mensaje claro.
-- **Voces:** «09 Chica enérgica» de fábrica, más las propias de `fish.json`, más las de tu cuenta (`GET /model?self=true`,
+- **Voces:** ninguna de fábrica; las propias de `fish.json`, más las de tu cuenta (`GET /model?self=true`,
   endpoint verificado; se guardan 10 minutos y, si falla, queda la lista manual). Las voces públicas de Fish no se listan:
   se agregan a mano por su `reference_id` (en fish.audio, la liga de la voz).
 - Fish no devuelve tiempos de palabras: el núcleo los estima (o `alinear="whisper"`), y la elección de tomas los saca de

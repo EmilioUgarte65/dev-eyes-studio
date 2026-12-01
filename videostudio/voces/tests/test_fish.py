@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Pruebas del motor Fish Audio: python -m unittest videostudio.voces.tests.test_fish
 Sin red: todo pasa por httpx.MockTransport. Perfil, caché, Ajustes y el archivo de respaldo son temporales (nunca se
-lee el ~/.dexter/tts.json real). Comprueban la forma de la petición, el orden de la llave, que la llave no aparezca en
+lee el respaldo real). Comprueban la forma de la petición, el orden de la llave, que la llave no aparezca en
 errores, registros, repr ni respuestas, los reintentos y la voz predeterminada del perfil."""
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import unittest
 import numpy as np
 
 TMP = tempfile.mkdtemp(prefix="deveyes_fish_test_")
-RESPALDO = os.path.join(TMP, "dexter", "tts.json")
+RESPALDO = os.path.join(TMP, "otro", "tts.json")
 os.environ["DEVEYES_PERFILES_DIR"] = os.path.join(TMP, "perfiles")
 os.environ["DEVEYES_CACHE_VOCES"] = os.path.join(TMP, "cache")
 os.environ["DEVEYES_CONFIG"] = os.path.join(TMP, "ajustes", "config.json")
@@ -34,6 +34,7 @@ from videostudio.voces.motores import fish as F  # noqa: E402
 from videostudio.voces.util import FFMPEG, VocesError  # noqa: E402
 
 LLAVE = "fk-SECRETA-0123456789abcdef0123"
+VOZ = "0123456789abcdef0123456789abcdef"
 EN_WINDOWS = sys.platform == "win32"
 
 
@@ -96,6 +97,15 @@ def tearDownModule():
     shutil.rmtree(TMP, ignore_errors=True)
 
 
+def tomas_generador():
+    from videostudio.voces import tomas
+    os.environ["DEVEYES_FISH_KEY"] = LLAVE
+    try:
+        return tomas.generador("narrador_fish")
+    finally:
+        os.environ.pop("DEVEYES_FISH_KEY")
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.esperas = []
@@ -109,6 +119,7 @@ class Base(unittest.TestCase):
             os.remove(F._ruta_cfg())
         except OSError:
             pass
+        F.config_guardar(voz_defecto=VOZ)
 
     def tearDown(self):
         F._dormir = self._dormir
@@ -192,8 +203,8 @@ class TestPeticion(Base):
         srv = Servidor().usar()
         voces.voz("Hola, esto es una prueba.", "narrador_fish")
         cuerpo = json.loads(srv.peticiones[-1].content)
-        self.assertEqual(cuerpo["reference_id"], F.VOZ_DEFECTO)
-        self.assertEqual(cuerpo["prosody"]["speed"], 1.1)
+        self.assertEqual(cuerpo["reference_id"], VOZ)
+        self.assertEqual(cuerpo["prosody"]["speed"], 1.0)
         self.assertEqual(cuerpo["text"], "Hola, esto es una prueba.")     # neutral: sin etiqueta
         voces.voz("[curious] ¿Quién llega primero?", "narrador_fish", emocion="emocionado")
         self.assertEqual(json.loads(srv.peticiones[-1].content)["text"], "[curious] ¿Quién llega primero?")
@@ -310,21 +321,25 @@ class TestLlaveNoSeFiltra(Base):
 
 class TestVocesYPerfil(Base):
     def test_voces_de_fabrica_propias_y_cuenta(self):
-        self.assertEqual([v["reference_id"] for v in F.config()["voces"]], [F.VOZ_DEFECTO])
+        os.remove(F._ruta_cfg())
+        self.assertEqual((F.config()["voces"], F.config()["voz_defecto"]), ([], None))      # ninguna viene puesta
+        with self.assertRaises(VocesError):
+            tomas_generador()
+        F.config_guardar(voz_defecto=VOZ)
         F.config_guardar(voces=[{"nombre": "Formal", "reference_id": "formal0123456789", "descripcion": "dirección"}])
-        self.assertEqual([v["de"] for v in F.config()["voces"]], ["fabrica", "propia"])
+        self.assertEqual([v["de"] for v in F.config()["voces"]], ["propia"])
         with self.assertRaises(VocesError):
             F.config_guardar(voces=[{"nombre": "x", "reference_id": "no válido!"}])
-        self.assertEqual(len(motores.motor("fish").voces()), 2)          # sin llave: solo la lista manual
+        self.assertEqual(len(motores.motor("fish").voces()), 1)          # sin llave: solo la lista manual
         os.environ["DEVEYES_FISH_KEY"] = LLAVE
         srv = Servidor().usar()
         ids = [v["id"] for v in motores.motor("fish").voces()]
-        self.assertEqual(ids, [F.VOZ_DEFECTO, "formal0123456789", "cuenta0123456789"])
+        self.assertEqual(ids, ["formal0123456789", "cuenta0123456789"])
         req = srv.peticiones[-1]
         self.assertEqual((req.url.path, req.url.params["self"], req.url.params["page_size"]), ("/model", "true", "50"))
         Servidor(modelos=lambda req: httpx.Response(500, json={})).usar()      # la cuenta falla: queda la manual
-        self.assertEqual(len(motores.motor("fish").voces()), 2)
-        self.assertEqual(motores.motor("fish").voz_defecto(), F.VOZ_DEFECTO)
+        self.assertEqual(len(motores.motor("fish").voces()), 1)
+        self.assertEqual(motores.motor("fish").voz_defecto(), VOZ)
 
     def test_narrador_predeterminado(self):
         self.assertEqual(perfil.narrador_defecto(), "narrador_estudio")

@@ -45,6 +45,9 @@ def buscar_navegador() -> str | None:
                  os.path.join(base, "Google", "Chrome", "Application", "chrome.exe")]
     pw = os.path.join(os.environ.get("LOCALAPPDATA", ""), "ms-playwright")
     cand += sorted(glob.glob(os.path.join(pw, "chromium-*", "chrome-win*", "chrome.exe")), reverse=True)
+    if os.name != "nt":
+        base = os.environ.get("PLAYWRIGHT_BROWSERS_PATH") or os.path.expanduser("~/.cache/ms-playwright")
+        cand += sorted(glob.glob(os.path.join(base, "chromium-*", "chrome-linux*", "chrome")), reverse=True)
     for c in cand:
         if c and os.path.isfile(c):
             return c

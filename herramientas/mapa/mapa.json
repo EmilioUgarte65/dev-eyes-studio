@@ -442,6 +442,17 @@
  ],
  "recetas": [
   {
+   "titulo": "Cambiar lo que la IA tiene que enseñarle al usuario antes de exportar (guion, mock-up, vista previa) o la pregunta de la voz",
+   "area": "motores",
+   "donde": "`videostudio/aprobaciones.py` (textos y reglas, iguales para el conector y la terminal). Las instrucciones que lee una IA con solo la liga del repo están en `AGENTS.md`; las de ChatGPT, en `conectar.py` (HABILIDAD).",
+   "archivos": [
+    "videostudio/aprobaciones.py#PREGUNTA_VOZ",
+    "videostudio/paso.py#ORDENES",
+    "videostudio/mcp_server.py#def _ver_mockup"
+   ],
+   "despues": "Prueba `videostudio.tests.test_paso` y `videostudio.creador.tests.test_flujo`; vuelve a correr `conectar-chatgpt.bat` si cambiaste HABILIDAD."
+  },
+  {
    "titulo": "Cambiar el límite de trabajadores o de memoria al renderizar",
    "area": "motores",
    "donde": "Variable `DEVEYES_MAX_CONCURRENCIA` (1 a 4) o la constante `MAX_HEAP_NODE_MB`.",

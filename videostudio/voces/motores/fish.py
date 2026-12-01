@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Fish Audio (nube): la voz de las promos épicas, «09 Chica enérgica», con etiquetas de emoción por frase.
+"""Fish Audio (nube): la voz que elija cada usuario, con etiquetas de emoción por frase. Ninguna viene puesta.
 
     from videostudio.voces import voz
     r = voz("[excited] ¡Esto es Dev-eyes Studio!", "narrador_fish")      # voz del perfil (motor fish)
-    r = voz("¡Aguas!", {"motor": "fish", "emocion": "shouting"})         # en línea: voz por defecto + [shouting]
+    r = voz("¡Aguas!", {"motor": "fish", "emocion": "shouting"})         # en línea: la voz elegida + [shouting]
 
     from videostudio.voces.motores import fish
     fish.config()                       # {configurada, activo, disponible, clave_de, modelo, velocidad, voz_defecto, voces}
@@ -13,8 +13,7 @@
 Llave (en este orden; la primera que exista gana):
   1. Ajustes de VideoStudio: `<carpeta de config>\\fish.key`, cifrada con DPAPI (`ajustes.sistema._dpapi`);
   2. variable de entorno `DEVEYES_FISH_KEY`;
-  3. respaldo: `~/.dexter/tts.json`, campo `fish_api_key` (el servicio que el usuario ya paga).
-     `DEVEYES_FISH_RESPALDO` cambia esa ruta (vacía = sin respaldo; lo usan las pruebas).
+  3. respaldo: el JSON que diga `DEVEYES_FISH_RESPALDO`, campo `fish_api_key` (sin esa variable no hay respaldo).
 La llave nunca se imprime, no se guarda en el objeto del motor y no aparece en errores, registros ni respuestas.
 
 Endpoints usados (verificados en docs.fish.audio el 9-nov-2026):
@@ -27,6 +26,7 @@ Fish no devuelve tiempos de palabras: el núcleo los estima o usa whisper; `voce
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 import logging
@@ -42,11 +42,9 @@ from .base import Motor, Sintesis
 BASE = "https://api.fish.audio"
 MODELO = "s2.1-pro-free"                   # el de TV: gratis (uso justo)
 MODELOS = ("s2.1-pro-free", "s2.1-pro", "s2-pro", "s1", "drama-3")   # Fish manda lo desconocido a s2.1-pro (de pago)
-VOZ_DEFECTO = "35929683c49c4ec0bf779dc07d22620b"   # «09 Chica enérgica»
-VELOCIDAD = 1.1
+VELOCIDAD = 1.0
+_NO_SUGERIR = {"240b987161e4fbf8"}          # sha256 de voces que son de alguien: nunca se proponen
 SR_PEDIDO = 44100                          # WAV de Fish: 8000–44100; se remuestrea a 48 kHz (util.SR)
-VOCES_FABRICA = [{"nombre": "09 Chica enérgica", "reference_id": VOZ_DEFECTO,
-                  "descripcion": "Locutora joven y enérgica, español de México; la voz oficial de las promos épicas"}]
 # emociones del núcleo -> etiqueta de Fish S2 (entre corchetes, no se lee en voz alta)
 ETIQUETA_DE_EMOCION = {"alegre": "happy", "emocionado": "excited", "triste": "sad", "enojado": "angry",
                        "calmado": "calm", "misterioso": "whispering"}
@@ -70,10 +68,7 @@ def _ruta_clave() -> str:
 
 
 def _ruta_respaldo() -> str | None:
-    r = os.environ.get("DEVEYES_FISH_RESPALDO")
-    if r is not None:
-        return r or None
-    return os.path.join(os.path.expanduser("~"), ".dexter", "tts.json")
+    return os.environ.get("DEVEYES_FISH_RESPALDO") or None
 
 
 def _leer_clave() -> tuple[str, str | None]:
@@ -82,8 +77,10 @@ def _leer_clave() -> tuple[str, str | None]:
         with open(_ruta_clave(), "rb") as fh:
             datos = fh.read()
         if datos:
-            from videostudio.ajustes.sistema import _dpapi
-            k = _dpapi(datos, False).decode("utf-8").strip()
+            if os.name == "nt":
+                from videostudio.ajustes.sistema import _dpapi
+                datos = _dpapi(datos, False)
+            k = datos.decode("utf-8").strip()
             if k:
                 return k, "ajustes"
     except FileNotFoundError:
@@ -106,15 +103,18 @@ def _guardar_clave(clave: str) -> None:
     clave = clave.strip()
     if len(clave) < 16 or any(c.isspace() for c in clave):
         raise VocesError("La llave de Fish Audio no parece válida (pega solo la llave, sin espacios)")
-    from videostudio.ajustes.sistema import _dpapi
-    try:
-        cifrada = _dpapi(clave.encode("utf-8"), True)
-    except Exception:  # noqa: BLE001 - sin DPAPI (no Windows) no se guarda en claro: se pide usar DEVEYES_FISH_KEY
-        raise VocesError("No se pudo cifrar la llave en este equipo; usa la variable DEVEYES_FISH_KEY") from None
+    if os.name == "nt":
+        from videostudio.ajustes.sistema import _dpapi
+        try:
+            cifrada = _dpapi(clave.encode("utf-8"), True)
+        except Exception:  # noqa: BLE001 - en Windows nunca se guarda en claro: se pide usar DEVEYES_FISH_KEY
+            raise VocesError("No se pudo cifrar la llave en este equipo; usa la variable DEVEYES_FISH_KEY") from None
+    else:                                    # Linux: archivo de la persona, solo ella lo lee (0600), fuera del proyecto
+        cifrada = clave.encode("utf-8")
     ruta = _ruta_clave()
     os.makedirs(os.path.dirname(ruta), exist_ok=True)
     tmp = ruta + ".tmp"
-    with open(tmp, "wb") as fh:
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as fh:
         fh.write(cifrada)
     os.replace(tmp, ruta)
 
@@ -137,11 +137,9 @@ def _ruta_cfg() -> str:
 
 
 def _voces_cfg(c: dict) -> list[dict]:
-    """De fábrica + propias (una propia con el mismo reference_id reemplaza a la de fábrica). `de`: fabrica | propia."""
+    """Las que agregó el usuario."""
     propias = [v for v in (c.get("voces") or []) if isinstance(v, dict) and v.get("reference_id")]
-    ids = {v["reference_id"] for v in propias}
-    return ([{**v, "de": "fabrica"} for v in VOCES_FABRICA if v["reference_id"] not in ids]
-            + [{**v, "de": "propia"} for v in propias])
+    return [{**v, "de": "propia"} for v in propias]
 
 
 def config() -> dict:
@@ -151,7 +149,7 @@ def config() -> dict:
     activo = bool(c.get("activo", True))
     return {"configurada": bool(k), "activo": activo, "disponible": bool(k) and activo, "clave_de": de,
             "modelo": c.get("modelo") or MODELO, "velocidad": float(c.get("velocidad") or VELOCIDAD),
-            "voz_defecto": c.get("voz_defecto") or VOZ_DEFECTO, "voces": _voces_cfg(c), "modelos": list(MODELOS)}
+            "voz_defecto": c.get("voz_defecto") or None, "voces": _voces_cfg(c), "modelos": list(MODELOS)}
 
 
 def config_guardar(activo: bool | None = None, clave: str | None = None, modelo: str | None = None,
@@ -310,6 +308,40 @@ def voces_de_la_cuenta(limite: int = 50) -> list[dict]:
     return list(out)
 
 
+def conectar(clave: str) -> dict:
+    """Prueba la clave y solo si funciona la guarda (una mala no borra la que ya servía). No gasta."""
+    try:
+        _pedir("GET", "/model", clave=str(clave).strip(), reintentos=1, params={"self": "true", "page_size": 1})
+        config_guardar(clave=str(clave), activo=True)
+    except VocesError as e:
+        return {"ok": False, "motivo": str(e)}
+    return {"ok": True, "motivo": ""}
+
+
+def id_de(txt: str) -> str | None:
+    """El id de una voz a partir del id, su liga (https://fish.audio/m/…) o un texto que la traiga."""
+    m = re.search(r"\b[0-9a-f]{32}\b", str(txt or "").lower())
+    return m.group(0) if m else None
+
+
+def buscar_voces(texto: str = "", idioma: str = "es", n: int = 8) -> list[dict]:
+    """Voces públicas de Fish para que el usuario escuche y elija: [{id, nombre, descripcion, usos, oir}]. No gasta."""
+    k, _ = _leer_clave()
+    if not k:
+        raise VocesError("Primero hay que conectar la clave de Fish Audio")
+    par = {"sort_by": "task_count", "page_size": "40", **({"title": texto.strip()} if texto.strip() else {}), **({"language": idioma} if idioma else {})}
+    out = []
+    for it in _pedir("GET", "/model", clave=k, reintentos=1, params=par).json().get("items") or []:
+        i, t = str(it.get("_id") or ""), str(it.get("title") or "")
+        if not i or it.get("type") != "tts" or it.get("state") != "trained" or it.get("dmca_taken_down") or "dexter" in t.lower() \
+                or hashlib.sha256(i.encode()).hexdigest()[:16] in _NO_SUGERIR:
+            continue
+        out.append({"id": i, "nombre": t[:80], "descripcion": str(it.get("description") or "")[:140], "usos": it.get("task_count"), "oir": f"https://fish.audio/m/{i}/"})
+        if len(out) >= n:
+            break
+    return out
+
+
 class FishAudio(Motor):
     id = "fish"
     nombre = "Fish Audio (nube)"
@@ -354,7 +386,7 @@ class FishAudio(Motor):
             raise VocesError(self.disponible()["motivo"] or "Fish Audio no está disponible")
         rid = voz or c["voz_defecto"]
         if not isinstance(rid, str) or not _RE_ID.fullmatch(rid):
-            raise VocesError("Fish Audio necesita el reference_id de la voz (texto)")
+            raise VocesError("Falta elegir la voz de Fish Audio (reference_id)" if not rid else "Fish Audio necesita el reference_id de la voz (texto)")
         vel = float(min(2.0, max(0.5, velocidad if velocidad else c["velocidad"])))
         formato = op.get("formato", "wav")
         if formato not in ("wav", "mp3"):

@@ -19,7 +19,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-os.environ.setdefault("DEVEYES_FISH_RESPALDO", "")   # sin la llave real de Fish (~/.dexter/tts.json)
+os.environ.setdefault("DEVEYES_FISH_RESPALDO", "")   # sin la llave real de Fish
 
 from videostudio.chat.tests.test_acciones import PLAN, ApiBase  # noqa: E402
 from videostudio.chat.tests.test_sesion import Base, FalsoCLI  # noqa: E402

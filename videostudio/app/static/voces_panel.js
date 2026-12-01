@@ -294,15 +294,15 @@
         fishCard);
     }
 
-    // Fish Audio: la voz de las promos («09 Chica enérgica»). La llave va cifrada (DPAPI) y nunca vuelve del servidor.
+    // Fish Audio: la voz que elija el usuario. La llave va cifrada (DPAPI) y nunca vuelve del servidor.
     async function tarjetaFish() {
       const f = await api("/api/voces/fish");
-      const ORIGEN = { ajustes: "guardada en Ajustes", entorno: "variable DEVEYES_FISH_KEY", respaldo: "~/.dexter/tts.json" };
+      const ORIGEN = { ajustes: "guardada en Ajustes", entorno: "variable DEVEYES_FISH_KEY", respaldo: "respaldo" };
       const llave = el("input", { type: "password", autocomplete: "off", placeholder: f.configurada ? `llave: ${ORIGEN[f.clave_de] || f.clave_de}` : "llave de API de Fish Audio" });
       const act = el("input", { type: "checkbox", checked: f.activo });
       const mod = sel(f.modelos.map((m) => [m, m === "s2.1-pro-free" ? `${m} (sin costo)` : `${m} (de pago)`]), f.modelo);
       const vel = el("input", { type: "number", min: "0.5", max: "2", step: "0.05", value: f.velocidad, style: "width:80px" });
-      const vozDef = sel(f.voces.map((v) => [v.reference_id, v.nombre]), f.voz_defecto);
+      const vozDef = sel([["", "Elige tu voz"], ...f.voces.map((v) => [v.reference_id, v.nombre])], f.voz_defecto || "");
       const propias = f.voces.filter((v) => v.de === "propia").map(({ nombre, reference_id, descripcion }) => ({ nombre, reference_id, descripcion }));
       const guardar = async (extra = {}) => {
         try {
@@ -317,9 +317,9 @@
       const nNom = el("input", { placeholder: "Nombre de la voz" }), nId = el("input", { placeholder: "reference_id" }), nDesc = el("input", { placeholder: "Descripción (opcional)" });
       const lista = el("div", { class: "lista" }, f.voces.map((v) => el("div", { class: "fila nota" }, el("b", {}, v.nombre), ` · ${v.reference_id}${v.descripcion ? " · " + v.descripcion : ""}${v.reference_id === f.voz_defecto ? " · por defecto" : ""}`,
         v.de === "propia" ? el("button", { onclick: () => guardar({ voces: propias.filter((x) => x.reference_id !== v.reference_id) }) }, "Quitar") : null)));
-      return el("div", { class: "tarjeta" }, el("div", {}, el("b", {}, "Fish Audio (voz de las promos)"), " ",
+      return el("div", { class: "tarjeta" }, el("div", {}, el("b", {}, "Fish Audio (tu narrador)"), " ",
           el("span", { class: f.disponible ? "ok" : "mal" }, f.disponible ? "lista" : f.configurada ? "desactivada" : "sin llave")),
-        el("span", { class: "nota" }, "Voz por defecto «09 Chica enérgica». La llave se guarda cifrada en Ajustes y nunca se muestra; si no hay, se usa DEVEYES_FISH_KEY o la de ~/.dexter/tts.json. s2.1-pro-free no cuesta; los otros modelos gastan saldo. Emoción por frase con etiquetas: [excited] [shouting] [curious] [whispering] [proud]."),
+        el("span", { class: "nota" }, "Elige la voz que quieras en fish.audio y agrégala abajo. La llave se guarda cifrada en Ajustes y nunca se muestra. s2.1-pro-free no cuesta; los otros modelos gastan saldo. Emoción por frase con etiquetas: [excited] [shouting] [curious] [whispering] [proud]."),
         el("div", { class: "fila" }, llave, el("label", { class: "chk" }, act, "activar"), el("button", { class: "pri", onclick: () => guardar() }, "Guardar"),
           el("button", { onclick: () => guardar({ probar: true }) }, "Probar llave"),
           f.clave_de === "ajustes" ? el("button", { onclick: () => { if (confirm("¿Borrar la llave guardada en Ajustes?")) guardar({ borrar_clave: true }); } }, "Borrar llave") : null),

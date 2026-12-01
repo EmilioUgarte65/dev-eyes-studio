@@ -477,6 +477,11 @@ def _accion_guion(p, c, d: dict) -> str | None:
     if d.get("aprobar"):
         with open(_ruta_guion(p, d["aprobar"]), encoding="utf-8") as fh:
             g = json.load(fh)
+        from videostudio import aprobaciones
+        if g.get("voz") is not False and any(e.get("voz") for e in g.get("escenas") or []) and not aprobaciones.hay_voz():
+            c.agregar("ia", "Para narrarlo falta tu voz de Fish Audio. Ponla en Voces › Motores › Fish Audio: tu clave (se crea en " + aprobaciones.PAGINA_FISH + ") y la liga de la voz que quieras. "
+                      "Cuando esté, vuelve a autorizar. Si lo quieres sin voz, dímelo.")
+            return None
         if any(k.startswith("guion") for k in (_trabajos.get(p.id) or {})):
             c.agregar("ia", "Ya estoy dibujando el mock-up; en un momento te lo enseño.")
             return None

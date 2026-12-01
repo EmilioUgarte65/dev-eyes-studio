@@ -54,6 +54,14 @@ Orden: guion → **mock-up** (`lienzo/maqueta.py`: `toma(x, i, U)`, un cuadro fi
 Claude, ChatGPT y Antigravity ven las mismas herramientas y en el mismo orden: `guia_de_guion` → `revisar_guion` → `ver_mockup` → `componer_musica` → `ver_pelicula` → `crear_video`.
 
 - `crear_video` solo exporta la película que ya pasó por `ver_pelicula` (misma huella de guion y código).
-- Se niega si hay defectos medidos o si el juez independiente da menos de 7. `aceptada: true` solo vale si el usuario ya la vio (`abrir: true`) o después de tres vueltas de corrección.
+- Cada paso pide lo que contestó el usuario al ver el anterior (`respuesta_guion`, `respuesta_mockup`, `respuesta_previa`). Si falta, la herramienta responde `ALTO` y qué enseñar.
+- `ver_mockup` y `ver_pelicula` con `ensenar: true` dejan la imagen y un MP4 de muestra con voz y música en `muestras/<video>/` para que la IA los entregue en el chat. Sin eso no se exporta. Nunca abren ventanas.
+- La voz es de Fish Audio y la configura el agente: guarda la clave que le da el usuario o la que crea con su navegador (`conectar_voz` con `clave`, `paso clave`), busca voces (`elegir_voz`, `paso voces`) y guarda la que el usuario elija. Ninguna viene puesta ni hay voz de repuesto (`DEVEYES_VOZ_LOCAL=1` la permite solo para pruebas). `fish._NO_SUGERIR` veta voces que son de alguien.
+- Si la voz elegida falla, no sale un video mudo: se le avisa y se vuelve a preguntar.
+- Se niega con defectos medidos o si el juez independiente da menos de 7; `aceptada: true` es para cuando el usuario ya los vio y lo quiere así.
 - El juez es el Claude de la PC y solo actúa cuando quien trabaja es otro modelo. Viene apagado porque gasta del plan de Claude del usuario; `DEVEYES_JUEZ=1` lo enciende.
 - La ruta vieja por `pieza` sigue funcionando para clientes anteriores, pero ya no se ofrece.
+
+## Sin conector: solo el repositorio (la nube de ChatGPT, Linux)
+
+`AGENTS.md` (en la raíz; `CLAUDE.md` y `GEMINI.md` apuntan ahí) le dice a la IA el camino. `python -m videostudio.paso` lo lleva paso a paso en una carpeta y guarda en `estado.json` qué se enseñó y qué contestó el usuario: si algo cambia después de autorizarlo, se vuelve a enseñar. Dependencias: `requirements-nube.txt`, ffmpeg y un navegador.

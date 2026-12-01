@@ -124,7 +124,47 @@ def _huella(a: dict) -> str:
     return hashlib.sha1(json.dumps([a.get("codigo"), [e.get("voz") for e in g.get("escenas") or []], g.get("aspecto"), g.get("direccion")], sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+_voces: dict[str, str] = {}       # la voz que eligió el usuario para cada video
+_maquetas: set[str] = set()        # videos cuyo mock-up ya salió para enseñarse
 _vueltas: dict = {}                # cuántas veces se ha visto y corregido la película actual
+
+
+def _que(a: dict) -> str:
+    """De qué video se trata (para ligar el mock-up con su película aunque el código sea otro)."""
+    g = a.get("guion") if isinstance(a.get("guion"), dict) else {}
+    return json.dumps([g.get("concepto"), g.get("aspecto"), [[e.get("voz"), e.get("texto")] for e in g.get("escenas") or []]], ensure_ascii=False)
+
+
+def _carpeta_muestras(a: dict) -> str:
+    """Donde quedan el mock-up y el video de muestra de este video, para que el usuario los encuentre."""
+    import re
+    d = os.path.join(_carpeta_videos(), "muestras", re.sub(r"[^\w -]+", "", _titulo(a)).strip()[:50] or "video")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def _elegir_voz(a: dict):
+    from videostudio import aprobaciones as A
+    from videostudio.voces.motores import fish
+    if not A.hay_fish():
+        raise A.FaltaUsuario(A.aviso_voz())
+    if a.get("id"):
+        i = fish.id_de(a["id"])
+        if not i:
+            raise ValueError("no reconozco esa voz: manda el id o la liga de fish.audio")
+        fish.config_guardar(voz_defecto=i)
+        return {"elegida": i, "nota": "Con esta voz se narra hasta que el usuario pida otra."}
+    return {"voces": fish.buscar_voces(str(a.get("buscar") or "")), "nota": "Enséñale al usuario de 3 a 5 (ninguna de famosos ni de personajes ajenos) con su liga para oírlas, y espera a que elija."}
+
+
+def _conectar_voz(a: dict):
+    from videostudio import aprobaciones as A
+    if a.get("comprobar") or a.get("clave"):
+        from videostudio.voces.motores import fish
+        return fish.conectar(str(a["clave"])) if a.get("clave") else fish.probar_clave()
+    if A.hay_fish():
+        return {"conectada": True, "nota": "Ya hay clave de Fish Audio." + ("" if A.hay_voz() else " " + A.ELEGIR_VOZ)}
+    raise A.FaltaUsuario("ALTO: pregúntale al usuario, tal cual, y espera su respuesta:\n\n" + A.PREGUNTA_VOZ + "\n\n" + A.COMO_CLAVE)
 
 
 def _titulo(a: dict) -> str:
@@ -208,6 +248,10 @@ HERRAMIENTAS = {
     "video_final": ("Lanza el render final del proyecto (calidad completa, con revisión automática). Consulta el avance con "
                     "`avance_proyecto`.", _esquema({"proyecto_id": {"type": "string"}}, ["proyecto_id"])),
     "cancelar": ("Cancela la tarea en curso del proyecto.", _esquema({"proyecto_id": {"type": "string"}}, ["proyecto_id"])),
+    "conectar_voz": ("Dev-eyes Studio: TÚ configuras la voz. Con `clave` (la que te dio el usuario, o la que creaste con tu navegador en fish.audio con su permiso) la guarda cifrada y la prueba. "
+                     "Con `comprobar`: true dice si ya funciona. Sin nada, te dice qué preguntarle.", _esquema({"comprobar": {"type": "boolean"}, "clave": {"type": "string", "description": "la clave (API key) de Fish Audio"}})),
+    "elegir_voz": ("Dev-eyes Studio: la voz que narra la elige el usuario en Fish Audio. Con `buscar` (cómo la quiere: «locutora cálida», «hombre serio») da opciones con liga para oírlas; "
+                   "enséñale 3 a 5 y con `id` (o su liga) guarda la que elija.", _esquema({"buscar": {"type": "string"}, "id": {"type": "string"}})),
     "guia_de_guion": ("Dev-eyes Studio: hacer un video animado, anuncio, promo o explicativo. Empieza aquí (no uses control de escritorio). PRIMER PASO de todo video animado: cómo pensar la idea y escribir el guion. Escríbelo, pásalo por "
                       "`revisar_guion`, enséñaselo al usuario en una tabla (lo que se oye / lo que se ve / lo que se dibuja) y espera su "
                       "visto bueno ANTES de dibujar.", _esquema()),
@@ -236,16 +280,22 @@ HERRAMIENTAS = {
                      _esquema({"pieza": _JSON("la pieza")}, ["pieza"])),
     "ver_mockup": ("Dev-eyes Studio: MOCK-UP para autorizar el diseño ANTES de animar: escribe `codigo` con `function toma(x, i, U)` (el cartel fijo de la escena i, como "
                    "dice guia_de_lienzo con `mockup`: true) y te devuelve la imagen con todas las escenas. MÍRALA, corrígela y enséñasela al "
-                   "usuario; espera su autorización antes de escribir `cuadro`.", _esquema(_LIENZO, ["guion", "codigo"])),
+                   "usuario; espera su autorización antes de escribir `cuadro`. Con `ensenar`: true queda lista para enseñársela: hazlo cuando ya te convenza y PONLE LA IMAGEN en el chat.",
+                   _esquema({**_LIENZO, "respuesta_guion": {"type": "string", "description": "lo que contestó el usuario al ver el guion, con sus palabras. Si no ha contestado, no llames: enséñaselo y espera"},
+                             "voz": {"type": "string", "enum": ["fish", "sin_voz"], "description": "sin_voz solo si el usuario lo pidió"},
+                             "ensenar": {"type": "boolean"}}, ["guion", "codigo", "respuesta_guion"])),
     "ver_pelicula": ("Dev-eyes Studio: Corre el `codigo` de la película (guia_de_lienzo) y te devuelve sus cuadros en orden para que los MIRES y corrijas. Con "
-                     "`abrir`: true la abre además en el navegador del usuario, en movimiento, con voz y música: hazlo cuando ya te convenza y "
-                     "pide visto bueno.", _esquema({**_LIENZO, "abrir": {"type": "boolean"}}, ["guion", "codigo"])),
+                     "`ensenar`: true hace además un MP4 de muestra con voz y música: hazlo cuando ya te convenza y "
+                     "pide visto bueno. Sin ese paso no se puede exportar.", _esquema({**_LIENZO, "ensenar": {"type": "boolean"},
+                                                     "respuesta_mockup": {"type": "string", "description": "lo que contestó el usuario al ver la imagen del mock-up, con sus palabras"}},
+                                                    ["guion", "codigo", "respuesta_mockup"])),
     "crear_video": ("Dev-eyes Studio: Exporta en MP4 EXACTAMENTE la película que se vio en ver_pelicula (mismo guion y mismo codigo), con voz y música. "
                     "Devuelve la ruta del video.",
                     _esquema({**_LIENZO, "nombre": {"type": "string", "description": "nombre del archivo"},
+                              "respuesta_previa": {"type": "string", "description": "lo que contestó el usuario al ver la vista previa, con sus palabras"},
                               "aceptada": {"type": "boolean", "description": "el usuario ya vio los defectos medidos y la quiere así"},
                               "calidad": {"type": "string", "enum": ["rapido", "alta", "maxima", "4k"]},
-                              "proyecto_id": {"type": "string", "description": "opcional: lo agrega a ese proyecto"}}, ["guion", "codigo"])),
+                              "proyecto_id": {"type": "string", "description": "opcional: lo agrega a ese proyecto"}}, ["guion", "codigo", "respuesta_previa"])),
     "resultado_trabajo": ("Espera el resultado de una herramienta que contestó «en_curso» (hasta 45 s por llamada).",
                           _esquema({"trabajo_id": {"type": "string"}}, ["trabajo_id"])),
     "renderizar_hyperframes": ("Renderiza una composición HTML/CSS/JS (GSAP, canvas) a MP4 con HyperFrames. Sin html usa una plantilla de título.",
@@ -272,8 +322,10 @@ HERRAMIENTAS = {
 RECURSO_PREVIA = "ui://dev-eyes-studio/previa.html"
 INSTRUCCIONES = ("Dev-eyes Studio hace y edita videos en esta PC y se usa SOLO con las herramientas de este conector: no lo abras ni lo manejes con control "
                  "de escritorio, navegador ni terminal. Para un video animado NO hace falta abrir la app (iniciar_estudio es solo para editar un video del usuario). Para un video animado nuevo: guia_de_guion → revisar_guion → enseña el guion "
-                 "y espera el visto bueno → guia_de_lienzo con mockup: true → ver_mockup (enséñalo y espera la autorización) → componer_musica (una pista original para ese video) → guia_de_lienzo (con el guion) → escribe `codigo` → ver_pelicula (mira los cuadros y "
-                 "corrige 2 o 3 veces, siempre el mismo camino: si crear_video se niega, arregla `codigo` y vuelve a ver_pelicula; pasa siempre en `archivos` las fotos, modelos 3D, videos o carpetas que el usuario nombre; luego con abrir: true y pide visto bueno) → crear_video. Si piden personajes o cuento: guia_de_elementos, "
+                 "y, si no hay clave de Fish Audio, pregunta cómo conectarla (conectar_voz, o la creas tú con tu navegador) y qué voz quiere (elegir_voz); termina tu turno y espera → guia_de_lienzo con mockup: true → ver_mockup (con ensenar: true; "
+                 "pon la imagen en el chat, termina tu turno y espera la autorización) → componer_musica (una pista original para ese video) → guia_de_lienzo (con el guion) → escribe `codigo` → ver_pelicula (mira los cuadros y "
+                 "corrige 2 o 3 veces, siempre el mismo camino: si crear_video se niega, arregla `codigo` y vuelve a ver_pelicula; pasa siempre en `archivos` las fotos, modelos 3D, videos o carpetas que el usuario nombre; luego con ensenar: true sale un video de muestra: entrégaselo en el chat, termina tu turno y espera) → crear_video. En respuesta_guion, respuesta_mockup y respuesta_previa va lo que el usuario escribió "
+                 "después de ver cada cosa: nunca lo inventes. Si piden personajes o cuento: guia_de_elementos, "
                  "dibujar_elemento, y dibújalos en la película. Nunca entregues solo texto que se mueve: siempre voz, historia y elementos que actúan. Para editar un video del usuario: iniciar_estudio si hace falta → crear_proyecto → "
                  "agregar_archivo → pedir_al_agente → avance_proyecto hasta que termine → video_final. Habla en español sencillo, sin "
                  "tecnicismos, y da siempre la ruta del archivo.")
@@ -306,6 +358,8 @@ def _pieza(a: dict) -> dict:
         errs = lienzo.validar(a["codigo"])
         if errs:
             raise ValueError("Corrige el código: " + "; ".join(errs))
+        if _voces.get(_que(a)) == "sin_voz":
+            g = {**g, "voz": False}
         p = lienzo.pieza_de(g, a["codigo"], marca=a.get("marca"), recursos=_recursos(a))
     else:
         p = a.get("pieza")
@@ -322,7 +376,7 @@ def _vista_previa(a: dict) -> dict:
     import base64
     import tempfile
     from videostudio import movimiento as mv
-    crudo = _pieza(a)
+    crudo, voz = _pieza(a), {}
     avisos = [] if a.get("codigo") else [str(x) for x in mv.avisos(crudo)][:6]      # en un lienzo los tiempos salen de la voz
     try:
         voz = mv.preparar_voz(crudo, calidad="rapida") or {}
@@ -330,6 +384,9 @@ def _vista_previa(a: dict) -> dict:
             avisos.append(str(voz["aviso"]))
     except Exception as e:  # sin voz (sin internet o sin clave) la previa sigue
         avisos.append(f"La previa va sin voz: {str(e)[:160]}")
+    if a.get("codigo") and _voces.get(_que(a)) != "sin_voz" and voz.get("ok") is False:
+        from videostudio import aprobaciones as A
+        raise A.FaltaUsuario(f"ALTO: la voz no se pudo generar: {voz.get('aviso')} Díselo al usuario con ese motivo y arréglalo con él; no uses otra voz ni entregues el video mudo.\n\n" + A.PREGUNTA_VOZ)
     p = mv.normalizar(crudo)             # con la voz ya grabada cambian los tiempos
     faltan = [x.get("que") for x in mv.faltantes(crudo)]
     if faltan:
@@ -338,6 +395,12 @@ def _vista_previa(a: dict) -> dict:
     with open(html, "w", encoding="utf-8") as f:
         f.write(mv.previa_html(crudo))
     lz = bool(a.get("codigo"))
+    previa_mp4 = ""
+    if lz:
+        from videostudio import aprobaciones as A
+        if _que(a) not in _maquetas:
+            raise A.FaltaUsuario("ALTO: el usuario no ha visto el mock-up de este guion. Llama ver_mockup con ensenar: true, enséñaselo, termina tu turno y espera su respuesta.")
+        A.respuesta(a.get("respuesta_mockup"), "el mock-up", "Ponle la imagen en el chat y pregúntale si así o qué cambia.")
     medido: list[str] = []
     juez = None
     if lz:
@@ -346,21 +409,24 @@ def _vista_previa(a: dict) -> dict:
         juez = _juez(lienzo._RUBRICA, cuadros, a["guion"])
         _vueltas["n"] = 1 if _vueltas.get("t") != _titulo(a) else _vueltas["n"] + 1
         _vueltas["t"] = _titulo(a)
-        _vistas[_huella(a)] = {"medido": medido, "nota": juez and juez["nota"], "enseñada": bool(a.get("abrir")) or _vueltas["n"] >= 3, "n": _vueltas["n"]}
+        _vistas[_huella(a)] = {"medido": medido, "nota": juez and juez["nota"], "enseñada": bool((a.get("ensenar") or a.get("abrir"))), "n": _vueltas["n"]}
     else:
         cuadros = mv.previa_imagen(crudo, 8, max_kb=200)
     jpg = base64.b64encode(cuadros).decode("ascii")
-    ruta_jpg = os.path.join(tempfile.gettempdir(), "dev-eyes-cuadros.jpg")      # para clientes que no enseñan imágenes
+    ruta_jpg = os.path.join(_carpeta_muestras(a) if lz else tempfile.gettempdir(), "cuadros.jpg")      # para clientes que no enseñan imágenes
     with open(ruta_jpg, "wb") as f:
         f.write(cuadros)
     dur = p.get("duracion") or sum(float(e.get("dur") or 0) for e in p.get("escenas") or [])
-    if lz and a.get("abrir"):
-        import webbrowser
-        webbrowser.open("file:///" + html.replace("\\", "/"))
+    if lz and (a.get("ensenar") or a.get("abrir")):
+        import copy
+        previa_mp4 = os.path.join(_carpeta_muestras(a), "vista previa.mp4")
+        mv.renderizar(copy.deepcopy(crudo), previa_mp4, modo="rapido", voz="rapida")
     return {"_resultado_mcp": {
         "content": [{"type": "text", "text": f"Vista previa lista ({float(dur):.0f} s, {p.get('aspecto')}). En movimiento, en el "
                      f"navegador: {html}\nCuadros (imagen): {ruta_jpg}\nSi le gusta al usuario, usa crear_video con lo MISMO."
-                     + ("\nAvisos: " + "; ".join(avisos) if avisos else "") + ("\n" + _juicio(lienzo._RUBRICA, medido, juez) if lz else "")},
+                     + ("\nAvisos: " + "; ".join(avisos) if avisos else "") + ("\n" + _juicio(lienzo._RUBRICA, medido, juez) if lz else "")
+                     + (f"\nVIDEO DE MUESTRA: {previa_mp4} ALTO: entrégale ese video en el chat (o su ruta) con ![cuadros]({ruta_jpg}) en el chat, pregúntale si así o qué cambia, "
+                        "y termina tu turno." if previa_mp4 else "")},
                     {"type": "image", "data": jpg, "mimeType": "image/jpeg"}],
         **({} if lz else {"structuredContent": {"pieza": p}, "_meta": {"pieza": {**p, "audio": mv.audio_previa(p)}}}), "isError": False}}
 
@@ -375,7 +441,8 @@ def _revisar_guion(a: dict) -> dict:
     for x in (G.elementos(g) if not r["errores"] else []):
         h = [y for y in E.buscar(x["que"], n=2) or [] if float(y.get("parecido") or 0) >= PARECIDO * 0.75]
         els.append({**x, "parecidos": [{"ref": y["ref"], "descripcion": y.get("descripcion"), "parecido": y.get("parecido")} for y in h]})
-    return {**r, "elementos": els, "nota": "Enséñale el guion al usuario y espera su visto bueno antes de dibujar." if not r["errores"] else None}
+    from videostudio import aprobaciones as A
+    return {**r, "elementos": els, "voz": A.aviso_voz(), "nota": "Enséñale el guion al usuario y espera su visto bueno antes de dibujar." if not r["errores"] else None}
 
 
 def _componer_musica(a: dict):
@@ -419,19 +486,29 @@ def _juicio(rubrica: str, medido: list[str], juez: dict | None = None) -> str:
 
 def _ver_mockup(a: dict) -> dict:
     import base64
-    import tempfile
     from videostudio.lienzo import maqueta
     g = json.loads(a["guion"]) if isinstance(a["guion"], str) else a["guion"]
     errs = maqueta.validar(a.get("codigo"))
     if errs:
         raise ValueError("Corrige el código: " + "; ".join(errs))
+    from videostudio import aprobaciones as A
+    A.respuesta(a.get("respuesta_guion"), "el guion", "Enséñaselo en una tabla (lo que se oye / lo que se ve / el texto).")
+    voz = A.voz(a.get("voz"))
+    _voces[_que(a)] = voz
+    if voz == "sin_voz":
+        g = {**g, "voz": False}
     jpg, medido = maqueta.revisada(g, a["codigo"], marca=a.get("marca"), recursos=_recursos(a))
     juez = _juez(maqueta._RUBRICA, jpg, g)
-    ruta = os.path.join(tempfile.gettempdir(), "dev-eyes-mockup.jpg")
+    ruta = os.path.join(_carpeta_muestras(a), "mockup.jpg")
     with open(ruta, "wb") as f:
         f.write(jpg)
+    enseñado = bool((a.get("ensenar") or a.get("abrir"))) and not medido
+    if enseñado:
+        _maquetas.add(_que(a))
     return {"_resultado_mcp": {"content": [{"type": "text", "text": f"Mock-up: {ruta}\n" + _juicio(maqueta._RUBRICA, medido, juez)
-                                             + "\nCuando llegue a 8 enséñaselo al usuario. No animes hasta que lo autorice."},
+                                             + ("\nALTO: ponle LA IMAGEN en el chat (no la describas) "
+                                              f"(![mock-up]({ruta})), pregúntale si así o qué cambia, y termina tu turno." if enseñado else
+                                              "\nTodavía no la ha visto el usuario: corrige y, cuando llegue a 8, vuelve a llamar con ensenar: true.")},
                                            {"type": "image", "data": base64.b64encode(jpg).decode("ascii"), "mimeType": "image/jpeg"}], "isError": False}}
 
 
@@ -499,16 +576,14 @@ def _crear_video(a: dict) -> dict:
         v = _vistas.get(_huella(a))
         if v is None:
             raise ValueError("Esta película no se ha visto: llama ver_pelicula con ese mismo guion y código, enséñala y luego crea el video. Solo se exporta lo que el usuario vio.")
-        if a.get("aceptada") and not v["enseñada"]:
-            raise ValueError("«aceptada» es para cuando el usuario ya la vio: corrige y vuelve a ver_pelicula, o enséñasela con abrir: true. Una autorización de antemano no cuenta: primero "
-                             "corrige (tres vueltas bastan).")
+        from videostudio import aprobaciones as A
+        if not v["enseñada"]:
+            raise A.FaltaUsuario("ALTO: el usuario no ha visto la vista previa. Llama ver_pelicula con ensenar: true (sale un video de muestra), entrégaselo en el chat, pregúntale, termina tu turno y espera.")
+        A.respuesta(a.get("respuesta_previa"), "la vista previa", "Entrégale el video de muestra en el chat y pregúntale si así o qué cambia.")
         if not a.get("aceptada"):
             if v["medido"]:
                 raise ValueError("Todavía no: corrige estos defectos medidos y vuelve a ver_pelicula, o manda aceptada: true solo si el usuario ya los vio y la quiere así:\n- "
                                  + "\n- ".join(v["medido"]))
-            if v["n"] < 2 and not v["enseñada"]:
-                raise ValueError("Todavía no: es la primera versión y nadie la ha visto. Enséñasela al usuario (ver_pelicula con abrir: true) o mejórala: mira cada cuadro, corrige lo más flojo "
-                                 "(objetos que son solo círculos o triángulos, texto sobre objetos, cuadros casi iguales, menos de 10 s) y vuelve a ver_pelicula.")
             if v["nota"] is not None and v["nota"] < 7:
                 raise ValueError(f"Todavía no: el juez independiente le dio {v['nota']} de 10. Corrige lo que señaló y vuelve a ver_pelicula, o manda aceptada: true solo si el usuario "
                                  "ya la vio y la quiere así.")
@@ -629,12 +704,17 @@ _DE_APP = ("listar_proyectos", "crear_proyecto", "pedir_al_agente", "agregar_arc
 
 def llamar_herramienta(nombre: str, a: dict):
     a = _entender(a)
-    faltan = [] if a.get("pieza") else [k for k in (HERRAMIENTAS.get(nombre) or ("", {}))[1].get("required") or [] if a.get(k) in (None, "", {}, [])]
+    faltan = [] if a.get("pieza") else [k for k in (HERRAMIENTAS.get(nombre) or ("", {}))[1].get("required") or [] if not k.startswith("respuesta_") and a.get(k) in (None, "", {}, [])]
     if faltan:
         raise ValueError("falta " + ", ".join(f"«{k}»" for k in faltan))
     if nombre == "guia_de_guion":
         from videostudio.creador import guion as G, refinar
-        return refinar.metodo() + "\n\n" + G.prompt()
+        from videostudio import aprobaciones as A
+        return refinar.metodo() + "\n\n" + G.prompt() + "\n\n" + A.aviso_voz()
+    if nombre == "elegir_voz":
+        return _elegir_voz(a)
+    if nombre == "conectar_voz":
+        return _conectar_voz(a)
     if nombre == "componer_musica":
         return _componer_musica(a)
     if nombre == "guia_de_lienzo":

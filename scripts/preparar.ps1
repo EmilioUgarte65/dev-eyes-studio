@@ -56,7 +56,7 @@ try {
   Correr $uv @('pip', 'install', '--python', $py, '-r', 'requirements.txt', '-r', 'requirements-app.txt', '-r', 'requirements-captura.txt', 'psutil', 'numba', 'scipy', 'soundfile', '-c', 'constraints-probado.txt')
   Paso 3 'Instalando el analisis de video (es lo mas pesado)...'
   Correr $uv @('pip', 'install', '--python', $py, 'torch==2.13.0', 'torchvision==0.28.0', '--index-url', 'https://download.pytorch.org/whl/cpu')
-  Correr $uv @('pip', 'install', '--python', $py, '-r', 'requirements-analisis.txt', '-r', 'requirements-taller.txt', 'faster-whisper', 'silero-vad', 'matplotlib', 'flatbuffers', 'sounddevice', 'kokoro-onnx==0.6.1', '-c', 'constraints-probado.txt')
+  Correr $uv @('pip', 'install', '--python', $py, '-r', 'requirements-analisis.txt', '-r', 'requirements-taller.txt', 'faster-whisper', 'silero-vad', 'matplotlib', 'flatbuffers', 'sounddevice', '-c', 'constraints-probado.txt')
   Correr $uv @('pip', 'install', '--python', $py, '--no-deps', 'mediapipe==1.0.1', 'absl-py')
   Paso 4 'Instalando el motor de video...'
   if (-not (Test-Path (Join-Path $motor 'ffmpeg\bin\ffmpeg.exe'))) {
@@ -75,7 +75,6 @@ try {
   '{"version": 1}' | Set-Content (Join-Path $motor 'instalado.json') -Encoding ASCII
   Push-Location $raiz
   Correr $py @('-W', 'ignore', '-c', 'import videostudio, shutil; import videostudio.app.server, videostudio.mcp_server, videostudio.lienzo, videostudio.creador, videostudio.compositor_musica, videostudio.motores_externos, videostudio.cuadro, playwright, cv2, torch, mediapipe, faster_whisper; assert shutil.which(chr(102)+chr(102)+chr(109)+chr(112)+chr(101)+chr(103)), 1') 1
-  try { Correr $py @('-W', 'ignore', '-m', 'videostudio.voces', 'descargar', 'kokoro') 2 } catch { Nota 'la voz sin internet se baja en el primer video' }
   try { Correr $py @('-W', 'ignore', '-c', 'from videostudio import compositor_musica as m; m.preparar(); m.calentar()') 1 } catch { Nota 'los instrumentos de la musica se bajan en el primer video' }
   Pop-Location
   Remove-Item (Join-Path $motor 'cache') -Recurse -Force -ErrorAction SilentlyContinue
