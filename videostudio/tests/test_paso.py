@@ -121,7 +121,7 @@ class PasoTest(unittest.TestCase):
         with open(os.path.join(raiz, "AGENTS.md"), encoding="utf-8") as f:
             t = f.read()
         for o in paso.ORDENES:
-            self.assertIn(f"videostudio.paso {o}", t)
+            self.assertIn(f"python3 nube.py {o} ", t)
         with open(os.path.join(raiz, "README.md"), encoding="utf-8") as f:
             self.assertIn("AGENTS.md", f.read()[:700])
 

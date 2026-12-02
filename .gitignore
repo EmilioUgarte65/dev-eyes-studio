@@ -46,3 +46,7 @@ Thumbs.db
 
 # Estudio 3D: en construccion, todavia no se publica
 /videostudio/tresd/
+
+# Computadora de la nube (nube.py)
+/.nube/
+/~/

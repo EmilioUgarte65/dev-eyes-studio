@@ -442,6 +442,18 @@
  ],
  "recetas": [
   {
+   "titulo": "Cambiar cómo se prepara la computadora de una IA en la nube (Muse, Manus, ChatGPT)",
+   "area": "motores",
+   "donde": "`nube.py` (instala y lanza las órdenes; `SITIOS` es lo que se revisa en la red) y la sección de la nube en `AGENTS.md`. La habilidad que se importa es `.agents/skills/dev-eyes-studio/SKILL.md`.",
+   "archivos": [
+    "nube.py#def preparar",
+    "nube.py#def hacer_navegador",
+    "AGENTS.md#nube.py",
+    "requirements-nube.txt"
+   ],
+   "despues": "Prueba `videostudio.tests.test_nube` y corre `python3 nube.py` en un Debian limpio sin administrador."
+  },
+  {
    "titulo": "Cambiar los derechos o la licencia del repositorio",
    "area": "motores",
    "donde": "`LICENSE` (hoy: todos los derechos reservados) y la sección «Derechos» al final de `README.md`. Lo de terceros conserva su licencia.",

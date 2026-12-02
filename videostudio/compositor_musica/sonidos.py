@@ -21,6 +21,7 @@ TAMANO = 39900972
 NOMBRE_LIC = "MuseScore_General_License.md"
 URL_LIC = "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General_License.md"
 SHA256_LIC = "5ad8d737e13c7f01f5b9674872a82a92b4ba253603e8ed14b9db12293550b4b9"
+ESPEJO = "https://github.com/EmilioUgarte65/dev-eyes-studio/releases/download/recursos-1/"      # la misma copia, por si una nube no deja llegar al sitio oficial
 CREDITOS = ("Instrumentos: MuseScore_General (licencia MIT) - Fluid R3 (c) 2000-2002, 2008 Frank Wen; FluidR3Mono (c) 2014-2017 "
             "Michael Cowgill; MuseScore_General (c) 2018-2019 S. Christian Collins; Temple Blocks (c) 2002 Ethan Winer; Drumline "
             "Cymbals (c) 2016 Michael Schorsch.")
@@ -93,17 +94,21 @@ def preparar(*, verificar: bool = False, progreso=None) -> dict:
             raise SinBanco("no hay espacio en disco para el banco de instrumentos (38 MB)")
         try:
             _bajar(URL, destino, SHA256, TAMANO + 1024, progreso)
-        except SinBanco:
-            raise
-        except Exception as e:
-            raise SinBanco(f"no pude bajar el banco de instrumentos: {e}") from e
+        except Exception as e1:
+            try:
+                _bajar(ESPEJO + NOMBRE, destino, SHA256, TAMANO + 1024, progreso)
+            except Exception as e2:
+                raise SinBanco(f"no pude bajar el banco de instrumentos: {e1}; {e2}") from e2
         bajado = ok = True
     elif verificar:
         ok = True
     r = {"ruta": destino, "bajado": bajado, "sha256_ok": ok, "creditos": CREDITOS}
     if not os.path.isfile(lic):
         try:
-            _bajar(URL_LIC, lic, SHA256_LIC, 64 * 1024)
+            try:
+                _bajar(URL_LIC, lic, SHA256_LIC, 64 * 1024)
+            except Exception:  # noqa: BLE001 - se intenta con la copia
+                _bajar(ESPEJO + NOMBRE_LIC, lic, SHA256_LIC, 64 * 1024)
         except Exception as e:     # el aviso también va en CREDITOS: la música no se detiene por esto
             r["aviso"] = f"sin copia de la licencia: {e}"
     return r

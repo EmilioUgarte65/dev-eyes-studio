@@ -1,4 +1,4 @@
-# Instrucciones para la IA (ChatGPT, Codex, Claude, Antigravity, Gemini…)
+# Instrucciones para la IA (Muse, Manus, ChatGPT, Codex, Claude, Antigravity, Gemini…)
 
 Si el usuario te dio este repositorio y te pidió **hacer un video**, este archivo manda. No improvises otro camino: no escribas tu propio render, no uses Piper, Kokoro ni otra voz, no uses `videostudio.escenas`, `videostudio.animacion` ni plantillas sueltas. Habla en español sencillo.
 
@@ -25,37 +25,49 @@ Si el usuario te dio este repositorio y te pidió **hacer un video**, este archi
    > 4. Cópiala en ese momento: solo se ve una vez.
    > 5. Pégala aquí en el chat y yo la dejo configurada.
 2. No abras tu navegador ni crees la cuenta por él, no lo mandes a menús ni le abras ventanas. Si se atora, pídele captura y ayúdale con ese paso. Mientras, sigue con el mock-up.
-3. Guarda la clave tú: herramienta `conectar_voz` con `clave`, o en terminal `printf '%s' "$CLAVE" | python -m videostudio.paso clave mi-video`. Debe contestar que quedó conectada. No la escribas en archivos del proyecto ni la repitas en el chat.
-4. Pregúntale **cómo quiere la voz** (hombre o mujer, edad, tono) o si ya tiene una liga de fish.audio. Busca con `elegir_voz` (`buscar`) o `python -m videostudio.paso voces mi-video "locutora cálida"`.
+3. Guarda la clave tú: herramienta `conectar_voz` con `clave`, o en terminal `printf '%s' "$CLAVE" | python3 nube.py clave mi-video`. Debe contestar que quedó conectada. No la escribas en archivos del proyecto ni la repitas en el chat.
+4. Pregúntale **cómo quiere la voz** (hombre o mujer, edad, tono) o si ya tiene una liga de fish.audio. Busca con `elegir_voz` (`buscar`) o `python3 nube.py voces mi-video "locutora cálida"`.
 5. Dale de 3 a 5 opciones con su liga para oírlas. No elijas por él ni sugieras voces de famosos o de personajes ajenos.
-6. Guarda la que diga: `elegir_voz` con `id`, o `python -m videostudio.paso voz mi-video <liga>`.
+6. Guarda la que diga: `elegir_voz` con `id`, o `python3 nube.py voz mi-video <liga>`.
 
 ## Si tienes las herramientas `dev-eyes-studio` (conector en la PC del usuario)
 
 Úsalas en este orden: `guia_de_guion` → `revisar_guion` → **alto** → `guia_de_lienzo` (mockup: true) → `ver_mockup` (ensenar: true) → **alto** → `componer_musica` → `guia_de_lienzo` → `ver_pelicula` (ensenar: true) → **alto** → `crear_video`. Para la voz: `conectar_voz` y `elegir_voz` (antes de `componer_musica`).
 
-## Si solo tienes este repositorio y una terminal (por ejemplo, en la nube)
+## Si trabajas en tu propia computadora de la nube (Muse, Manus, ChatGPT, Claude…) o solo tienes una terminal
+
+El usuario no tiene nada instalado: todo se hace en TU computadora. Un solo comando la prepara (no necesitas ser administrador) y las demás órdenes van por el mismo archivo:
 
 ```bash
 git clone https://github.com/EmilioUgarte65/dev-eyes-studio && cd dev-eyes-studio
-python -m pip install -r requirements-nube.txt            # Linux: además ffmpeg y chromium (apt-get install -y ffmpeg chromium)
-python -m videostudio.paso inicio mi-video                # qué falta y qué preguntar; pon el logo y los archivos en mi-video/archivos/
-python -m videostudio.paso guia   mi-video guion          # cómo se escribe → guion.json
-python -m videostudio.paso guion  mi-video                # ALTO 1: enseña la tabla y pregunta cómo conectar la voz
-python -m videostudio.paso clave  mi-video                # guarda la clave de Fish Audio (por la entrada estándar)
-python -m videostudio.paso voces  mi-video "locutora cálida"   # opciones para que el usuario las oiga y elija
-python -m videostudio.paso voz    mi-video <id o liga>
-python -m videostudio.paso aprobar mi-video guion  --dijo "…"
-python -m videostudio.paso guia   mi-video mockup         # → mockup.js
-python -m videostudio.paso mockup mi-video                # ALTO 2: enseña mockup.jpg
-python -m videostudio.paso aprobar mi-video mockup --dijo "…"
-python -m videostudio.paso guia   mi-video musica         # → musica.json
-python -m videostudio.paso musica mi-video
-python -m videostudio.paso guia   mi-video pelicula       # → pelicula.js
-python -m videostudio.paso previa mi-video                # ALTO 3: entrega previa.mp4 y cuadros.jpg
-python -m videostudio.paso aprobar mi-video previa --dijo "…"
-python -m videostudio.paso final  mi-video                # video.mp4
+python3 nube.py                                # prepara todo; debe acabar en TODO LISTO. Con --fondo si tu terminal corta las órdenes largas
+python3 nube.py estado                         # cómo va lo de --fondo
+python3 nube.py inicio mi-video                # qué preguntar; pon el logo y los archivos en mi-video/archivos/
+python3 nube.py guia   mi-video guion          # cómo se escribe → guion.json
+python3 nube.py guion  mi-video                # ALTO 1: enseña la tabla y pide la clave de la voz
+python3 nube.py clave  mi-video                # guarda la clave de Fish Audio (por la entrada estándar)
+python3 nube.py voces  mi-video "locutora cálida"   # opciones para que el usuario las oiga y elija
+python3 nube.py voz    mi-video <id o liga>
+python3 nube.py aprobar mi-video guion  --dijo "…"
+python3 nube.py guia   mi-video mockup         # → mockup.js
+python3 nube.py mockup mi-video                # ALTO 2: enseña mockup.jpg
+python3 nube.py aprobar mi-video mockup --dijo "…"
+python3 nube.py guia   mi-video musica         # → musica.json
+python3 nube.py musica mi-video
+python3 nube.py guia   mi-video pelicula       # → pelicula.js
+python3 nube.py previa mi-video --fondo        # ALTO 3 (cuando `estado mi-video` diga TERMINÓ): entrega previa.mp4 y cuadros.jpg
+python3 nube.py aprobar mi-video previa --dijo "…"
+python3 nube.py final  mi-video --fondo        # video.mp4
 ```
+
+- **Permisos de internet:** si tu plataforma pregunta al usuario antes de salir a internet, avísale ANTES qué va a ver y para qué: `github.com` y `githubusercontent.com` (el proyecto y los instrumentos), `pypi.org` y `files.pythonhosted.org` (piezas de Python), `deb.debian.org`, `cdn.playwright.dev` o `registry.npmjs.org` (el navegador que dibuja) y `api.fish.audio` (la voz). Si algo queda bloqueado, `nube.py` te dice cuál: pídele que lo autorice y repite.
+- **El navegador que dibuja es el que instala `nube.py`**, no el de tu plataforma: no abras el editor ni páginas en tu navegador.
+- **La clave de la voz:** si tu plataforma tiene dónde guardar secretos que tu terminal pueda leer, que el usuario la ponga ahí como `DEVEYES_FISH_KEY`, en vez de pegarla en el chat. Si no, la pega en el chat y avísale que después puede borrarla en fish.audio.
+- **Enseñar:** adjunta o incrusta `mockup.jpg`, `cuadros.jpg`, `previa.mp4` y `video.mp4` en el chat. Si tu plataforma no los muestra, déjalos como archivos para abrir o descargar y dile dónde están; no los cambies por una descripción.
+- **Archivos del usuario:** si no te llegó el logo, pídeselo antes del mock-up.
+- **Tarda:** la primera preparación puede llevar de 5 a 25 minutos según tu red, y cada entrega de un video corto, varios minutos. Usa `--fondo`, avísale al usuario y revisa con `estado`; si dice SIGUE, espera.
+- **No repitas la instalación** en cada video: queda en `.nube/`. Si tu plataforma guarda habilidades, guarda como habilidad «hacer videos con Dev-eyes Studio: entrar a esta carpeta, `git pull` y seguir `AGENTS.md`» (ya viene lista en `.agents/skills/dev-eyes-studio/SKILL.md`).
+- En Windows sin la app, lo mismo con `python -m pip install -r requirements-nube.txt` y `python -m videostudio.paso <orden>`.
 
 Si en tu entorno no se puede instalar algo, **dilo y pregunta**; no lo sustituyas por otra cosa.
 

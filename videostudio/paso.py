@@ -158,8 +158,10 @@ def guion(v: Video, *_):
     for i, e in enumerate(g["escenas"], 1):
         print(f"| {i} | {e.get('voz') or '—'} | {e.get('se_ve') or ''} | {e.get('texto') or '—'} |")
     v.ensenado("guion")
-    print("\nALTO. Pégale esta tabla al usuario en el chat y pregúntale si así o qué cambia. " + A.aviso_voz() + "\nTERMINA TU TURNO AQUÍ. Cuando conteste:\n"
-          f"  python -m videostudio.paso voz \"{v.d}\" <id o liga de la voz que eligió>   (si ya había una elegida: fish)\n  python -m videostudio.paso aprobar \"{v.d}\" guion --dijo \"sus palabras\"")
+    muda = v.e.get("voz") == "sin_voz"
+    print("\nALTO. Pégale esta tabla al usuario en el chat y pregúntale si así o qué cambia. " + ("" if muda else A.aviso_voz()) + "\nTERMINA TU TURNO AQUÍ. Cuando conteste:\n"
+          + ("" if muda else f"  python -m videostudio.paso voz \"{v.d}\" <id o liga de la voz que eligió>   (si ya había una elegida: fish)\n") +
+          f"  python -m videostudio.paso aprobar \"{v.d}\" guion --dijo \"sus palabras\"")
 
 
 def clave(v: Video, *_):
@@ -282,7 +284,7 @@ def previa(v: Video, *resto):
         return 2
     r = mv.renderizar(copy.deepcopy(p), v.r("previa.mp4"), modo="rapido", voz="rapida")
     v.ensenado("previa")
-    print(f"Vista previa: {v.r('previa.mp4')} ({r['dur']} s, calidad de borrador, con voz y música)" + (f"\nAviso de voz: {r['aviso_voz']}" if r["aviso_voz"] else ""))
+    print(f"Vista previa: {v.r('previa.mp4')} ({r['dur']} s, calidad de borrador, " + ("sin voz" if v.e.get("voz") == "sin_voz" else "con voz") + " y con música)" + (f"\nAviso de voz: {r['aviso_voz']}" if r["aviso_voz"] else ""))
     print(lienzo._RUBRICA.split("Responde {")[0] + "\nMIRA cuadros.jpg con esa rúbrica y corrige hasta 8.\n"
           "ALTO. Dale al usuario previa.mp4 y cuadros.jpg en el chat y pregúntale si así o qué cambia. TERMINA TU TURNO AQUÍ. Cuando conteste:\n"
           f"  python -m videostudio.paso aprobar \"{v.d}\" previa --dijo \"sus palabras\"")

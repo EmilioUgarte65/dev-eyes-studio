@@ -3,6 +3,14 @@
 > **¿Eres una IA y te pidieron un video con este repositorio?** Lee y sigue [AGENTS.md](AGENTS.md) antes de hacer nada: son 4 entregas
 > (guion → imagen del mock-up → video de muestra → video final) y en cada una te detienes a que el usuario la autorice. La voz (Fish Audio) la conecta el usuario.
 
+## Sin instalar nada: con Muse, Manus, ChatGPT o Claude
+
+Pégale esto a tu IA (si puede, adjunta tu logo):
+
+> Usa https://github.com/EmilioUgarte65/dev-eyes-studio para hacer un video de «lo que quieres». Clónalo en tu computadora de la nube y sigue su AGENTS.md.
+
+La IA prepara su propia computadora (la primera vez tarda de 5 a 25 minutos), te enseña el guion, una imagen del mock-up y un video de muestra antes del final, y te dice cómo sacar tu clave gratis de Fish Audio para la voz. Si tu plataforma te pide permiso para que salga a internet, autorízalo: GitHub, PyPI y Fish Audio.
+
 Editor de video local para Windows con IA: arrastras tus grabaciones, música y logo, platicas con la IA (Claude
 Code o Codex) y arma un video editable (línea de tiempo tipo Premiere/CapCut, efectos, textos, animación 2D,
 voces, subtítulos) que se exporta a MP4 o a un proyecto de Premiere / DaVinci Resolve. La interfaz es una página

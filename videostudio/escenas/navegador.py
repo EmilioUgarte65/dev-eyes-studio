@@ -33,7 +33,7 @@ _FLAGS_COMUNES = ["--disable-background-timer-throttling", "--disable-renderer-b
                   "--disable-features=Translate,msEdgeSidebarV2,EdgeCollections,msShowCopilot,"
                   "CalculateNativeWinOcclusion,MediaRouter,OptimizationHints",
                   "--force-color-profile=srgb", "--disable-lcd-text", "--font-render-hinting=none",
-                  *(["--no-sandbox", "--disable-dev-shm-usage"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []),      # contenedor sin otro usuario
+                  *(["--no-sandbox", "--disable-dev-shm-usage"] if os.environ.get("DEVEYES_SIN_CAJA") or (hasattr(os, "geteuid") and os.geteuid() == 0) else []),      # contenedor sin otro usuario
                   "--disable-gpu-shader-disk-cache", "--deny-permission-prompts", "--no-default-browser-check"]
 _FLAGS = {
     "gpu": ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu-rasterization", "--enable-webgl",

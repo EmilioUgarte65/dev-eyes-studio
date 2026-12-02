@@ -62,6 +62,8 @@ Claude, ChatGPT y Antigravity ven las mismas herramientas y en el mismo orden: `
 - El juez es el Claude de la PC y solo actúa cuando quien trabaja es otro modelo. Viene apagado porque gasta del plan de Claude del usuario; `DEVEYES_JUEZ=1` lo enciende.
 - La ruta vieja por `pieza` sigue funcionando para clientes anteriores, pero ya no se ofrece.
 
-## Sin conector: solo el repositorio (la nube de ChatGPT, Linux)
+## Sin conector: solo el repositorio (Muse, Manus, la nube de ChatGPT, Linux)
 
 `AGENTS.md` (en la raíz; `CLAUDE.md` y `GEMINI.md` apuntan ahí) le dice a la IA el camino. `python -m videostudio.paso` lo lleva paso a paso en una carpeta y guarda en `estado.json` qué se enseñó y qué contestó el usuario: si algo cambia después de autorizarlo, se vuelve a enseñar. Dependencias: `requirements-nube.txt`, ffmpeg y un navegador.
+
+`python3 nube.py` deja lista una computadora Linux que no tiene nada: entorno de Python en `.nube/venv` (también si falta `python3-venv` o pip), ffmpeg (el que haya, `imageio-ffmpeg` o apt) y un navegador que abra de verdad (el que haya, apt, Playwright o Chromium suelto de npm con sus bibliotecas y su huella comprobada). Cada pieza se prueba; si algo queda bloqueado, dice qué sitio falta y la IA se lo dice al usuario. Las órdenes van por ahí (`python3 nube.py previa mi-video --fondo`, `python3 nube.py estado mi-video`). Si el contenedor no permite la protección del navegador, se guarda `sin_caja` y se usa `DEVEYES_SIN_CAJA`. El banco de instrumentos tiene copia en la versión `recursos-1` de GitHub.
