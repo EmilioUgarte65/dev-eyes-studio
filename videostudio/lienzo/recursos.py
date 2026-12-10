@@ -132,8 +132,11 @@ def agregar_del_texto(proy, texto: str) -> dict:
 
 
 # ------------------------------------------------------------------ preparación
-def imagen_b64(ruta: str, lado: int = 1200) -> str:
-    """Foto o SVG como data: (los formatos raros se pasan a PNG/JPG)."""
+def imagen_b64(ruta: str, lado: int = 3840) -> str:
+    """Foto o SVG como data: (los formatos raros se pasan a PNG/JPG).
+
+    Se guarda hasta 4K y las capturas (PNG, GIF, BMP…) siguen en PNG, sin pérdida: con el tope viejo de 1200 px
+    en JPEG las capturas de pantalla salían borrosas al verse completas o con acercamiento en un video 1080p."""
     from PIL import Image, ImageOps
     if os.path.splitext(ruta)[1].lower() in SVG:
         with open(ruta, encoding="utf-8", errors="replace") as fh:
@@ -144,13 +147,15 @@ def imagen_b64(ruta: str, lado: int = 1200) -> str:
             raise RecursoError(f"«{os.path.basename(ruta)}» no es un SVG válido")
         return "data:image/svg+xml;base64," + base64.b64encode(s[s.index("<svg"):].encode("utf-8")).decode("ascii")
     with Image.open(ruta) as im:
+        foto = (im.format or "").upper() in ("JPEG", "MPO")
         im = ImageOps.exif_transpose(im)
-        im.thumbnail((lado, lado))
+        im.thumbnail((lado, lado), Image.LANCZOS)
         b = io.BytesIO()
-        if im.mode in ("RGBA", "LA", "P"):
-            im.convert("RGBA").save(b, "PNG", optimize=True)
+        alfa = im.mode in ("RGBA", "LA", "P", "PA")
+        if alfa or not foto:
+            im.convert("RGBA" if alfa else "RGB").save(b, "PNG", compress_level=6)
             return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode("ascii")
-        im.convert("RGB").save(b, "JPEG", quality=86)
+        im.convert("RGB").save(b, "JPEG", quality=95, subsampling=0)
         return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode("ascii")
 
 
@@ -295,16 +300,18 @@ def modelo(ruta: str) -> dict:
     return m
 
 
-def clip(ruta: str, desde: float = 0.0, seg: float = 8.0, fps: int = 12, alto: int = 720) -> dict:
-    """Cuadros de un video para usarlo dentro de la película: {fps, cuadros: [data:…]}."""
+def clip(ruta: str, desde: float = 0.0, seg: float = 8.0, fps: int = 24, alto: int = 1080) -> dict:
+    """Cuadros de un video para usarlo dentro de la película: {fps, cuadros: [data:…]}.
+
+    1080p a 24 cuadros y JPEG fino (-q:v 2): con 720p/12 cuadros los clips se veían borrosos y a saltos."""
     from videostudio.escenas.capa import ffmpeg_exe
     from videostudio.engine import procesos
-    sal = _cache(_huella(ruta, "c1", desde, seg, fps, alto) + ".json")
+    sal = _cache(_huella(ruta, "c2", desde, seg, fps, alto) + ".json")
     if os.path.isfile(sal):
         with open(sal, encoding="utf-8") as fh:
             return json.load(fh)
     with tempfile.TemporaryDirectory() as d:
-        r = procesos.correr([ffmpeg_exe(), "-v", "error", "-y", "-ss", f"{desde:.2f}", "-t", f"{seg:.2f}", "-i", ruta, "-vf", f"fps={fps},scale=-2:'min({alto},ih)'", "-q:v", "5",
+        r = procesos.correr([ffmpeg_exe(), "-v", "error", "-y", "-ss", f"{desde:.2f}", "-t", f"{seg:.2f}", "-i", ruta, "-vf", f"fps={fps},scale=-2:'min({alto},ih)':flags=lanczos", "-q:v", "2",
                              os.path.join(d, "%04d.jpg")], timeout=180)
         fs = sorted(os.listdir(d))
         if r.returncode != 0 or not fs:

@@ -78,6 +78,12 @@ def pieza_de(guion: dict, codigo: str, *, marca: dict | None = None, imgs: dict 
     fotos = {}
     for n, v in {**({"logo": marca["logo"]} if marca.get("logo") else {}), **(imgs or {})}.items():
         from videostudio.movimiento.pieza import _imagen
+        from . import recursos as _rec
+        if isinstance(v, str) and not v.startswith("data:"):      # archivo: hasta 4K y sin pérdida (con 1200 px las capturas salían borrosas)
+            p = os.path.realpath(v if os.path.isabs(v) else os.path.join(base_dir or os.getcwd(), v))
+            if os.path.isfile(p) and os.path.splitext(p)[1].lower() in _rec.IMAGEN:
+                fotos[n] = _rec.imagen_b64(p)
+                continue
         fotos[n] = _imagen(v, base_dir, 1200)
     mod = _modulo(codigo)
     par = {"paleta": pal, "marca": {"nombre": marca.get("nombre") or ""}, "tam": list(_TAM[asp]), "continuo": True, "fuentes": list(FUENTES), **({"revisa": True} if revisa else {})}

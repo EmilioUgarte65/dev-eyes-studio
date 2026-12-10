@@ -572,6 +572,17 @@
     "videostudio/lienzo/__init__.py#META, MINIMO"
    ],
    "despues": "Más vueltas = mejor película y más tiempo."
+  },
+  {
+   "titulo": "Cambiar la nitidez de las fotos, capturas y clips que van dentro de un video animado",
+   "area": "creador",
+   "donde": "`imagen_b64` (fotos y capturas: hasta 4K; PNG, GIF y BMP siguen en PNG sin pérdida; JPG en calidad 95) y `clip` (videos: 1080p a 24 cuadros) en `videostudio/lienzo/recursos.py`. Las fotos sueltas (`imgs` y el logo) pasan por la misma función desde `pieza_de` en `videostudio/lienzo/__init__.py`.",
+   "archivos": [
+    "videostudio/lienzo/recursos.py#def imagen_b64",
+    "videostudio/lienzo/recursos.py#def clip",
+    "videostudio/lienzo/__init__.py#def pieza_de"
+   ],
+   "despues": "Corre `python -m unittest videostudio.lienzo.tests.test_recursos` y reinicia el conector del estudio para que tome el cambio. Si cambias `clip`, sube la versión de su caché (\"c2\")."
   }
  ],
  "flujos": [

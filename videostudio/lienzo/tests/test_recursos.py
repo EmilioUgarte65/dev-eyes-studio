@@ -77,6 +77,44 @@ class RecursosTest(Base):
             self.assertNotIn(x, s)
         self.assertIn("circle", s)
 
+    def test_captura_grande_no_se_borra(self):
+        # una captura de pantalla grande se queda nítida: sin achicar a 1200 y sin pasarla a JPEG
+        import base64
+        from PIL import Image
+        im = Image.new("RGB", (3000, 1600), "white")
+        im.putpixel((2999, 1599), (0, 0, 0))
+        im.save(self.r("captura.png"))
+        d = Rec.imagen_b64(self.r("captura.png"))
+        self.assertTrue(d.startswith("data:image/png;"), d[:30])
+        with Image.open(io.BytesIO(base64.b64decode(d.split(",")[1]))) as o:
+            self.assertEqual(o.size, (3000, 1600))
+            self.assertEqual(o.convert("RGB").getpixel((2999, 1599)), (0, 0, 0))   # sin pérdida
+
+    def test_fotos_sueltas_del_lienzo_tampoco_se_borran(self):
+        import base64
+        from PIL import Image
+        Image.new("RGB", (2600, 1400), "white").save(self.r("captura.png"))
+        p = lienzo.pieza_de(G, "function cuadro(x,T,U){U.foto('cap',540,900,800)}", imgs={"cap": self.r("captura.png")})
+        d = p["escenas"][0]["params"]["imgs"]["cap"]
+        self.assertTrue(d.startswith("data:image/png;"), d[:30])
+        with Image.open(io.BytesIO(base64.b64decode(d.split(",")[1]))) as o:
+            self.assertEqual(o.size, (2600, 1400))
+
+    def test_foto_enorme_se_limita_a_4k_con_buena_calidad(self):
+        import base64
+        from PIL import Image
+        Image.new("RGB", (6000, 3000), "red").save(self.r("enorme.jpg"), quality=95)
+        d = Rec.imagen_b64(self.r("enorme.jpg"))
+        self.assertTrue(d.startswith("data:image/jpeg;"))
+        with Image.open(io.BytesIO(base64.b64decode(d.split(",")[1]))) as o:
+            self.assertEqual(o.size, (3840, 1920))
+
+    def test_clip_en_1080_y_fluido(self):
+        import inspect
+        p = inspect.signature(Rec.clip).parameters
+        self.assertGreaterEqual(p["alto"].default, 1080)
+        self.assertGreaterEqual(p["fps"].default, 24)
+
     def test_sin_blender_se_dice(self):
         open(self.r("x.fbx"), "w").close()
         with mock.patch.object(Rec, "blender", return_value=None), self.assertRaises(Rec.RecursoError) as e:
