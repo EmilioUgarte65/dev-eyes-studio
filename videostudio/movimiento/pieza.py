@@ -25,7 +25,7 @@ CLAVES_ESCENA = set(TEXTOS) | {"estilo", "tipo", "dur", "transicion", "items", "
                                "codigo", "params", "recursos", "fondo", "post", "acento", "energia",
                                "elementos", "escenario", "accion", "camara", "voz", "zona", "en_texto", "trazo", "pausa", "se_ve", "texto", "habla",
                                "elementos_auto", "centro", "id", "beat"}
-MAX_ESCENAS, MAX_DUR, MIN_DUR = 30, 120.0, 0.8
+MAX_ESCENAS, MAX_DUR, MIN_DUR = 30, 300.0, 0.8   # 5 min: los tutoriales completos van en un solo video
 MAX_IMG_LADO, MAX_IMG_KB = 1400, 320
 _HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 _DATA = re.compile(r"^data:image/(png|jpeg|jpg|webp|svg\+xml);base64,[A-Za-z0-9+/=\s]+$")

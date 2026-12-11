@@ -43,7 +43,7 @@ class Formato(unittest.TestCase):
                  ({"escenas": [{"tipo": "imagen", "imagen": "no_existe.png"}]}, "no encontré"),
                  ({"marca": {"color": "rojo"}, "escenas": [{"titulo": "x"}]}, "#5B5BF6"),
                  ({"escenas": [{"titulo": "x" * 300}]}, "muy largo"),
-                 ({"escenas": [{"titulo": "x", "dur": 25}] * 6}, "el máximo es 120"),
+                 ({"escenas": [{"titulo": "x", "dur": 55}] * 6}, "el máximo es 300"),
                  ({"escenas": [{"titul": "x"}]}, "¿Quisiste decir «titulo»?"),
                  ({"escenas": [{"datos": [["a", -2], ["b", 3]]}]}, "negativo"), ("hola", "objeto JSON")]
         for p, txt in casos:
@@ -51,6 +51,10 @@ class Formato(unittest.TestCase):
             self.assertTrue(e and any(txt in x for x in e), (p, e))
         with self.assertRaises(mov.PiezaError):
             mov.normalizar({"escenas": []})
+
+    def test_tutorial_de_5_minutos_cabe(self):
+        e = mov.validar({"escenas": [{"titulo": "x", "dur": 47}] * 6})   # 282 s
+        self.assertFalse(any("máximo es" in x for x in e), e)
 
     def test_codigo_propio_pasa_por_seguridad(self):
         ok = "export default { iniciar(ctx){ this.c=ctx; }, dibujar(t){ this.c.lienzo.getContext('2d').clearRect(0,0,9,9); } };"
